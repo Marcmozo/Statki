@@ -109,7 +109,7 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
 #left img{display:block;height:17px;width:auto;filter:drop-shadow(0 0 3px rgb(110 255 160/.5))}#left span{position:relative}#left .gone img,.pro.red #left .gone img{opacity:.3;filter:none}
 .pro #lamp{display:flex;align-items:center;gap:5px;margin-top:9px}#lamp button{flex:none;width:42px;min-height:44px;padding:0;display:grid;place-items:center}#redm b{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#a8483c,#4a110b 70%);box-shadow:0 0 0 2px #14181a}#redm[aria-pressed=true] b{background:radial-gradient(circle at 38% 32%,#ffd0c4,#ff4b3a 55%,#b3180c);box-shadow:0 0 0 2px #14181a,0 0 12px #ff4b3a}
 #lamp svg{width:24px;height:24px}#lamp div{flex:1;display:flex;gap:2px;justify-content:center}#lamp i{width:5px;height:17px;border-radius:2px;background:#13241a;box-shadow:0 0 0 1px #0c0f10}#lamp i.on{background:#79f5a4;box-shadow:0 0 7px rgb(110 255 160/.7)}
-.pro #gun>svg,.pro #barrel svg{display:none}.pro #barrel{left:3px;top:-11px;width:106px;height:106px;transform-origin:39px 53px}.pro #barrel canvas{display:block;width:106px;height:106px;margin:0}
+.pro #gun>svg,.pro #barrel svg{display:none}.pro #barrel{left:3px;top:-11px;width:106px;height:106px;transform-origin:39px 53px}.pro #gun{filter:drop-shadow(3px 5px 3px rgb(0 0 0/.6))}.pro #barrel canvas{display:block;width:106px;height:106px;margin:0}
 #barrel canvas{display:none}.pro #gun::before{content:"";position:absolute;left:4px;top:4px;width:76px;height:76px;border-radius:50%;background:repeating-conic-gradient(#14181a 0 3deg,transparent 3deg 15deg),radial-gradient(circle,#20262a 58%,#59636a 60%,#2b3236 70%);box-shadow:0 2px 5px #000 inset,0 1px 0 rgb(255 255 255/.2)}
 .pro #toast{background:#a3170d;box-shadow:0 0 0 2px #15191b,0 6px 18px #000}.pro #home label{color:#dfe6e1}
 /* tryb czerwony: okręt w zaciemnieniu, pulpit widać dopiero w świetle strzałów */
@@ -124,6 +124,12 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
 .pro.red #lamp i{background:#1b0b08}.pro.red #lamp i.on{background:#d8503f;box-shadow:0 0 6px rgb(255 90 70/.5)}.pro.red #left img{filter:drop-shadow(0 0 3px rgb(255 90 70/.5))}.pro.red #left .gone img{filter:none}
 .pro.red #barrel canvas{filter:brightness(.2) sepia(.35)}.pro.red #gun::before{opacity:.22}.pro.red .aim{stroke:#ffe3cf}.pro.red #mode i{background:#ff6a56;box-shadow:0 0 8px #ff6a56}
 .pro.red .sheet{background:#120c0b;border-color:#000}.pro.red input{color:#ffab9b;background:#0d0302}.pro.red .pick2,.pro.red .pick2 button{background:#0c0807}.pro.red .pick2 button[aria-pressed=true]{color:#1c0503;background:#c25344}.pro.red #bigcode{color:#ffb0a1;text-shadow:none}
+/* jasność pulpitu: lampki i wskaźnik wyraźnie, napisy lekko */
+.pro #redm b,.pro #lamp i.on,.pro #mode i{filter:brightness(var(--led,1))}
+.pro *{--txt:var(--txd)}.pro button,.pro button *{--txt:var(--txb)}.pro.red *,.pro.red button,.pro.red button *{--txt:var(--txn)}
+.pro *{-webkit-text-fill-color:color-mix(in srgb,color-mix(in srgb,currentColor var(--txt,100%),#000),#fff var(--gl,0%))}
+.pro #banner,.pro #banner *,.pro #fire,.pro input{-webkit-text-fill-color:currentColor}
+.pro button svg{filter:brightness(var(--txt,100%))}.pro #fire{filter:brightness(calc(.74 + .26*min(var(--lum),1.300)))}
 </style></head><body>
 <header><b id="top">Statki</b><button id="mode" aria-pressed="false"><i></i>Pro</button><button id="snd" aria-pressed="true" aria-label="Dźwięk"></button><button id="exit" hidden>Wyjdź</button></header>
 <main>
@@ -164,13 +170,13 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
 <div id="fx" aria-hidden="true"></div>
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=5" async></script>
-<script src="mqtt.min.js?v=5"></script>
-<script src="net.js?v=5"></script>
-<script src="sound.js?v=5"></script>
+<script src="qrcode.js?v=6" async></script>
+<script src="mqtt.min.js?v=6"></script>
+<script src="net.js?v=6"></script>
+<script src="sound.js?v=6"></script>
 <script src="pro-sound.js"></script>
-<script src="pro.js?v=5"></script>
-<script src="desk.js?v=5"></script>
+<script src="pro.js?v=6"></script>
+<script src="desk.js?v=6"></script>
 <script>
 {
 const LINK=location.origin+location.pathname;   // adres tej strony, używany w QR i linku
@@ -239,7 +245,7 @@ function board({ships='',marks={},last=-1,aim=-1,tap=false,dead=new Set()}){
 }
 
 /* --- stan --- */
-let db=null,code='',seat='',docs={},stale=true,unsub=null,busy=false,aim=-1,draft=null,drag=null,note='',lastTurn=null;
+let db=null,code='',seat='',docs={},stale=true,unsub=null,busy=false,aim=-1,laying=0,draft=null,drag=null,note='',lastTurn=null;
 const other=()=>seat==='a'?'b':'a';
 // Gra z komputerem działa tylko na tym telefonie: te same dokumenty, ale w pamięci urządzenia.
 const BOT='KOMP',solo=()=>code===BOT;   // kody gier nie zawierają litery O, więc nie ma kolizji
@@ -335,12 +341,12 @@ function botTurn(){
 /* --- działo --- */
 const PIVOT=[42,42],BARREL=50;let angle=-58;
 function pivot(){const g=$('gun').getBoundingClientRect();return{x:g.left+PIVOT[0],y:g.top+PIVOT[1]}}
-function turnGun(i){const a=place('enemy',i),o=pivot();angle=Math.atan2(a.y-o.y,a.x-o.x)*180/Math.PI;$('barrel').style.transform=`rotate(${angle}deg)`}
+function turnGun(i){const a=place('enemy',i),o=pivot();angle=Math.atan2(a.y-o.y,a.x-o.x)*180/Math.PI;$('barrel').style.transform=`rotate(${angle}deg)`;if(pro)Desk.spin(700)}
 function muzzle(){const o=pivot(),r=angle*Math.PI/180;return{x:o.x+BARREL*Math.cos(r),y:o.y+BARREL*Math.sin(r)}}
 function recoil(){
-  const m=muzzle(),T=`rotate(${angle}deg) `;if(pro){Desk.flash(m.x,m.y,[1,.66,.3],3.2,420);if(store.get('red'))$('barrel').lastChild.animate([{filter:'brightness(1.5) sepia(.5)'},{filter:'brightness(.7) sepia(.5)',offset:.35},{filter:'brightness(.2) sepia(.35)'}],{duration:900})}
+  const m=muzzle(),T=`rotate(${angle}deg) `;if(pro){Desk.flash(m.x,m.y,[1,.66,.3],4.5,480,0,40);Desk.spin(700)}
   $('barrel').animate([{transform:T+'translateX(0)'},{transform:T+'translateX(-13px)',offset:.12},{transform:T+'translateX(0)'}],{duration:550,easing:'ease-out'});
-  const d=sprite(pro?'<defs><radialGradient id="mz" cx=".2"><stop stop-color="#fff"/><stop offset=".3" stop-color="#ffe08a"/><stop offset=".65" stop-color="#ff7a1f" stop-opacity=".8"/><stop offset="1" stop-color="#ff4a0a" stop-opacity="0"/></radialGradient></defs><path d="M-4 0Q8 -22 30 -13Q58 -6 58 0Q58 6 30 13Q8 22 -4 0Z" fill="url(#mz)"/>':'<path d="M0 0L16 -15L22 -5L42 -8L30 0L42 8L22 5L16 15Z" fill="#ffe45c" stroke="#d3222c" stroke-width="3" stroke-linejoin="round"/>','0 -25 50 50');
+  if(pro)return;const d=sprite('<path d="M0 0L16 -15L22 -5L42 -8L30 0L42 8L22 5L16 15Z" fill="#ffe45c" stroke="#d3222c" stroke-width="3" stroke-linejoin="round"/>','0 -25 50 50');
   d.style.cssText='width:50px;height:50px;margin:-25px 0 0 0;transform-origin:0 25px';const F=`translate(${m.x}px,${m.y}px) rotate(${angle}deg) `;
   d.animate([{transform:F+'scale(.4)',opacity:1},{transform:F+'scale(1.2)',opacity:1,offset:.4},{transform:F+'scale(1)',opacity:0}],{duration:280,fill:'forwards'});setTimeout(()=>d.remove(),300)
 }
@@ -351,13 +357,14 @@ let sunkAt=-1e9,seen=-1,seenKey='',flying=false,flightTimer;
 const resetView=()=>{clearTimeout(flightTimer);flying=false;seen=-1;$('fx').replaceChildren()};
 // Zwraca liczbę strzałów, które wolno już pokazać; nowy strzał najpierw leci.
 function visible(b,me){
-  const key=code+docs[seat].round;if(key!==seenKey){resetView();seenKey=key;seen=b.n>1?b.n:0;if(!b.n)sfx().play('horn')}
+  const key=code+docs[seat].round;if(key!==seenKey){resetView();seenKey=key;seen=b.n>1?b.n:0;if(!b.n)sfx().play('siren')}
   if(b.n<seen)seen=b.n;
   if(b.n-seen>4)seen=b.n-1;
   if(!flying&&b.n>seen){
     flying=true;const L=battle(seen+1).last,mine=L.p===me;
     sfx().play('launch',!mine);sfx().play(mine?'out':'in');fly(L.i,mine);
-    flightTimer=setTimeout(()=>{flying=false;seen++;if(L.sunk)sunkAt=performance.now();sfx().play(L.sunk?'sink':L.hit?'hit':'miss');render();boom(L,mine)},FLIGHT)
+    flightTimer=setTimeout(()=>{flying=false;seen++;if(L.sunk)sunkAt=performance.now();sfx().play(L.sunk?'sink':L.hit?'hit':'miss');render();boom(L,mine);
+      if(battle(seen)?.winner>=0)setTimeout(()=>{if(key===seenKey&&!$('game').hidden)sfx().play('horn')},2600)},FLIGHT)   // tyfon na koniec partii, gdy przebrzmi ostatni wybuch
   }
   return seen
 }
@@ -369,14 +376,14 @@ function fly(i,mine){
   const to=place(mine?'enemy':'own',i),from=mine?muzzle():{x:place('enemy',4).x,y:place('enemy',4).y-40};
   const mid=mine?{x:(from.x+to.x)/2,y:(from.y+to.y)/2}:{x:(from.x+to.x)/2-90,y:from.y};   // własny pocisk leci prosto z lufy
   const at=t=>({x:(1-t)**2*from.x+2*t*(1-t)*mid.x+t*t*to.x,y:(1-t)**2*from.y+2*t*(1-t)*mid.y+t*t*to.y});
-  const dark=pro&&store.get('red')===true;   // w zaciemnieniu widać tylko płomień i jego odblask na tyle pocisku
-  const d=sprite(dark?'<defs><linearGradient id="sh"><stop stop-color="#b0602a"/><stop offset=".16" stop-color="#4a2a18"/><stop offset=".45" stop-color="#15100e"/><stop offset="1" stop-color="#0b0908"/></linearGradient><radialGradient id="fl"><stop stop-color="#fff"/><stop offset=".3" stop-color="#ffe09a"/><stop offset=".62" stop-color="#ff8a2a" stop-opacity=".75"/><stop offset="1" stop-color="#ff5a10" stop-opacity="0"/></radialGradient></defs><path d="M-12 -5H5Q17 -4 22 0Q17 4 5 5H-12Z" fill="url(#sh)" stroke="#3a1d12" stroke-width=".5"/><ellipse cx="-19" rx="17" ry="9" fill="url(#fl)"/>':pro?'<defs><linearGradient id="sh" x2="0" y2="1"><stop stop-color="#dfe6ea"/><stop offset=".45" stop-color="#8b969c"/><stop offset="1" stop-color="#30383c"/></linearGradient><radialGradient id="fl"><stop stop-color="#fff"/><stop offset=".35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient></defs><ellipse cx="-17" rx="15" ry="8" fill="url(#fl)"/><path d="M-12 -5H5Q17 -4 22 0Q17 4 5 5H-12Z" fill="url(#sh)"/><path d="M-8 -5V5" stroke="#b5743a" stroke-width="2.5"/>':'<path d="M-24 0L-12 -4V4Z" fill="#ffe45c" stroke="#d3222c" stroke-width="1.5"/><path d="M-12 -6H4Q17 -5 22 0Q17 5 4 6H-12Z" fill="#1d2f96"/><path d="M-7 -6V6M4 -6V6" stroke="#fff" stroke-width="2"/><path d="M8 -3Q14 -3 18 0" stroke="#cfdcfa" stroke-width="1.5" fill="none"/>','-24 -12 48 24');
-  d.style.cssText='width:48px;height:24px;margin:-12px 0 0 -24px';if(pro)Desk.follow(d,[1,.6,.26],FLIGHT);
+  if(pro)return Desk.follow(Pro.shot({host:$('fx'),ms:FLIGHT,at,size:t=>mine?.75+Math.sin(Math.PI*t)*.75:.72+Math.sin(Math.PI*t)*.4,muzzle:mine&&{...from,angle:angle*Math.PI/180}}),[1,.6,.26],FLIGHT,2.8);
+  const d=sprite('<path d="M-24 0L-12 -4V4Z" fill="#ffe45c" stroke="#d3222c" stroke-width="1.5"/><path d="M-12 -6H4Q17 -5 22 0Q17 5 4 6H-12Z" fill="#1d2f96"/><path d="M-7 -6V6M4 -6V6" stroke="#fff" stroke-width="2"/><path d="M8 -3Q14 -3 18 0" stroke="#cfdcfa" stroke-width="1.5" fill="none"/>','-24 -12 48 24');
+  d.style.cssText='width:48px;height:24px;margin:-12px 0 0 -24px';
   const K=[];for(let k=0;k<=24;k++){const t=k/24,p=at(t),q=at(Math.min(1,t+.02)),o=at(Math.max(0,t-.02));
     K.push({transform:`translate(${p.x}px,${p.y}px) rotate(${Math.atan2(q.y-o.y,q.x-o.x)}rad) scale(${mine?.8+Math.sin(Math.PI*t)*.8-.1*t:.7+.1*t})`})}
   d.animate(K,{duration:FLIGHT,easing:'cubic-bezier(.2,.3,.75,.8)',fill:'forwards'});setTimeout(()=>d.remove(),FLIGHT)
   // smuga dymu
-  for(let k=1;k<12;k++){const t=k/12,p=at(t),s=sprite(dark?'<circle r="5" fill="#4a2a20" opacity=".4"/>':pro?'<circle r="5" fill="#aab6ae" opacity=".55"/>':'<circle r="5" fill="#a3b4de"/>','-5 -5 10 10');s.style.cssText='width:12px;height:12px;margin:-6px 0 0 -6px;opacity:0';
+  for(let k=1;k<12;k++){const t=k/12,p=at(t),s=sprite('<circle r="5" fill="#a3b4de"/>','-5 -5 10 10');s.style.cssText='width:12px;height:12px;margin:-6px 0 0 -6px;opacity:0';
     s.animate([{transform:`translate(${p.x}px,${p.y}px) scale(.4)`,opacity:.7},{transform:`translate(${p.x}px,${p.y-8}px) scale(1.7)`,opacity:0}],{delay:FLIGHT*Math.pow(t,.72),duration:600});setTimeout(()=>s.remove(),FLIGHT+700)}
 }
 // wibracje gasną razem z trzęsieniem ekranu: coraz krótsze impulsy, coraz dłuższe przerwy
@@ -394,10 +401,10 @@ function boom(L,mine){
   if(pro){   // wszystko dzieje się na ekranie: łupnięcie, wielki wybuch, wtórne wybuchy, odłamki
     const id=mine?'enemy':'own',S=screens[id],box=$(mine?'sEnemy':'sOwn'),shake=(a,ms,w=0)=>{if(!calm.matches)box.animate([0,1,-1,.7,-.6,.4,-.2,0].map(k=>({transform:`translate(${k*a}px,${-k*a/2}px)`})),{duration:ms,delay:w})};
     const shine=(i,p,ms,w=0,z)=>{const q=place(id,i),c=store.get('red')?[1,.34,.24]:[.42,1,.58];if(!calm.matches)Desk.flash(q.x,q.y,c,p,ms,w,z)};
-    if(L.hit)shine(L.i,L.sunk?1.8:2.6,700);
+    if(L.hit)shine(L.i,L.sunk?3:5,900);
     if(!L.sunk){S.blast(L.i,L.hit?'hit':'miss');if(L.hit)mine?shake(4,350):quake(8,600);else if(!mine)buzz(30);return}
     const c=cells(docs[mine?other():seat].fleet[L.k]).map(([x,y])=>y*10+x),B=SfxPro.BANG*1000;
-    S.blast(L.i,'small');S.blast(c[Math.floor(c.length/2)],'big',B);shine(c[Math.floor(c.length/2)],6,1900,B,110);c.forEach((i,j)=>S.blast(i,'hit',B+260+j*210));if(mine){shake(3,250);shake(9,900,B)}else{quake(5,B);quake(20,1500,B)}return}
+    S.blast(L.i,'small');S.blast(c[Math.floor(c.length/2)],'big',B);shine(c[Math.floor(c.length/2)],17,2300,B,130);c.forEach((i,j)=>{S.blast(i,'hit',B+260+j*210);shine(i,4,650,B+260+j*210)});if(mine){shake(3,250);shake(9,900,B)}else{quake(5,B);quake(20,1500,B)}return}
   // zatopienie: najpierw łupnięcie, a po chwili wielki wybuch, równo z dźwiękiem
   if(L.sunk){flash(L,mine,2.2,4,false);const k=seenKey;const s=docs[mine?other():seat].fleet[L.k],later=(f,ms)=>setTimeout(()=>{if(k===seenKey&&!$('game').hidden)f()},ms);
     const mid=cells(s)[Math.floor(s.n/2)],at=c=>({...L,i:c[1]*10+c[0]});
@@ -479,13 +486,13 @@ function render(){
   $('b2').textContent=over&&pending(m,o)?`Czekamy, co odpowie ${on}.`
     :!L?'Pierwszy strzał w tej partii.':`${L.p===me?'Twój strzał':on} ${spot(L.i)}: ${what}.${L.hit&&!over?(L.p===me?' Strzelasz dalej.':' Strzela dalej.'):''}`;
   const focus=document.activeElement?.dataset?.i;
-  $('enemy').className='board'+(mine?' can':'');
+  $('enemy').className='board'+(mine&&!laying?' can':'');
   const sinkAt=(p,k)=>L&&L.sunk&&L.p===p&&L.k===k?sunkAt:0;
   paint('enemy',{fleet:o.fleet.flatMap((s,k)=>sunkBy(me)(s,k)?[{s,c:sunkClass(me)(s,k),at:sinkAt(me,k)}]:over?[{s,c:'ghost'}]:[]),marks:b.res[me],dead:cellSet(o.fleet.filter(sunkBy(me))),last:L&&L.p===me?L.i:-1,aim,tap:mine});
   if(focus)$('enemy').querySelector(`[data-i="${focus}"]`)?.focus();
   paint('own',{fleet:m.fleet.map((s,k)=>({s,c:sunkClass(1-me)(s,k),at:sinkAt(1-me,k)})),dead:cellSet(m.fleet.filter(sunkBy(1-me))),marks:Object.fromEntries(Object.entries(b.res[1-me]).filter(e=>e[1]!=='n')),last:L&&L.p!==me?L.i:-1});
   $('left').innerHTML=fleetLeft(b.hits[me]);
-  $('fire').hidden=over;$('fire').disabled=!mine||aim<0||busy||stale;
+  $('fire').hidden=over;$('fire').disabled=!mine||aim<0||busy||stale||!!laying;
   $('fire').textContent=!mine?'Czekaj na swoją kolej':stale?'Łączenie…':aim<0?'Wybierz pole':`Ognia! ${spot(aim)}`;
   $('fire').classList.toggle('pick',mine&&aim<0&&!stale);
   $('again').hidden=!over;$('again').disabled=busy||stale||pending(m,o);
@@ -526,9 +533,14 @@ $('shuffle').onclick=()=>{draft=randomFleet();saveDraft();drawPlace()};
 $('ready').onclick=()=>act(()=>tryTwice(()=>ref(seat).update({fleet:draft.map(({n,x,y,v})=>({n,x,y,v:v?1:0})),shots:[],ask:0,yes:0,no:0})));
 
 /* --- bitwa --- */
-function shoot(){if(flying)return;const b=battle(),me=seat==='a'?0:1;if(!b||stale||busy||b.winner>=0||b.turn!==me||aim<0||b.res[me][aim])return;
-  const shots=[...goodShots(docs[seat].shots),aim];act(()=>tryTwice(()=>ref(seat).update({shots})))}
-function pick(i){if(flying)return;const b=battle(),me=seat==='a'?0:1;if(!b||busy||b.winner>=0||b.turn!==me||b.res[me][i])return;if(aim===i)return shoot();aim=i;turnGun(i);sfx().play('aim');render()}
+function shoot(){if(flying||laying)return;const b=battle(),me=seat==='a'?0:1;if(!b||stale||busy||b.winner>=0||b.turn!==me||aim<0||b.res[me][aim])return;
+  if(!pro)return launchShot(aim);
+  // Pro: najpierw obrót wieży i zatrzask, ułamek sekundy ciszy i dopiero ogień
+  const i=aim,k=seenKey,was=angle;turnGun(i);const ms=Math.round(Math.min(560,240+Math.abs(angle-was)*5));if(!calm.matches)$('barrel').style.transitionDuration=ms+'ms';
+  setTimeout(()=>sfx().play('aim'),Math.max(0,ms-250));render(laying=1);
+  setTimeout(()=>{laying=0;const b=battle();if(k===seenKey&&!$('game').hidden&&b&&!stale&&!busy&&b.winner<0&&b.turn===me&&!b.res[me][i])launchShot(i);else render()},ms+200)}
+function launchShot(i){const shots=[...goodShots(docs[seat].shots),i];act(()=>tryTwice(()=>ref(seat).update({shots})))}
+function pick(i){if(flying||laying)return;const b=battle(),me=seat==='a'?0:1;if(!b||busy||b.winner>=0||b.turn!==me||b.res[me][i])return;if(aim===i)return shoot();aim=i;if(pro)sfx().play('lock');else{turnGun(i);sfx().play('aim')}render()}
 $('enemy').addEventListener('click',e=>{const i=e.target.dataset?.i;if(i!==undefined)pick(+i)});
 $('enemy').addEventListener('keydown',e=>{const i=e.target.dataset?.i;if(i!==undefined&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+i)}});
 $('fire').onclick=shoot;
@@ -541,7 +553,7 @@ $('snd').onclick=()=>sound($('snd').getAttribute('aria-pressed')!=='true');sound
 
 /* --- wersja klasyczna i Pro --- */
 const LUM=[.45,.7,1,1.3,1.65];
-function lamp(v){v=Math.max(0,Math.min(4,v));store.set('lum',v);document.body.style.setProperty('--lum',LUM[v]);$('dim').disabled=!v;$('lit').disabled=v===4;$('lamp').children[1].innerHTML=LUM.map((_,k)=>`<i class="${k<=v?'on':''}"></i>`).join('')}
+function lamp(v){v=Math.max(0,Math.min(4,v));store.set('lum',v);for(const[k,a]of[['--lum',LUM],['--led',[.5,.74,1,1.08,1.16]],['--txd',['78%','89%','100%','100%','100%']],['--txb',['88%','94%','100%','100%','100%']],['--txn',['68%','84%','100%','100%','100%']],['--gl',['0%','0%','0%','12%','24%']]])document.body.style.setProperty(k,a[v]);$('dim').disabled=!v;$('lit').disabled=v===4;$('lamp').children[1].innerHTML=LUM.map((_,k)=>`<i class="${k<=v?'on':''}"></i>`).join('')}
 const lum=()=>store.get('lum')??2;$('dim').onclick=()=>lamp(lum()-1);$('lit').onclick=()=>lamp(lum()+1);lamp(lum());
 function night(v){store.set('red',v);icons={};Pro.hue(v);Desk.night(v);document.body.classList.toggle('red',v);$('redm').setAttribute('aria-pressed',v)}
 night(store.get('red')===true);$('redm').onclick=()=>{night(!store.get('red'));render()};
@@ -549,7 +561,7 @@ function version(v){
   pro=v;store.set('pro',v);document.body.classList.toggle('pro',v);$('mode').setAttribute('aria-pressed',v);$('mode').setAttribute('aria-label',v?'Wersja Pro, dotknij, żeby wrócić do klasycznej':'Włącz wersję Pro');
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode==='1')===v));
   if(v&&!screens.enemy){
-    document.body.style.setProperty('--metal',`url(${Pro.metal()})`);const g=Pro.gun();$('barrel').append(g);
+    document.body.style.setProperty('--metal',`url(${Pro.metal()})`);const g=Pro.gun();$('barrel').append(g);Desk.gun($('barrel'));
     screens.enemy=new Pro.Scope($('cEnemy'),'radar');screens.own=new Pro.Scope($('cOwn'),'map');screens.place=new Pro.Scope($('cPlace'),'day');
     screens.hero=new Pro.Scope($('cHero'),'radar',10,4);screens.hero.set({ships:[{s:{n:4,x:5,y:0,v:0},c:''},{s:{n:3,x:6,y:2,v:0},c:''},{s:{n:2,x:1,y:3,v:0},c:'sunk'}],marks:{11:'x',12:'x',5:'o',24:'o',38:'o'},dead:new Set(),last:-1});
   }

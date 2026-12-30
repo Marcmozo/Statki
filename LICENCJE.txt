@@ -215,7 +215,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 Nagrania (dzwieki.bin)
 
-Dźwięki wersji Pro powstały z nagrań na licencji CC0 1.0 (domena publiczna) z freesound.org:
+Sygnał namierzenia (sygnal1.mp3) został wygenerowany specjalnie do tej gry.
+
+Pozostałe dźwięki wersji Pro powstały z nagrań na licencji CC0 1.0 (domena publiczna) z freesound.org:
 
 underwater explosion.wav by cubix (freesound.org/s/124544)
 DepthBomb_05.aif by ZeSoundResearchInc. (freesound.org/s/147880)
@@ -259,6 +261,7 @@ S20-13 Cannon fire with commands.wav by craigsmith (freesound.org/s/675610)
 S20-14 Cannon fire; shells fall nearby.wav by craigsmith (freesound.org/s/675611)
 S21-02 Cannon shot.wav by craigsmith (freesound.org/s/675612)
 S20-12 Distant cannon fire.wav by craigsmith (freesound.org/s/675613)
+S29-08 Navy ship classic danger whistle siren.wav by craigsmith (freesound.org/s/675782)
 S35-11 Volcano explosion with debris; lava. rumble; 2 versions.wav by craigsmith (freesound.org/s/675740)
 S29-04 Submarine ballast tubes blowing out explosively; good bangs.wav by craigsmith (freesound.org/s/675793)
 Missile or bomb, incoming whoosh and explosion by zapsplat.com (freesound.org/s/719426)

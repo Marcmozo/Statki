@@ -156,6 +156,9 @@ const Pro = (() => {
     size() { const w = Math.round(this.cv.clientWidth * Math.min(2, devicePixelRatio || 1)); if (!w) return false; if (w !== this.w) { this.w = w; this.cv.width = w; this.cv.height = Math.round(w * (this.rows + .95) / (this.cols + .95)); this.bg = backdrop(w, this.look, this.cols, this.rows); this.u = w / (this.cols + .95); this.dirty = true; } return true; }
     // blask po przejściu promienia radaru
     boost(x, y, T) { if (!this.radar || calm.matches) return 0; const a = (Math.atan2(y - this.rows / 2, x - this.cols / 2) / 6.2832 + 1.25) % 1, d = ((T / SWEEP - a) % 1 + 1) % 1; return Math.exp(-d * 3.4); }
+    // wrak pod wiązką: d to część obrotu od przejścia wiązki; błysk przy kontakcie, chwila rozjaśniania i powolne gaśnięcie do połowy obrotu
+    static wake(d) { return d < .035 ? .6 + .4 * ease(d / .035) : d < .52 ? (1 - (d - .035) / .485) ** 1.35 : 0; }
+    lit(x, y, T) { if (!this.radar || calm.matches) return 0; const a = (Math.atan2(y - this.rows / 2, x - this.cols / 2) / 6.2832 + 1.25) % 1; return Scope.wake(((T / SWEEP - a) % 1 + 1) % 1); }
     put(im, x, y, w, h = w, al = 1) { const g = this.g; g.globalAlpha = clamp(al); g.drawImage(im, x - w / 2, y - h / 2, w, h); }
     img(sp, x, y, w, h, al = 1) { const p = sp.pad, g = this.g; g.globalAlpha = clamp(al); g.drawImage(sp, x - p, y - p, w + 2 * p, h + 2 * p); }
     draw(now) {
@@ -186,7 +189,14 @@ const Pro = (() => {
         if (this.look === 'map') {   // własne, jeszcze pływające: jasna sylwetka z poświatą, żeby od razu było je widać
           const sp = sprite(s.n, s.v, nv), beat = this.kind === 'map' && !still ? .5 - .5 * Math.cos(T * 2.4) : .75; g.save(); g.shadowColor = tint(`rgba(140,255,180,${(.3 + .7 * beat).toFixed(2)})`); g.shadowBlur = this.u * .4; this.img(sp, s.x, s.y, w, h, .72 + .28 * beat); g.restore(); g.save(); g.globalCompositeOperation = 'lighter'; this.img(sp, s.x, s.y, w, h, .1 + .85 * beat); g.restore();
         } else this.img(sprite(s.n, s.v, nv), s.x, s.y, w, h, q.c === 'ghost' ? .5 : 1); if (q.c === 'bad') { g.globalAlpha = .3; g.fillStyle = '#ff3b30'; g.fillRect(s.x, s.y, w, h); g.globalAlpha = 1; g.strokeStyle = '#ff6a5e'; g.lineWidth = .07; g.strokeRect(s.x + .04, s.y + .04, w - .08, h - .08); } }
-      for (const q of wrecks) this.wreck(q, now, T, nv, fires);
+      const sweep = this.radar && !still && wrecks.length && g.createConicGradient; let L;
+      if (sweep) { const l = this.lay ??= mk(1, 1); if (l.width !== this.cv.width || l.height !== this.cv.height) { l.width = this.cv.width; l.height = this.cv.height; } L = l.getContext('2d'); L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = 'source-over'; L.clearRect(0, 0, l.width, l.height); L.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); }
+      for (const q of wrecks) this.wreck(q, now, T, nv, fires, L);
+      if (sweep) {   // światło idzie po kadłubie razem z wiązką, piksel po pikselu
+        const k = L.createConicGradient(T / SWEEP % 1 * 6.2832 - 1.5708, C / 2, R / 2); for (const d of [1, .52, .46, .4, .33, .26, .2, .14, .09, .06, .035, .02, .01, 0]) k.addColorStop(1 - d, `rgba(0,0,0,${Scope.wake(d).toFixed(3)})`);
+        L.globalCompositeOperation = 'destination-in'; L.globalAlpha = 1; L.fillStyle = k; L.fillRect(-1, -1, C + 2, R + 2);
+        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = .9; g.drawImage(this.lay, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.drawImage(this.lay, 0, 0); g.restore();
+      }
       // trafione, ale jeszcze na wodzie
       for (const i in marks) if (marks[i] === 'x' && !dead.has(+i)) {
         fires.add(+i); const x = i % C, y = Math.floor(i / C), X = j => marks[j] === 'x' && !dead.has(j), l = x > 0 && X(+i - 1), r = x < C - 1 && X(+i + 1), up = X(+i - C), dn = X(+i + C);
@@ -206,19 +216,19 @@ const Pro = (() => {
       for (let k = 0; k < 7; k++) { const p = still ? k / 7 : (T * .3 + k / 7 + hash(i, 2)) % 1, w = .45 + .85 * p; this.put(puff[(k + i) % 3], x + .1 + p * .6 + .1 * Math.sin(k * 2 + T), y - .3 - p * 1.25, w, w, .95 * (1 - p) * Math.min(1, p * 6)); }
     }
     // przełamany kadłub idzie na dno i zostaje tam jako blady cień
-    wreck(q, now, T, nv, fires) {
+    wreck(q, now, T, nv, fires, L) {
       const { s } = q, g = this.g, C = this.cols, age = q.at ? (now - q.at) / 1000 : 99, cs = Array.from({ length: s.n }, (_, k) => s.v ? (s.y + k) * C + s.x : s.y * C + s.x + k);
       if (age < .4 && !calm.matches) { cs.forEach(i => fires.add(i)); if (this.radar) { cs.forEach((i, k) => this.img(chunk(s.n === 1 ? 'o' : s.v ? 'v' : 'h', +(k > 0), +(k < s.n - 1), Math.floor(hash(i, 8) * 4)), i % C, Math.floor(i / C), 1, 1)); return; } }
-      const k = calm.matches ? 1 : ease(clamp((age - .5) / 4.6)), w = s.v ? 1 : s.n, h = s.v ? s.n : 1, cx = s.x + w / 2, cy = s.y + h / 2, b = this.boost(cx, cy, T), sp = sprite(s.n, s.v, nv), p = sp.pad * U;
+      const k = calm.matches ? 1 : ease(clamp((age - .5) / 4.6)), w = s.v ? 1 : s.n, h = s.v ? s.n : 1, cx = s.x + w / 2, cy = s.y + h / 2, b = L ? 0 : this.boost(cx, cy, T), sp = sprite(s.n, s.v, nv);
       if (age < 3.4 && age >= .4 && !calm.matches) cs.forEach((i, j) => { if (age < 1.6 + j * .5) fires.add(i); });
       const al = this.radar ? (1 - k) + k * (.3 + .5 * b) : (1 - k) + k * .15, wob = .03 * Math.sin(T * .8 + s.x), parts = s.n > 1 ? 2 : 1;
       for (let j = 0; j < parts; j++) {
         const d = parts > 1 ? (j ? 1 : -1) : 1, full = s.v ? sp.height : sp.width, cut = parts > 1 ? full / 2 : full, W = s.v ? sp.width : cut, H = s.v ? cut : sp.height, px = s.v ? cx : cx + (parts > 1 ? d * s.n / 4 : 0), py = s.v ? cy + (parts > 1 ? d * s.n / 4 : 0) : cy;
-        g.save(); g.globalAlpha = clamp(al); g.translate(px + (s.v ? 0 : d * k * .05), py + (s.v ? d * k * .05 : 0) + k * .05); g.rotate(d * k * (.13 + .05 * hash(s.x, s.y)) + (k < 1 ? k * wob : 0)); const z = 1 - .16 * k; g.scale(z, z);
-        g.drawImage(sp, s.v ? 0 : j * cut, s.v ? j * cut : 0, W, H, -W / U / 2, -H / U / 2, W / U, H / U); g.restore();
+        for (const [g, A] of L && k > 0 ? [[this.g, al], [L, k]] : [[this.g, al]]) { g.save(); g.globalAlpha = clamp(A); g.translate(px + (s.v ? 0 : d * k * .05), py + (s.v ? d * k * .05 : 0) + k * .05); g.rotate(d * k * (.13 + .05 * hash(s.x, s.y)) + (k < 1 ? k * wob : 0)); const z = 1 - .16 * k; g.scale(z, z);
+        g.drawImage(sp, s.v ? 0 : j * cut, s.v ? j * cut : 0, W, H, -W / U / 2, -H / U / 2, W / U, H / U); g.restore(); }
       }
       if (k > 0 && k < 1) { g.strokeStyle = tint('#c9ffd9'); for (let j = 0; j < 14; j++) { const f = (T * .8 + hash(j, 3)) % 1; g.globalAlpha = (1 - f) * .7 * Math.sin(k * 3.14); g.lineWidth = .025; g.beginPath(); g.arc(s.x + hash(j, 5) * w, s.y + hash(j, 6) * h, .04 + .16 * f, 0, 7); g.stroke(); } }
-      if (b > .05 && k === 1) { g.globalCompositeOperation = 'lighter'; for (const i of cs) this.put(glow, i % C + .5, Math.floor(i / C) + .5, 1.3, 1.3, .2 * b); g.globalCompositeOperation = 'source-over'; }
+      if (this.radar && k === 1) { g.globalCompositeOperation = 'lighter'; for (const i of cs) { const x = i % C + .5, y = Math.floor(i / C) + .5, v = this.lit(x, y, T); if (v > .01) this.put(glow, x, y, 1.4, 1.4, .26 * v); } g.globalCompositeOperation = 'source-over'; }
     }
     blast(i, kind, delay = 0) { if (calm.matches) return; const x = i % this.cols + .5, y = Math.floor(i / this.cols) + .5; this.fx.push({ t: performance.now() + delay, x, y, kind, seed: Math.random() * 99, life: { miss: 1700, hit: 1500, small: 1100, big: 3200 }[kind] }); }
     burst(e, now) {
@@ -255,7 +265,98 @@ const Pro = (() => {
     for (let y = 0; y < h; y++) { const base = hash(y, 1) - .5; let v = 0; for (let x = 0; x < w; x++) { const e = Math.min(1, Math.min(x, w - 1 - x) / 40); v += ((hash(Math.floor(x / 26) + y * 13.7, 4) - .5) - v) * .12; const l = base * .8 + v * 1.5 * e + (hash(x, y) - .5) * .25, i = (y * w + x) * 4; im.data.set(l > 0 ? [235, 244, 250, l * 46] : [6, 9, 11, -l * 72], i); } }
     g.putImageData(im, 0, 0); return c.toDataURL();
   }
-  function gun() { const M = model(1), G = { ...M }; const m = M.m; M.cyl(.33, .5, .29, .1, .5); M.poly([[.08, .3], [.16, .24], [.44, .22], [.6, .34], [.6, .66], [.44, .78], [.16, .76], [.08, .7]], .3, .56); M.poly([[.14, .36], [.4, .32], [.5, .4], [.5, .6], [.4, .68], [.14, .64]], .36, .62); M.cyl(.24, .5, .06, .42, .68); M.box(.4, .26, .07, .05, .4, .4); M.box(.4, .69, .07, .05, .4, .4); for (const y of [.42, .58]) { M.bar(.56, y, .98, y, .032, .28, .5); M.bar(.56, y, .7, y, .046, .28, .44); M.bar(.94, y, .985, y, .042, .28, .36); } for (let i = 0; i < m.length; i++) if (M.h[i] > 0) m[i] = 1; return bake(G, false, RAMP.day); }
+  // Wieża działa: bryła opisana wysokością w pikselach, z niej kolor podstawowy i mapa załamań dla światła na pulpicie.
+  function gun() {
+    const S = 3, N = 106 * S, X0 = -39, Y0 = -53, h = new Float32Array(N * N), a = new Float32Array(N * N);
+    const T = [[-23, -14], [-17, -21], [7, -22], [21, -13], [21, 13], [7, 22], [-17, 21], [-23, 14]], step = (e0, e1, v) => ease(clamp((v - e0) / (e1 - e0)));
+    const inside = (x, y) => { let d = 99; for (let i = 0; i < 8; i++) { const [ax, ay] = T[i], [bx, by] = T[(i + 1) % 8], l = Math.hypot(bx - ax, by - ay); d = Math.min(d, ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / l); } return d; };
+    const bolts = [[-15, -13], [-15, 13], [-5, -15], [-5, 15], [5, -15], [5, 15], [-17, -5], [-17, 5], [14, 0], [13, -8], [13, 8]];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const x = X0 + (i + .5) / S, y = Y0 + (j + .5) / S; let z = 0, c = .5; const put = (v, k) => { if (v > z) { z = v; c = k; } };
+      const r = Math.hypot(x, y); if (r < 26) put(Math.min(4.5, (26 - r) * 2 + .5), .42);
+      for (const s of [-7.5, 7.5]) if (x > 12 && x < 55) {   // lufy: jarzmo, płaszcz, zwężenie, wylot
+        const R = x < 25 ? 5.4 : x < 26 ? 4.6 : x < 37 ? 4.1 : x < 38 ? 3.6 : x < 49.5 ? 3.3 - (x - 38) * .04 : x < 50.3 ? 2.5 : 3.7, e = Math.abs(y - s); if (e < R) put(9 + Math.sqrt(R * R - e * e) * 1.15, x > 54.2 ? .12 : x > 49.5 ? .36 : x < 25 ? .4 : .56);
+      }
+      const d = inside(x, y); if (d > 0) { let t = Math.min(15.5 - Math.max(0, x - 6) * .3, 5 + d * 2.1); t += .9 * step(6.4, 7.2, d); put(t, d > 6.4 && d < 7.2 ? .44 : .6); for (const [bx, by] of bolts) { const q = Math.hypot(x - bx, y - by); if (q < 1.1) put(t + Math.sqrt(1.21 - q * q) * .9, .66); } }
+      { const e = Math.abs(x + 11), l = Math.abs(y); if (l < 28.5 && e < 3.1) put(13.8 + Math.sqrt(9.61 - e * e) * 1.1 - (l > 27 ? (l - 27) * 2 : 0), l > 24.5 && l < 25.6 ? .3 : .55); }   // dalmierz w poprzek wieży
+      { const q = Math.hypot(x - 1, y - 7); if (q < 6.4) put(q > 5.2 ? 17.4 : 17.2 + Math.sqrt(27.1 - q * q) * .6, q > 4.7 && q < 5.4 ? .32 : .64); }   // właz
+      { const X = Math.abs(x - 1), Y = Math.abs(y + 7); if (X < 4.4 && Y < 3.4) put(17.6 + Math.min(1, (4.4 - X), (3.4 - Y)) * 1.1, X < 3 && Y < 2 && Math.floor((x + 40) * .9) % 2 ? .26 : .54); }   // kratka wentylatora
+      h[j * N + i] = z; a[j * N + i] = c;
+    }
+    const cv = mk(N, N), g = cv.getContext('2d'), im = g.createImageData(N, N), n = new Uint8Array(N * N * 4), at = (i, j) => i < 0 || j < 0 || i >= N || j >= N ? 0 : h[j * N + i];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const k = j * N + i, z = h[k]; if (!z) continue;
+      let nx = (at(i - 1, j) - at(i + 1, j)) * S / 2, ny = (at(i, j - 1) - at(i, j + 1)) * S / 2; const q = Math.hypot(nx, ny), f = q > 1.5 ? 1.5 / q : 1;
+      n.set([128 + nx * f * 79, 128 + ny * f * 79, z * 10, 255], k * 4);
+      let o = 0; for (let w = 0; w < 8; w++) { const t = w * .785; o += Math.max(0, Math.min(6, at(Math.round(i + Math.cos(t) * 8), Math.round(j + Math.sin(t) * 8)) - z)); }   // zakamarki są ciemniejsze
+      const v = a[k] * (.38 + .42 / Math.sqrt(1 + q * q)) * (1 - Math.min(.62, o * .022)) + (hash(i, j) - .5) * .02;
+      im.data.set([v * 214, v * 226, v * 234, 255], k * 4);
+    }
+    g.putImageData(im, 0, 0); cv.relief = n; return cv;
+  }
+  /* ---------- pocisk: stalowa bryła obrotowa, płomień za nią i dym ---------- */
+  const soft = (r, stops) => { const c = mk(r * 2, r * 2), g = c.getContext('2d'), q = g.createRadialGradient(r, r, 0, r, r, r); for (const [o, k] of stops) q.addColorStop(o, k); g.fillStyle = q; g.fillRect(0, 0, 2 * r, 2 * r); return c; };
+  const vn = (x, y, s) => { const X = Math.floor(x), Y = Math.floor(y), u = ease(x - X), v = ease(y - Y), a = hash(X + s, Y), b = hash(X + 1 + s, Y), c = hash(X + s, Y + 1), d = hash(X + 1 + s, Y + 1); return a + (b - a) * u + (c - a + (a - b - c + d) * u) * v; };
+  let art;
+  function shotArt() {
+    const cloud = (s, col) => { const N = 72, c = mk(N, N), g = c.getContext('2d'), im = g.createImageData(N, N), D = new Float32Array(N * N);
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = x / N * 2 - 1, Y = y / N * 2 - 1, f = vn(x / 15, y / 15, s) * .55 + vn(x / 7, y / 7, s + 40) * .3 + vn(x / 3.4, y / 3.4, s + 80) * .15; D[y * N + x] = clamp((1 - Math.hypot(X, Y)) * 1.5 + (f - .55) * 1.5) * clamp((1 - Math.hypot(X, Y)) * 5); }
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, l = clamp(.62 + ((D[i] || 0) - (D[Math.max(0, i - 4 * N - 3)] || 0)) * 1.1, .2, 1.1); im.data.set([col[0] * l, col[1] * l, col[2] * l, 255 * D[i] ** 1.3], i * 4); }
+      g.putImageData(im, 0, 0); return c; };
+    return { grey: [1, 2, 3].map(k => cloud(k * 9, [196, 202, 204])), warm: [1, 2, 3].map(k => cloud(k * 9, [255, 138, 52])),
+      hot: soft(48, [[0, 'rgba(255,250,232,1)'], [.16, 'rgba(255,222,140,.95)'], [.4, 'rgba(255,138,40,.5)'], [.7, 'rgba(240,70,14,.14)'], [1, 'rgba(200,40,0,0)']]), dark: soft(32, [[0, 'rgba(0,0,0,.75)'], [.45, 'rgba(0,0,0,.4)'], [1, 'rgba(0,0,0,0)']]), body: mk(132, 48) };
+  }
+  // przekrój pocisku wzdłuż osi: [promień, barwa], w pikselach strony
+  const caliber = u => u < -15 || u > 21 ? 0 : u < -11 ? 4.3 + (u + 15) * .22 : u < 3 ? (u > -9.6 && u < -6.6 ? 5.6 : 5.15) : u < 18.6 ? 5.15 * Math.sqrt(Math.max(0, 1 - ((u - 3) / 17.6) ** 2.1)) + .25 : Math.max(0, 1.75 - (u - 18.6) * .42);
+  function steel(cv, th, spin, night, flick) {
+    const g = cv.getContext('2d'), W = cv.width, H = cv.height, im = g.createImageData(W, H), S = 3, c = Math.cos(th), s = Math.sin(th), L0 = [-.5, -.62, .6], lx = c * L0[0] + s * L0[1], ly = -s * L0[0] + c * L0[1], lz = L0[2], hl = Math.hypot(lx, ly, lz + 1);
+    for (let i = 0; i < W; i++) {
+      const u = (i + .5) / S - 22, r = caliber(u); if (r <= 0) continue; const nu = clamp((caliber(u - .4) - caliber(u + .4)) / .8, -1.2, 1.2), q = 1 / Math.hypot(1, nu);
+      const band = u > -9.6 && u < -6.6, tip = u > 15.4, back = Math.exp(-(u + 15) / 6);
+      for (let j = 0; j < H; j++) {
+        const v = (j + .5) / S - 8, al = clamp((r - Math.abs(v)) * S + .5); if (!al) continue; const y = clamp(v / r, -.999, .999), nz = Math.sqrt(1 - y * y) * q, ny = y * q, nx = nu * q, phi = Math.atan2(y, Math.sqrt(1 - y * y)) + spin;
+        let K = band ? [214, 128, 74] : tip ? [214, 178, 98] : [150, 160, 168], m = 1;
+        if (band) m = .72 + .38 * Math.sin(phi * 14); else if (u > 1.2 && u < 2.6) K = [226, 184, 52]; else if (Math.abs(u - 15.2) < .35 || Math.abs(u + 11) < .35) m = .35; else if (!tip) { m = .93 + .1 * hash(Math.floor(u * 5), 3); const w = ((phi / 6.283 % 1) + 1) % 1; if (u > -4 && u < -.6 && w < .2 && Math.floor(u * 1.7) % 2) m *= .35; }   // bruzdy pierścienia i napisy zdradzają obrót
+        const dif = Math.max(0, nx * lx + ny * ly + nz * lz), sp = Math.pow(Math.max(0, (nx * lx + ny * ly + nz * (lz + 1)) / hl), 38), up = -(s * nx + c * ny);   // odbicie: jasne niebo, ciemny horyzont
+        const env = up > .12 ? .32 + .35 * up : up > -.18 ? .05 : .2, k = night ? .035 : 1, fire = (Math.max(0, -nx) * 1.6 + .55 * nz * back + .3 * Math.abs(ny) * back) * flick;
+        const o = (j * W + i) * 4; for (let e = 0; e < 3; e++) im.data[o + e] = K[e] * m * (.1 + .75 * dif + env) * k + sp * 235 * (night ? .05 : 1) + fire * [255, 132, 44][e] * (.45 + K[e] / 400); im.data[o + 3] = 255 * al;
+      }
+    }
+    g.putImageData(im, 0, 0);
+  }
+  // o: host, at(t) → punkt toru, ms, size(t), muzzle {x,y,angle} przy własnym strzale; oddaje uchwyt dla światła na pulpicie
+  function shot(o) {
+    art ??= shotArt(); const cv = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, g = cv.getContext('2d'), t0 = performance.now(), night = red, seed = Math.random() * 99;
+    cv.width = W * d; cv.height = H * d; cv.style.cssText = `width:${W}px;height:${H}px`; o.host.append(cv);
+    const way = t => clamp(t + .045 * Math.sin(2 * Math.PI * t)), pos = t => o.at(way(t)), head = t => { const a = pos(Math.max(0, t - .015)), b = pos(Math.min(1, t + .015)); return Math.atan2(b.y - a.y, b.x - a.x); };
+    const put = (im, x, y, w, h, a, th) => { if (a <= .004) return; g.globalAlpha = Math.min(1, a); g.setTransform(d * Math.cos(th || 0), d * Math.sin(th || 0), -d * Math.sin(th || 0), d * Math.cos(th || 0), x * d, y * d); g.drawImage(im, -w / 2, -h / 2, w, h); };
+    const puffs = [], sparks = [];
+    for (let k = 0; k < 40; k++) { const t = (k + .5) / 40, p = pos(t), h = head(t), r = i => hash(k + seed, i) - .5, z = o.size(t); puffs.push({ b: t * o.ms + 25, x: p.x - Math.cos(h) * 17 * z + r(1) * 3, y: p.y - Math.sin(h) * 17 * z + r(2) * 3, vx: r(3) * 14, vy: -7 + r(4) * 12, s: (5 + 3 * hash(k, 5)) * z, e: 17 * z, l: 750 + 500 * hash(k, 6), a: .34, k: k % 3, th: r(7) * 6, w: 170 }); }
+    for (let k = 0; k < 34; k++) { const t = .04 + .92 * hash(k + seed, 11), p = pos(t), h = head(t), v = -40 - 90 * hash(k, 12), n = (hash(k + seed, 13) - .5) * 70, z = o.size(t); sparks.push({ b: t * o.ms, x: p.x - Math.cos(h) * 16 * z, y: p.y - Math.sin(h) * 16 * z, vx: Math.cos(h) * v - Math.sin(h) * n, vy: Math.sin(h) * v + Math.cos(h) * n, l: 160 + 330 * hash(k, 14) }); }
+    const M = o.muzzle; if (M) for (let k = 0; k < 26; k++) { const side = k % 2 ? 1 : -1, r = i => hash(k + seed, i), a = M.angle + (r(21) - .5) * .7, v = 25 + 120 * r(22); puffs.push({ b: 10 + 60 * r(23), x: M.x - Math.sin(M.angle) * 6.4 * side + Math.cos(M.angle) * 5, y: M.y + Math.cos(M.angle) * 6.4 * side + Math.sin(M.angle) * 5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 8, s: 8 + 6 * r(24), e: 30 + 22 * r(25), l: 700 + 800 * r(26), a: .42, k: k % 3, th: r(27) * 6, w: 210, drag: 1 }); }
+    function frame() {
+      if (!cv.isConnected) return; const n = performance.now() - t0; if (n > o.ms + 1300) { cv.remove(); return; }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, cv.width, cv.height);
+      const live = n < o.ms, t = clamp(n / o.ms), p = pos(t), th = head(t), z = o.size(t), alt = Math.sin(Math.PI * t), flick = .82 + .3 * vn(n / 28, 0, seed);
+      if (live && !night) put(art.dark, p.x + 5 + 20 * alt * z, p.y + 7 + 30 * alt * z, 52 * z, 22 * z, .75 - .4 * alt, th);   // cień na pulpicie: im wyżej, tym dalej i bledszy
+      for (const q of puffs) { const a = n - q.b; if (a < 0 || a > q.l) continue; const u = a / q.l, T = a / 1000, D = q.drag ? (1 - Math.exp(-4 * T)) / 4 : T, w = q.s + (q.e * 1.5) * Math.sqrt(u) , x = q.x + q.vx * D, y = q.y + q.vy * D, f = Math.exp(-a / q.w), A = q.a * Math.min(1, a / 35) * (1 - u) ** 1.4;
+        put(art.grey[q.k], x, y, w, w, A * (night ? .1 : 1) * (1 - .6 * f), q.th + u * .7); put(art.warm[q.k], x, y, w, w, A * f * 1.7, q.th + u * .7); }
+      g.globalCompositeOperation = 'lighter';
+      if (M && n < 170) { const u = n / 170, f = (1 - u) ** 1.3; for (const side of [-1, 1]) { const mx = M.x - Math.sin(M.angle) * 6.4 * side, my = M.y + Math.cos(M.angle) * 6.4 * side; for (let k = 0; k < 6; k++) { const e = (4 + k * 8) * (.45 + u), w = (30 - k * 3) * (.7 + .6 * u) * (.8 + .4 * hash(k + seed, side + Math.floor(n / 30))); put(art.hot, mx + Math.cos(M.angle) * e, my + Math.sin(M.angle) * e, w * 1.7, w, f, M.angle); } } put(art.hot, M.x, M.y, 150, 150, f * .45); }
+      for (const q of sparks) { const a = n - q.b; if (a < 0 || a > q.l) continue; const T = a / 1000, x = q.x + q.vx * T, y = q.y + q.vy * T + 90 * T * T, vy = q.vy + 180 * T, l = 1 - a / q.l; put(art.hot, x, y, 5 + Math.hypot(q.vx, vy) * .035, 2.6, l * 1.2, Math.atan2(vy, q.vx)); }
+      if (live) {
+        const tail = 15 * z, bx = p.x - Math.cos(th) * tail, by = p.y - Math.sin(th) * tail, on = Math.min(1, n / 60);
+        put(art.hot, bx, by, 62 * z, 62 * z, .3 * flick * on);
+        for (let k = 15; k >= 0; k--) { const b = n - k * 5.5; if (b < 0) continue; const e = pos(b / o.ms), a = head(b / o.ms), j = (vn(n / 22 - k * .55, k * .3, seed) - .5) * k * .55 * z, w = (12.5 - k * .62) * z * (.8 + .4 * vn(n / 18 + k, 5, seed)); put(art.hot, e.x - Math.cos(a) * tail - Math.sin(a) * j, e.y - Math.sin(a) * tail + Math.cos(a) * j, w * 2, w, (.8 - k * .046) * flick * on, a); }
+        g.globalCompositeOperation = 'source-over'; steel(art.body, th, n * .021, night, flick * on);
+        put(art.body, p.x, p.y, 44 * z * (.8 + .2 * alt), 16 * z, 1, th);
+        g.globalCompositeOperation = 'lighter'; put(art.hot, bx, by, 15 * z, 11 * z, .85 * flick * on, th);
+      }
+      g.globalAlpha = 1; requestAnimationFrame(frame);
+    }
+    frame();
+    return { get isConnected() { return cv.isConnected; }, getBoundingClientRect() { const t = clamp((performance.now() - t0) / o.ms), p = pos(t), h = head(t), z = 15 * o.size(t); return { left: p.x - Math.cos(h) * z, top: p.y - Math.sin(h) * z, width: 0, height: 0 }; } };
+  }
   const icon = (n, mode) => sprite(n, 0, mode).toDataURL();
-  return { Scope, enable, hue, metal, gun, icon, get on() { return on; }, get calm() { return calm.matches; } };
+  return { Scope, enable, hue, metal, gun, shot, icon, get on() { return on; }, get calm() { return calm.matches; } };
 })();

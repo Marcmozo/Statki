@@ -2,13 +2,13 @@
 const SfxPro = (() => {
   const BANG = .38, FLY = 1;                         // sekundy: wielki wybuch po łupnięciu, długość lotu pocisku
   const SET = {                                      // plik, liczba wariantów, głośność, ile trzymać w zapasie
-    aim: ['zamek', 6, .7], launch: ['strzal', 20, .6, 2], far: ['daleki', 8, .62], fly: ['lot', 6, .8, 2],
-    hit: ['traf', 10, .72], miss: ['woda', 20, .62, 2], sink: ['zatop', 10, 1.3], horn: ['tyfon', 3, .72]
+    lock: ['sygnal', 1, .15], aim: ['zamek', 6, .7], launch: ['strzal', 20, .6, 2], far: ['daleki', 8, .62], fly: ['lot', 6, .8, 2],
+    hit: ['traf', 10, .72], miss: ['woda', 20, .62, 2], sink: ['zatop', 10, 1.3], horn: ['tyfon', 3, .72], siren: ['syrena', 1, 0.35]
   };
-  const ORDER = ['horn', 'aim', 'launch', 'fly', 'miss', 'hit', 'far', 'sink'];
+  const ORDER = ['siren', 'lock', 'aim', 'launch', 'fly', 'miss', 'hit', 'far', 'sink', 'horn'];
   let ctx = null, master = null, on = false, busy = false;
   const bags = {}, stock = {};
-  let hornDue = 0;                                   // tyfon czeka, aż nagranie się wczyta albo telefon odblokuje dźwięk
+  let due = 0, call = '';                            // syrena i tyfon czekają, aż nagranie się wczyta albo telefon odblokuje dźwięk
   const rand = (a, b) => a + Math.random() * (b - a);
   function next(k) {
     let b = bags[k];
@@ -21,7 +21,7 @@ const SfxPro = (() => {
   }
   let pack;   // dzwieki.bin: długość spisu (4 bajty), spis {nazwa: [początek, długość]}, a za nim nagrania MP3
   const sample = async name => {
-    pack ||= fetch('dzwieki.bin?v=5').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { pack = null; throw e; });
+    pack ||= fetch('dzwieki.bin?v=6').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { pack = null; throw e; });
     const b = await pack, n = new DataView(b).getUint32(0, true), [at, len] = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)))[name];
     return b.slice(4 + n + at, 4 + n + at + len);
   };
@@ -31,7 +31,7 @@ const SfxPro = (() => {
     try {
       for (let round = 1; round < 3; round++) for (const k of ORDER) {
         const s = stock[k] || (stock[k] = []);
-        if (round <= (SET[k][3] || 1) && s.length < round) { s.push(await load(k)); if (k === 'horn') late(); }
+        if (round <= (SET[k][3] || 1) && s.length < round) { s.push(await load(k)); if (k === call) late(); }
       }
     } catch { setTimeout(refill, 4000); } finally { busy = false; }
   }
@@ -44,12 +44,12 @@ const SfxPro = (() => {
     refill();
   }
   for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true });
-  function late() { if (hornDue > performance.now() && (stock.horn || []).length && ctx.state === 'running') play('horn'); }
+  function late() { if (due > performance.now() && (stock[call] || []).length && ctx.state === 'running') play(call); }
   function play(name, far) {
-    if (name === 'horn') hornDue = performance.now() + 6000;
+    if (name === 'horn' || name === 'siren') { call = name; due = performance.now() + 6000; }
     if (!on || !ctx || ctx.state !== 'running') return;
     const k = name === 'launch' && far ? 'far' : name === 'in' || name === 'out' ? 'fly' : name;
-    const b = (stock[k] || []).shift(); setTimeout(refill, 60); if (!b) return; if (k === 'horn') hornDue = 0;
+    const b = k === 'lock' || k === 'siren' ? (stock[k] || [])[0] : (stock[k] || []).shift(); setTimeout(refill, 60); if (!b) return; if (k === call) due = 0;
     const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime, v = SET[k][2]; s.buffer = b;
     if (k === 'fly') {                               // lot: lekki Doppler i koniec dokładnie razem z lotem
       const l = ctx.createBiquadFilter(), r = s.playbackRate, a = g.gain, f = l.frequency; s.connect(l); l.connect(g);
@@ -61,7 +61,7 @@ const SfxPro = (() => {
         a.setValueAtTime(.05, t); a.linearRampToValueAtTime(v * .8, t + .12); a.exponentialRampToValueAtTime(v * .12, t + FLY - .06); f.setValueAtTime(7000, t); f.exponentialRampToValueAtTime(900, t + FLY);
       }
       a.linearRampToValueAtTime(0, t + FLY); s.start(t); s.stop(t + FLY + .01);
-    } else { s.playbackRate.value = k === 'horn' || k === 'sink' ? 1 : rand(.95, 1.05); g.gain.value = v; s.connect(g); s.start(t); }
+    } else { s.playbackRate.value = k === 'horn' || k === 'siren' || k === 'sink' || k === 'lock' ? 1 : rand(.95, 1.05); g.gain.value = v; s.connect(g); s.start(t); }
     g.connect(master);
   }
   function enable(v) { on = v; if (!v && ctx) ctx.suspend().catch(() => {}); else if (v && ctx) unlock(); }
