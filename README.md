@@ -17,14 +17,14 @@ Otwieranie `index.html` prosto z dysku wystarczy najwyżej do gry z komputerem. 
 2. Drugim telefonem zeskanuj kod QR albo otwórz stronę i wpisz czteroliterowy kod.
 3. Ustawcie statki i strzelajcie na zmianę. Trafienie daje kolejny strzał.
 
-Pierwszy telefon musi mieć otwartą grę, kiedy drugi dołącza. Gdy połączenie się zerwie albo ktoś odświeży stronę, gra łączy się ponownie, a partia zostaje.
+Telefony mogą być w różnych krajach i sieciach. Gdy ktoś przejdzie do innej aplikacji, straci zasięg albo odświeży stronę, partia czeka i sama się wyrównuje po powrocie.
 
 ## Jak telefony się łączą
 
-Gra używa WebRTC przez bibliotekę PeerJS. Darmowy publiczny serwer PeerJS pomaga telefonom się odnaleźć, a ruchy idą potem bezpośrednio między nimi. Gdy sieć na to nie pozwala, dane przechodzą przez serwer pośredniczący PeerJS.
+Oba telefony łączą się z tymi samymi publicznymi serwerami MQTT, a te przekazują ruchy. Gra używa kilku serwerów naraz i działa, dopóki oba telefony mają wspólny choć jeden. Dane są szyfrowane kluczem z kodu gry i znikają z serwerów po dobie bez ruchu.
 
-- Publiczny serwer PeerJS nie ma gwarancji działania. Własny można wpisać na początku pliku `net.js`, w `SERVER`.
-- Niektóre sieci firmowe blokują takie połączenia. Wtedy spróbujcie w zwykłym Wi-Fi albo na danych komórkowych.
+- To darmowe serwery do testów, bez gwarancji działania. Listę można zmienić na początku pliku `net.js`, w `SERVERS`.
+- Szyfrowanie chroni przed przypadkowym podglądem. Kto zna czteroliterowy kod, może dołączyć do gry.
 
 ## Pliki
 
@@ -33,4 +33,4 @@ Gra używa WebRTC przez bibliotekę PeerJS. Darmowy publiczny serwer PeerJS poma
 | `index.html` | wygląd i zasady gry |
 | `net.js` | połączenie dwóch telefonów |
 | `sound.js` | efekty dźwiękowe |
-| `peerjs.min.js`, `qrcode.js`, `font-*.woff2` | biblioteki i krój pisma, licencje w `LICENCJE.txt` |
+| `mqtt.min.js`, `qrcode.js`, `font-*.woff2` | biblioteki i krój pisma, licencje w `LICENCJE.txt` |

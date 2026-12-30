@@ -82,7 +82,7 @@ label{display:block;margin:10px 0 4px}
 <section id="full" hidden><h2>W tej grze jest już dwóch graczy</h2><p>Jeśli to Twoja gra, wybierz, kim jesteś.</p><div class="row"><button id="asA"></button><button id="asB"></button></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
 <section id="lobby" hidden class="center"><h2>Zaproś drugiego gracza</h2>
  <div class="sheet"><p>Zeskanuj aparatem drugiego telefonu</p><div id="qr"></div><p>albo wpisz tam kod gry</p><div id="bigcode"></div></div>
- <button id="copy" class="wide">Skopiuj link do gry</button><p></p><p role="status">Czekam, aż ktoś dołączy…</p></section>
+ <button id="copy" class="wide">Skopiuj link do gry</button><p></p><p role="status">Czekam, aż ktoś dołączy…</p><p id="servers" style="font-size:16px">Łączę z serwerem gry…</p></section>
 <section id="setup" hidden><h2>Ustaw flotę</h2><p id="hint">Przeciągnij statek, żeby go przesunąć. Dotknij, żeby obrócić. Statki nie mogą się stykać.</p>
  <div id="place" class="board"></div><p></p><div class="row"><button id="shuffle">Losuj</button><button id="ready" class="main">Gotowe</button></div></section>
 <section id="game" hidden>
@@ -97,10 +97,10 @@ label{display:block;margin:10px 0 4px}
 </main>
 <div id="fx" aria-hidden="true"></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js" async></script>
-<script src="peerjs.min.js"></script>
-<script src="net.js"></script>
-<script src="sound.js"></script>
+<script src="qrcode.js?v=2" async></script>
+<script src="mqtt.min.js?v=2"></script>
+<script src="net.js?v=2"></script>
+<script src="sound.js?v=2"></script>
 <script>
 {
 const LINK=location.origin+location.pathname;   // adres tej strony, używany w QR i linku
@@ -169,11 +169,11 @@ const fresh=(round=0)=>({dev,name:$('name').value.trim(),round,fleet:null,shots:
 let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)}
 function show(id){for(const s of ['home','full','lobby','setup','game'])$(s).hidden=s!==id;$('exit').hidden=id==='home'||id==='full'}
 function explain(e){const c=e&&e.code;
-  toast(c==='invalid_argument'?'Nie udało się zapisać ruchu. Odśwież stronę.':c==='quota_exceeded'?'Brak miejsca na nowe gry.':'Nie mogę połączyć się z drugim telefonem. Sprawdź, czy ma otwartą grę, i spróbuj jeszcze raz.')}
+  toast(c==='invalid_argument'?'Nie udało się zapisać ruchu. Odśwież stronę.':c==='quota_exceeded'?'Brak miejsca na nowe gry.':'Nie mogę połączyć się z serwerem gry. Sprawdź internet i spróbuj jeszcze raz.')}
 async function tryTwice(f){try{return await f()}catch(e){if(!e||e.code!=='unavailable')throw e;await new Promise(r=>setTimeout(r,400+rnd(600)));return f()}}
 async function act(f){if(busy)return;if(!db&&!solo())return toast('Ta przeglądarka nie pozwala połączyć dwóch telefonów.');
   busy=true;render();try{await f()}catch(e){explain(e)}finally{busy=false;render()}}
-async function getDb(){return db||(db=window.Peer?StatkiNet:null)}
+async function getDb(){return db||(db=window.mqtt&&window.crypto?.subtle?StatkiNet:null)}
 
 async function create(){
   let c;do{c=Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUWXYZ'[rnd(22)]).join('')}while((await tryTwice(()=>db.doc(`games/${c}/p/a`).get())).exists);
@@ -185,14 +185,13 @@ async function enter(c,quiet){
   const mine=['a','b'].find(s=>d[s]&&d[s].dev===dev);
   if(mine){code=c;seat=mine;listen();return}
   if(quiet)return;
-  if(!d.a||!d.a.dev)return toast(`Nie widzę gry o kodzie ${c}. Pierwszy telefon musi mieć ją otwartą.`);
+  if(!d.a||!d.a.dev)return toast(`Nie widzę gry o kodzie ${c}. Sprawdź, czy kod się zgadza.`);
   if(!d.b||!d.b.dev){
     const slot=db.doc(`games/${c}/p/b`),l=await slot.acquire({holder:dev,ttlMs:5000});
     const now=l.acquired&&await slot.get();
     if(!l.acquired||(now.exists&&now.data().dev))return toast('Ktoś właśnie dołącza do tej gry. Spróbuj za chwilę.');
     await tryTwice(()=>slot.set(fresh(d.a.round||0)));code=c;seat='b';draft=null;listen();return
   }
-  db.leave();return toast('W tej grze jest już dwóch graczy.');
   $('asA').textContent=nameOf(d.a,'a');$('asB').textContent=nameOf(d.b,'b');
   for(const s of ['a','b'])$(s==='a'?'asA':'asB').onclick=()=>act(async()=>{await db.doc(`games/${c}/p/${s}`).update({dev});code=c;seat=s;listen()});
   show('full')
@@ -307,9 +306,10 @@ function boom(L,mine){
 }
 
 /* --- widok --- */
-let net={online:false,linked:false},netSince=Date.now();
+let net={online:false,linked:false,servers:[]},netSince=Date.now();
 function drawLink(){const quietly=!code||solo()||(docs[other()]?net.linked:net.online);$('link').hidden=quietly||Date.now()-netSince<4000;
-  $('link').textContent=!net.online?'Brak połączenia z internetem albo serwerem gry. Próbuję ponownie…':'Drugi telefon jest teraz niedostępny. Łączę ponownie…'}
+  $('link').textContent=!net.online?'Brak połączenia z internetem albo serwerem gry. Próbuję ponownie…':'Drugi gracz jest chwilowo poza grą. Partia czeka, ruchy dotrą, gdy wróci.'}
+const drawServers=()=>$('servers').textContent=net.servers.length?'Serwery gry: '+net.servers.map(s=>s.name+(s.ok?' ✓':' ✗')).join(', '):'Łączę z serwerem gry…';
 setInterval(drawLink,1000);
 function render(){
   for(const b of ['new','join','shuffle','asA','asB'])$(b).disabled=busy;
@@ -396,14 +396,14 @@ $('new').onclick=()=>act(create);$('solo').onclick=startSolo;
 const join=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return toast('Kod gry ma cztery litery.');act(()=>enter(c))};
 $('join').onclick=join;$('code').onkeydown=e=>{if(e.key==='Enter')join()};
 $('resume').onclick=()=>act(()=>enter(store.get('game')));
-$('exit').onclick=leave;$('back').onclick=()=>{show('home');leave()};
+$('exit').onclick=leave;$('back').onclick=()=>{db?.leave();show('home');leave()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(LINK+'#'+code);$('copy').textContent='Link skopiowany'}catch{toast('Nie udało się skopiować. Podaj drugiej osobie kod '+code+'.')}setTimeout(()=>$('copy').textContent='Skopiuj link do gry',2500)};
 const fromHash=()=>{const c=location.hash.slice(1).toUpperCase();return /^[A-Z]{4}$/.test(c)?c:''};
 addEventListener('hashchange',()=>{const c=fromHash();if(c&&c!==code){leave();$('code').value=c;if(db)act(()=>enter(c,true))}});
 $('code').value=fromHash();if(!fromHash()&&store.get('game')===BOT)startSolo();render();
 (async()=>{
   const w=setTimeout(()=>toast('Łączenie z grą trwa dłużej niż zwykle…'),10000);
-  await getDb();clearTimeout(w);db?.onStatus(s=>{net=s;netSince=Date.now();drawLink()});
+  await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.linked!==net.linked)netSince=Date.now();net=s;drawLink();drawServers()});
   if(!db)return solo()||toast('Ta przeglądarka nie pozwala połączyć dwóch telefonów. Możesz zagrać z komputerem.');
   const c=fromHash()||store.get('game');if(c&&c!==BOT&&!code)act(()=>enter(c,true))
 })();

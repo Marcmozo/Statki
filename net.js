@@ -1,128 +1,156 @@
-// Połączenie dwóch telefonów bez własnego serwera (WebRTC przez bibliotekę PeerJS).
-// Serwer PeerJS tylko poznaje telefony ze sobą, ruchy idą potem bezpośrednio między nimi.
-// Każdy telefon trzyma kopię całej partii, więc po zerwaniu połączenia gra wraca sama.
+// Połączenie dwóch telefonów przez publiczne serwery MQTT (zwykłe szyfrowane WebSockety, działa też na danych komórkowych).
+// Każdy gracz zapisuje na serwerze tylko swoją planszę i strzały. Serwer pamięta ostatni zapis,
+// więc telefony nie muszą być włączone jednocześnie, a po przerwie gra sama się wyrównuje.
+// Gra używa wszystkich serwerów z listy naraz: wystarczy, że działa jeden wspólny.
 const StatkiNet = (() => {
-  // Własny serwer PeerJS albo TURN: wpisz tutaj opcje z https://peerjs.com/docs/#peer-options
-  const SERVER = {};
-  const PREFIX = 'statki-pl-2f81-', BEAT = 4000, SILENCE = 10000, WAIT = 15000;
+  const SERVERS = [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt',
+    'wss://mqtt.eclipseprojects.io:443/mqtt'
+  ];
+  const DAY = 86400, BEAT = 5000, AWAY = 16000;
 
   const mem = {
     get(k) { try { return JSON.parse(localStorage.getItem('statki.' + k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem('statki.' + k, JSON.stringify(v)); } catch { } }
   };
-  // stały żeton pozwala temu samemu telefonowi odzyskać swoje miejsce po odświeżeniu strony
-  const token = mem.get('token') || Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
-  mem.set('token', token);
+  const hex = u => Array.from(u, b => b.toString(16).padStart(2, '0')).join('');
+  let game = null;          // {code, seat, docs:{a:{v,data}, b:{v,data}}}
+  let room = null;          // {topic, key} wyliczone z kodu gry
+  let links = [];           // połączenia z serwerami
+  let listener = null, statusCb = null, waiting = null, timer = null, heard = 0, last = '', run = 0, beatAt = 0;
 
-  let game = null;            // {code, seat, docs:{a:{v,data}, b:{v,data}}}
-  let peer = null, conn = null, dialed = 0, heard = 0, beat = null, retryAt = 0, helloed = false;
-  let listener = null, statusCb = null, waiting = null, last = '';
-  const id = (code, seat) => PREFIX + code + '-' + seat;
-  const linked = () => !!(conn && conn.open);
-
-  function status() {
-    const s = { online: !!(peer && peer.open), linked: linked() }, k = s.online + '' + s.linked;
-    if (k !== last && statusCb) { last = k; statusCb(s); }
+  // --- szyfrowanie: na publicznym serwerze nie widać wprost imion ani plansz ---
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+  async function openRoom(code) {
+    const t = await sha('statki-pl/pokoj/' + code), k = await sha('statki-pl/klucz/' + code);
+    return { topic: 'statki-pl/' + hex(t.slice(0, 10)), key: await crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['encrypt', 'decrypt']) };
   }
-  const save = () => { if (game.seat && game.docs.a) mem.set('net', game); };
+  async function seal(key, obj) {
+    const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj))));
+    const out = new Uint8Array(12 + c.length); out.set(iv); out.set(c, 12); return out;
+  }
+  const unseal = async (key, u) => JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12))));
+
+  // --- stan ---
   const snap = (name, d) => ({ id: name, exists: !!d, data: () => d, metadata: { fromCache: false } });
   const all = () => ({ docs: Object.keys(game.docs).map(s => snap(s, game.docs[s].data)), metadata: { fromCache: false } });
-  const notify = () => { if (listener) listener(all()); };
-  function send(m) { if (linked()) try { conn.send(m); } catch { } }
+  const save = () => { if (game.seat && game.docs.a) mem.set('net', game); };
+  const online = () => links.some(l => l.ready);
+  function status() {
+    const servers = links.map(l => ({ name: l.url.split('/')[2].split(':')[0].split('.').slice(-2)[0], ok: l.ready }));
+    const s = { online: online(), linked: online() && Date.now() - heard < AWAY, servers }, k = JSON.stringify(s);
+    if (k !== last && statusCb) { last = k; statusCb(s); }
+  }
 
-  function receive(m) {
-    heard = Date.now();
-    if (!m || typeof m !== 'object' || !m.docs || !game) return;
-    let news = false;
-    for (const s of ['a', 'b']) {
-      const d = m.docs[s];
-      if (d && Number.isInteger(d.v) && d.data && typeof d.data === 'object' && d.v > (game.docs[s]?.v || 0)) { game.docs[s] = { v: d.v, data: d.data }; news = true; }
-    }
-    if (news) save();
-    helloed = true;
-    if (waiting) waiting.done();
-    if (news) notify();
+  // --- serwery ---
+  async function put(l, s) {   // wyślij planszę gracza s na serwer l, jeśli serwer ma starszą
+    const d = game && game.docs[s], r = room;
+    if (!d || !r || !l.ready || (l.seen[s] || 0) >= d.v) return;
+    l.seen[s] = d.v;
+    const body = await seal(r.key, { v: d.v, data: d.data });
+    if (l.ready && room === r) l.client.publish(r.topic + '/' + s, body, { qos: 1, retain: true, properties: { messageExpiryInterval: DAY } });
   }
-  function wire(c) {
-    if (conn && conn !== c) { const old = conn; conn = null; old.close(); }
-    conn = c; dialed = Date.now();
-    c.on('open', () => { if (conn !== c) return; heard = Date.now(); send({ docs: game.docs }); status(); });
-    c.on('data', m => { if (conn === c) receive(m); });
-    const gone = () => { if (conn === c) { conn = null; status(); } };
-    c.on('close', gone); c.on('error', gone);
-  }
-  function start(seat) {
-    stop();
-    game.net = seat;
-    const p = peer = new Peer(id(game.code, seat), { ...SERVER, token });
-    p.on('open', () => { if (peer === p) { status(); tick(); } });
-    p.on('connection', c => { if (peer === p && seat === 'a' && c.peer === id(game.code, 'b')) wire(c); else c.close(); });
-    p.on('disconnected', () => { if (peer === p) status(); });
-    p.on('error', e => {
-      if (peer !== p) return;
-      if (e.type === 'peer-unavailable') { conn = null; if (waiting) waiting.none(); }
-      else if (e.type === 'unavailable-id' && waiting) waiting.full();
-      else if (e.type === 'browser-incompatible' && waiting) waiting.fail();
-      status();
+  const hello = l => { if (l.ready && game.seat && !document.hidden) l.client.publish(room.topic + '/x' + game.seat, '1', { qos: 0 }); };
+  function connect(url) {
+    const me = run, l = { url, ready: false, synced: false, seen: {}, at: Date.now() };
+    const c = l.client = mqtt.connect(url, { protocolVersion: 5, clean: true, clientId: 'statki' + hex(crypto.getRandomValues(new Uint8Array(8))), keepalive: 25, connectTimeout: 9000, reconnectPeriod: 2500, resubscribe: false, queueQoSZero: false });
+    const live = () => run === me && links.includes(l);
+    c.on('connect', () => {
+      if (!live()) return;
+      l.at = Date.now();
+      c.subscribe(room.topic + '/#', { qos: 1 }, e => {
+        if (e || !live()) return;
+        l.seen = {}; l.ready = true; l.at = Date.now(); hello(l); status();
+        if (waiting) waiting.ready();
+        setTimeout(() => { if (live() && l.ready) { l.synced = true; put(l, 'a'); put(l, 'b'); } }, 1200);   // najpierw przyjdzie to, co serwer pamięta
+      });
     });
-    beat = setInterval(tick, 2000);
+    c.on('close', () => { l.ready = l.synced = false; if (live()) status(); });
+    c.on('error', () => { });
+    c.on('message', async (topic, body) => {
+      if (!live()) return;
+      l.at = Date.now();
+      const s = topic.split('/').pop();
+      if (/^x[ab]$/.test(s)) { if (game.seat && s !== 'x' + game.seat) { heard = Date.now(); status(); } return; }
+      if (s !== 'a' && s !== 'b') return;
+      let m; try { m = await unseal(room.key, new Uint8Array(body)); } catch { return; }
+      if (!live() || !m || !Number.isInteger(m.v) || !m.data || typeof m.data !== 'object') return;
+      const mine = game.docs[s]?.v || 0;
+      if (m.v > mine) {
+        l.seen[s] = Math.max(l.seen[s] || 0, m.v);
+        game.docs[s] = { v: m.v, data: m.data }; save();
+        if (listener) listener(all());
+        links.forEach(o => { if (o !== l && o.synced) put(o, s); });
+      } else if (m.v === mine) l.seen[s] = Math.max(l.seen[s] || 0, m.v);
+      if (waiting) waiting.doc();
+    });
+    return l;
   }
-  let lastBeat = 0;
+  function renew(l) { const i = links.indexOf(l); if (i < 0) return; try { l.client.end(true); } catch { } links[i] = connect(l.url); }
   function tick() {
-    if (!peer || !game) return;
+    if (!game || !links.length) return;
     const now = Date.now();
-    if (conn && conn.open && now - heard > SILENCE) { const c = conn; conn = null; c.close(); }
-    if (linked()) { if (now - lastBeat > BEAT) { lastBeat = now; send({ beat: 1 }); } }
-    if (peer.destroyed) { if (now > retryAt) { retryAt = now + 4000; start(game.net); } }
-    else if (peer.disconnected && !peer.open) { if (now > retryAt) { retryAt = now + 4000; try { peer.reconnect(); } catch { } } }
-    else if (game.net === 'b' && peer.open && !linked() && (!conn || now - dialed > 9000)) wire(peer.connect(id(game.code, 'a'), { reliable: true, serialization: 'json' }));
+    if (!document.hidden && game.seat) {
+      if (now - beatAt > BEAT) { beatAt = now; links.forEach(hello); }
+      // własne „jestem” wraca z serwera; cisza oznacza martwe połączenie
+      links.forEach(l => { if (l.ready && now - l.at > BEAT * 2 + 3000) renew(l); });
+    }
     status();
   }
-  function stop() {
-    clearInterval(beat); beat = null;
-    const p = peer, c = conn; peer = conn = null; helloed = false;
-    if (c) c.close(); if (p) p.destroy();
-    last = '';
+  function wake() {   // powrót z innej aplikacji: telefon mógł po cichu zerwać połączenia
+    if (document.hidden || !links.length) return;
+    links.forEach(l => { if (!l.ready || Date.now() - l.at > BEAT + 2000) renew(l); });
+    beatAt = 0; tick();
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { retryAt = 0; tick(); } });
-  addEventListener('pagehide', () => { if (conn) conn.close(); });   // drugi telefon od razu wie, że strona zniknęła
-  addEventListener('online', () => { retryAt = 0; tick(); });
-
-  const load = code => { const g = mem.get('net'); if (g && g.code === code && g.docs && g.docs.a) { game = g; return true; } return false; };
-  const known = code => (game && game.code === code && !!game.docs.a) || load(code);
-
-  // Drugi telefon: połącz się z zakładającym i pobierz stan gry.
-  function fetchGame(code) {
-    game = { code, seat: '', docs: {} };
-    return new Promise((ok, no) => {
-      const end = (f, v) => { if (!waiting) return; clearTimeout(t); waiting = null; f(v); };
-      const t = setTimeout(() => { stopAll(); end(no, { code: 'timeout' }); }, WAIT);
-      waiting = {
-        done: () => end(ok, all()),
-        none: () => { const r = all(); stopAll(); end(ok, r); },
-        full: () => { stopAll(); end(ok, { docs: [snap('a', { dev: '?' }), snap('b', { dev: '?' })] }); },
-        fail: () => { stopAll(); end(no, { code: 'timeout' }); }
-      };
-      start('b');
-    });
+  document.addEventListener('visibilitychange', wake);
+  addEventListener('online', wake);
+  addEventListener('pageshow', e => { if (e.persisted) wake(); });
+  async function start() {
+    stop(); const me = run; room = null;
+    const r = await openRoom(game.code); if (run !== me) return;
+    room = r; links = SERVERS.map(connect); timer = setInterval(tick, 1000);
   }
+  function stop() { run++; clearInterval(timer); const old = links; links = []; old.forEach(l => { try { l.client.end(true); } catch { } }); heard = 0; last = ''; }
   function stopAll() { stop(); game = null; }
 
+  const load = code => { const g = mem.get('net'); if (g && g.code === code && g.docs && g.docs.a) { game = g; return true; } return false; };
+  const known = code => !!(game && game.code === code) || load(code);
+
+  // Zapytaj serwery, co wiedzą o grze o tym kodzie.
+  function fetchGame(code, creating) {
+    game = { code, seat: '', docs: {} };
+    return new Promise((ok, no) => {
+      let soon = null;
+      const end = f => { if (!waiting) return; waiting = null; clearTimeout(t); clearTimeout(soon); f(); };
+      const found = () => end(() => ok(all()));
+      const nothing = () => end(() => { const r = all(); if (!creating) stopAll(); ok(r); });
+      const offline = () => end(() => { stopAll(); no({ code: 'offline' }); });
+      const t = setTimeout(() => online() ? nothing() : offline(), 14000);
+      waiting = {
+        doc() { if (game.docs.a) { clearTimeout(soon); soon = setTimeout(found, 600); } },
+        ready() { if (game.docs.a) return; clearTimeout(soon); soon = setTimeout(nothing, creating ? 1500 : links.every(l => l.ready) ? 2500 : 7000); }
+      };
+      start().catch(offline);
+    });
+  }
+
   const split = path => { const [, code, , seat] = path.split('/'); return { code, seat }; };
-  const db = {
+  return {
     knows: known,
     leave: stopAll,
     onStatus(f) { statusCb = f; },
     doc(path) {
       const { code, seat } = split(path), cur = () => game && game.code === code && game.docs[seat];
       const write = data => {
-        if (!game || game.code !== code) game = { code, seat, docs: {} };
-        game.seat = seat;
-        game.docs[seat] = { v: (game.docs[seat]?.v || 0) + 1, data }; save();
-        send({ docs: { [seat]: game.docs[seat] } }); notify();
+        if (!game || game.code !== code) throw { code: 'offline' };
+        game.seat = seat; game.docs[seat] = { v: (game.docs[seat]?.v || 0) + 1, data }; save();
+        links.forEach(l => { if (l.synced) put(l, seat); });
+        beatAt = 0; if (listener) listener(all());
       };
       return {
-        get: async () => { const d = cur(); return snap(seat, d ? d.data : undefined); },
+        get: async () => { if (!known(code)) await fetchGame(code, true); const d = cur(); return snap(seat, d ? d.data : undefined); },
         set: async data => write(data),
         update: async data => { if (!cur()) throw { code: 'invalid_argument' }; write({ ...cur().data, ...data }); },
         acquire: async () => ({ acquired: true })
@@ -131,14 +159,13 @@ const StatkiNet = (() => {
     collection(path) {
       const { code } = split(path);
       return {
-        get: async () => known(code) ? all() : fetchGame(code),
+        get: async () => known(code) && game.docs.a ? all() : fetchGame(code),
         onSnapshot(f) {
-          listener = f; if (!peer) start(game.seat);
-          setTimeout(() => { if (listener === f) f(all()); });
-          return () => { if (listener === f) { listener = null; stop(); } };
+          listener = f; if (!links.length) start();
+          setTimeout(() => { if (listener === f && game) f(all()); });
+          return () => { if (listener === f) { listener = null; stopAll(); } };
         }
       };
     }
   };
-  return db;
 })();
