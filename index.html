@@ -11,7 +11,8 @@
 @font-face{font-family:"Saira Semi Condensed";font-weight:500;src:url(saira-500-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
 @font-face{font-family:"Saira Semi Condensed";font-weight:600;src:url(saira-600-latin.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Saira Semi Condensed";font-weight:600;src:url(saira-600-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
-#link{margin:0 0 8px;padding:6px 12px;border-radius:10px;background:#ffe45c;line-height:1.25}
+#link button{display:block;margin:6px 0 2px;min-height:40px;width:100%}#link{margin:0 0 8px;padding:6px 12px;border-radius:10px;background:#ffe45c;line-height:1.25}
+.pro #link{color:#ffd37a;background:#1d1607;box-shadow:0 0 0 1px #000,0 0 0 2px #7a5a1c;font-size:16px}.pro.red #link{color:#ff9d8c;background:#160504;box-shadow:0 0 0 1px #000,0 0 0 2px #5a1c14}
 :root{color-scheme:light;--ink:#1d2f96;--red:#d3222c;--line:#c9d8f2;--paper:#fff;--wash:#dfe8fb}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -50,13 +51,13 @@ label{display:block;margin:10px 0 4px}
 .sunk .hull{fill:#c3c7cf;stroke:#777d89}.sunk .deck{fill:#dfe1e6;stroke:#777d89}.sunk .x,.x.dead{stroke:#6a707c}.x.dead{stroke-width:.09}
 .sunk>g{transform-box:fill-box;transform-origin:center;transform:scale(.93);opacity:.8}
 .smoke{fill:#6f7685;opacity:.3}.flame{transform-box:fill-box;transform-origin:50% 100%}
-.ghost{opacity:.55}
+.ghost .hull{fill:#e3f7e6;stroke:#1f9d4d;stroke-width:.13}.ghost .deck{stroke:#1f9d4d}@media(prefers-reduced-motion:no-preference){.ghost{animation:blink 1.2s ease-in-out infinite}@keyframes blink{0%,45%{opacity:1}65%,85%{opacity:.25}}}
 .x{stroke:var(--red);stroke-width:.13;stroke-linecap:round;fill:none}.o{fill:var(--ink)}.n{fill:#a3b4de}
 .last{fill:#ffe45c;fill-opacity:.75}.aim{fill:none;stroke:var(--red);stroke-width:.09}
 .board svg *{outline:none!important}.cell{fill:transparent}.can .cell{cursor:crosshair}.cell:focus-visible{outline:none;stroke:var(--red);stroke-width:.1}
 .low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:10px;align-items:start}
 .low h3{font-size:18px;font-weight:400;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#left{background:#fff}#restart{margin-top:8px;padding:4px 8px}
+#left{background:#fff}#restart,#menu{margin-top:8px;padding:4px 8px}
 #left div{display:flex;flex-wrap:wrap;gap:3px 8px;margin-bottom:5px}#left svg{height:19px;width:auto}
 #box{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:rgb(20 30 90/.55)}#box .sheet{width:100%;max-width:360px;margin:0;padding:18px;text-align:center}#boxB{display:grid;gap:10px;margin-top:14px}
 #toast{position:fixed;left:12px;right:12px;bottom:14px;max-width:416px;margin:auto;background:var(--red);color:#fff;border-radius:10px;padding:10px 14px;z-index:5}
@@ -136,7 +137,7 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
 </style></head><body>
 <header><b id="top">Statki</b><button id="mode" aria-pressed="false"><i></i>Pro</button><button id="snd" aria-pressed="true" aria-label="Dźwięk"></button><button id="exit" hidden>Wyjdź</button></header>
 <main>
-<p id="link" role="status" hidden></p>
+<div id="link" role="status" hidden><span></span><button>Wyjdź do menu</button></div>
 <section id="home">
  <svg class="art" viewBox="0 0 400 190" role="img" aria-label="Rysunek dwóch okrętów strzelających do siebie">
   <g fill="none" stroke="#d3222c" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"><path d="M128 92Q205 5 284 88"/></g>
@@ -167,19 +168,19 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
   <div id="barrel"><svg viewBox="-16 -12 68 24"><g stroke="#1d2f96" stroke-width="2.5" stroke-linejoin="round"><path d="M-14 -9H10L44 -5V5L10 9H-14Q-18 0 -14 -9Z" fill="#fff"/><path d="M40 -7.500H50V7.500H40Z" fill="#1d2f96"/><path d="M-2 -9.500V9.500M10 -9V9" fill="none"/></g></svg></div>
   <svg viewBox="0 0 92 78"><g stroke="#1d2f96" stroke-width="2.500"><circle cx="44" cy="58" r="15" fill="#fff"/><path d="M44 43V73M29 58H59M33.400 47.400L54.600 68.600M54.600 47.400L33.400 68.600"/><circle cx="44" cy="58" r="4" fill="#d3222c"/></g></svg></div>
   <button id="fire" class="fire">Wybierz pole</button><button id="again" class="main" hidden>Rewanż</button></div>
- <div class="low"><div><h3>Twoja flota</h3><div class="scr" id="sOwn"><canvas id="cOwn"></canvas><div id="own" class="board"></div></div></div><div><h3 id="lh"></h3><div id="left"></div><div id="lamp" class="pro-only" role="group" aria-label="Jasność podświetlenia"><button id="dim" aria-label="Ciemniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.500"/><path d="M12 5v.01M12 19v.01M5 12h.01M19 12h.01M7 7h.01M17 17h.01M7 17h.01M17 7h.01"/></svg></button><div></div><button id="lit" aria-label="Jaśniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button><button id="redm" aria-pressed="false" aria-label="Tryb czerwony"><b></b></button></div><button id="restart" class="wide" hidden>Zacznij od nowa</button></div></div>
+ <div class="low"><div><h3>Twoja flota</h3><div class="scr" id="sOwn"><canvas id="cOwn"></canvas><div id="own" class="board"></div></div></div><div><h3 id="lh"></h3><div id="left"></div><div id="lamp" class="pro-only" role="group" aria-label="Jasność podświetlenia"><button id="dim" aria-label="Ciemniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.500"/><path d="M12 5v.01M12 19v.01M5 12h.01M19 12h.01M7 7h.01M17 17h.01M7 17h.01M17 7h.01"/></svg></button><div></div><button id="lit" aria-label="Jaśniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button><button id="redm" aria-pressed="false" aria-label="Tryb czerwony"><b></b></button></div><button id="restart" class="wide" hidden>Zacznij od nowa</button><button id="menu" class="wide" hidden>Wyjdź do menu</button></div></div>
 </section>
 </main>
 <div id="fx" aria-hidden="true"></div>
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=7" async></script>
-<script src="mqtt.min.js?v=7"></script>
-<script src="net.js?v=7"></script>
-<script src="sound.js?v=7"></script>
+<script src="qrcode.js?v=8" async></script>
+<script src="mqtt.min.js?v=8"></script>
+<script src="net.js?v=8"></script>
+<script src="sound.js?v=8"></script>
 <script src="pro-sound.js"></script>
-<script src="pro.js?v=7"></script>
-<script src="desk.js?v=7"></script>
+<script src="pro.js?v=8"></script>
+<script src="desk.js?v=8"></script>
 <script>
 {
 const LINK=location.origin+location.pathname;   // adres tej strony, używany w QR i linku
@@ -287,7 +288,7 @@ async function enter(c,quiet){
   show('full')
 }
 function listen(){
-  if(unsub)unsub();docs={};stale=true;aim=-1;lastTurn=null;store.set('game',code);try{location.hash=code}catch{}
+  if(unsub)unsub();docs={};stale=true;aim=-1;lastTurn=null;store.set('game',code);store.set('left',false);try{location.hash=code}catch{}
   const slow=setTimeout(()=>toast('Połączenie trwa dłużej niż zwykle…'),10000);
   unsub=db.collection(`games/${code}/p`).onSnapshot(q=>{
     stale=q.metadata.fromCache;if(!stale)clearTimeout(slow);
@@ -303,7 +304,7 @@ function advance(){
     moving=m.round+1;draft=null;aim=-1;lastTurn=null;
     tryTwice(()=>ref(seat).update({round:moving,fleet:null,shots:[],ask:0,yes:0,no:0})).catch(e=>{moving=-1;explain(e)})}
 }
-function leave(){clearTimeout(botTimer);resetView();seenKey='';if(solo())store.set('game',null);if(unsub)unsub();unsub=null;code='';seat='';docs={};moving=-1;try{history.replaceState(null,'',location.pathname+location.search)}catch{}render()}
+function leave(){if(!solo()&&code)store.set('left',true);clearTimeout(botTimer);resetView();seenKey='';if(solo())store.set('game',null);if(unsub)unsub();unsub=null;code='';seat='';docs={};moving=-1;try{history.replaceState(null,'',location.pathname+location.search)}catch{}render()}
 function battle(lim){
   const m=docs[seat],o=docs[other()];if(!m||!o||m.round!==o.round||!goodFleet(m.fleet)||!goodFleet(o.fleet))return null;
   const order=seat==='a'?[m,o]:[o,m],first=(code.charCodeAt(0)+m.round)%2;
@@ -356,8 +357,8 @@ function recoil(){
 
 /* --- lot pocisku i wybuch --- */
 const sfx=()=>pro?SfxPro:Sfx,FLIGHT=1000,calm=matchMedia('(prefers-reduced-motion:reduce)');
-let sunkAt=-1e9,seen=-1,seenKey='',flying=false,flightTimer;
-const resetView=()=>{clearTimeout(flightTimer);flying=false;seen=-1;$('fx').replaceChildren()};
+let sunkAt=-1e9,seen=-1,seenKey='',flying=false,flightTimer,finale='';   // finale: partia, w której jeszcze brzmi ostatni wybuch
+const resetView=()=>{finale='';clearTimeout(flightTimer);flying=false;seen=-1;$('fx').replaceChildren()};
 // Zwraca liczbę strzałów, które wolno już pokazać; nowy strzał najpierw leci.
 function visible(b,me){
   const key=code+docs[seat].round;if(key!==seenKey){resetView();seenKey=key;seen=b.n>1?b.n:0;if(!b.n)sfx().play('siren')}
@@ -366,8 +367,8 @@ function visible(b,me){
   if(!flying&&b.n>seen){
     flying=true;const L=battle(seen+1).last,mine=L.p===me;
     sfx().play('launch',!mine);sfx().play(mine?'out':'in');fly(L.i,mine);
-    flightTimer=setTimeout(()=>{flying=false;seen++;if(L.sunk)sunkAt=performance.now();sfx().play(L.sunk?'sink':L.hit?'hit':'miss');render();boom(L,mine);
-      if(battle(seen)?.winner>=0)setTimeout(()=>{if(key===seenKey&&!$('game').hidden)sfx().play('horn')},2600)},FLIGHT)   // tyfon na koniec partii, gdy przebrzmi ostatni wybuch
+    flightTimer=setTimeout(()=>{flying=false;seen++;if(L.sunk)sunkAt=performance.now();const end=battle(seen)?.winner>=0;if(end)finale=key;sfx().play(L.sunk?'sink':L.hit?'hit':'miss');render();boom(L,mine);
+      if(end)setTimeout(()=>{if(finale!==key)return;finale='';if(key===seenKey&&!$('game').hidden){sfx().play('horn');render()}},5200)},FLIGHT)   // wybuch wybrzmiewa do końca, potem tyfon i razem z nim odkryte statki
   }
   return seen
 }
@@ -458,9 +459,9 @@ function rematch(m,o,on,won){
 /* --- widok --- */
 let net={online:false,linked:false,servers:[]},netSince=Date.now();
 function drawLink(){const quietly=!code||solo()||(docs[other()]?net.linked:net.online);$('link').hidden=quietly||Date.now()-netSince<4000;
-  $('link').textContent=!net.online?'Brak połączenia z internetem albo serwerem gry. Próbuję ponownie…':'Drugi gracz jest chwilowo poza grą. Partia czeka, ruchy dotrą, gdy wróci.'}
+  $('link').firstChild.textContent=!net.online?'Brak połączenia z internetem albo serwerem gry. Próbuję ponownie…':'Drugi gracz jest chwilowo poza grą. Możesz poczekać albo wyjść, a do tej partii wrócić później.'}
 const drawServers=()=>$('servers').textContent=net.servers.length?'Serwery gry: '+net.servers.map(s=>s.name+(s.ok?' ✓':' ✗')).join(', '):'Łączę z serwerem gry…';
-setInterval(drawLink,1000);
+setInterval(drawLink,1000);$('link').lastChild.onclick=()=>{leave();drawLink()};
 function render(){
   for(const b of ['new','join','shuffle','asA','asB'])$(b).disabled=busy;
   if(!code){$('top').textContent='Statki';if($('full').hidden)show('home');
@@ -472,14 +473,14 @@ function render(){
   if(!goodFleet(m.fleet)){
     if(!draft){const d=store.get('draft');draft=d&&d.k===code+m.round&&goodFleet(d.f)?d.f:randomFleet()}
     show('setup');$('ready').disabled=busy||stale;drawPlace();return}
-  show('game');$('restart').hidden=!solo();
+  show('game');$('restart').hidden=!solo();$('menu').hidden=solo();
   const me=seat==='a'?0:1,full=battle(),b=full&&battle(visible(full,me));
   $('lh').textContent=`Do zatopienia`;
-  if(!b){$('banner').className='';$('b1').textContent=`${on} ustawia statki`;$('b2').textContent='Gra ruszy sama, gdy skończy.';
+  if(!b){$('banner').className='';$('b1').textContent=`${on} ustawia statki`;$('b2').textContent='Gra ruszy sama, gdy skończy. Możesz też wyjść i wrócić później.';
     paint('enemy');paint('own',{fleet:m.fleet.map(s=>({s,c:''}))});$('left').innerHTML=fleetLeft(SIZES.map(()=>0));
-    $('fire').hidden=false;$('fire').disabled=true;$('fire').textContent='Czekamy';$('fire').classList.remove('pick');$('again').hidden=true;return}
+    $('fire').hidden=false;$('fire').disabled=true;$('fire').textContent='Czekamy na rywala';$('fire').classList.remove('pick');$('again').hidden=true;return}
   const sunkClass=p=>(s,k)=>b.hits[p][k]!==s.n?'':L&&L.sunk&&L.p===p&&L.k===k&&performance.now()-sunkAt<2600?'sunk sinking':'sunk';
-  const over=b.winner>=0,mine=!over&&!flying&&b.turn===me,L=b.last,sunkBy=p=>(s,k)=>b.hits[p][k]===s.n;
+  const over=b.winner>=0,done=over&&finale!==seenKey,mine=!over&&!flying&&b.turn===me,L=b.last,sunkBy=p=>(s,k)=>b.hits[p][k]===s.n;
   if(!mine||b.res[me][aim])aim=-1;
   if(mine&&lastTurn===false)try{navigator.vibrate?.(120)}catch{}
   lastTurn=mine;
@@ -488,19 +489,20 @@ function render(){
   const what=L&&(L.sunk?'trafiony, zatopiony':L.hit?'trafiony':'pudło');
   $('b2').textContent=over&&pending(m,o)?`Czekamy, co odpowie ${on}.`
     :!L?'Pierwszy strzał w tej partii.':`${L.p===me?'Twój strzał':on} ${spot(L.i)}: ${what}.${L.hit&&!over?(L.p===me?' Strzelasz dalej.':' Strzela dalej.'):''}`;
+  if(done&&b.winner!==me&&!pending(m,o))$('b2').textContent='W jasnej obwódce widać statki, których nie udało Ci się zatopić.';
   const focus=document.activeElement?.dataset?.i;
   $('enemy').className='board'+(mine&&!laying?' can':'');
   const sinkAt=(p,k)=>L&&L.sunk&&L.p===p&&L.k===k?sunkAt:0;
-  paint('enemy',{fleet:o.fleet.flatMap((s,k)=>sunkBy(me)(s,k)?[{s,c:sunkClass(me)(s,k),at:sinkAt(me,k)}]:over?[{s,c:'ghost'}]:[]),marks:b.res[me],dead:cellSet(o.fleet.filter(sunkBy(me))),last:L&&L.p===me?L.i:-1,aim,tap:mine});
+  paint('enemy',{fleet:o.fleet.flatMap((s,k)=>sunkBy(me)(s,k)?[{s,c:sunkClass(me)(s,k),at:sinkAt(me,k)}]:done?[{s,c:'ghost'}]:[]),marks:b.res[me],dead:cellSet(o.fleet.filter(sunkBy(me))),last:L&&L.p===me?L.i:-1,aim,tap:mine});
   if(focus)$('enemy').querySelector(`[data-i="${focus}"]`)?.focus();
   paint('own',{fleet:m.fleet.map((s,k)=>({s,c:sunkClass(1-me)(s,k),at:sinkAt(1-me,k)})),dead:cellSet(m.fleet.filter(sunkBy(1-me))),marks:Object.fromEntries(Object.entries(b.res[1-me]).filter(e=>e[1]!=='n')),last:L&&L.p!==me?L.i:-1});
   $('left').innerHTML=fleetLeft(b.hits[me]);
   $('fire').hidden=over;$('fire').disabled=!mine||aim<0||busy||stale||!!laying;
   $('fire').textContent=!mine?'Czekaj na swoją kolej':stale?'Łączenie…':aim<0?'Wybierz pole':`Ognia! ${spot(aim)}`;
   $('fire').classList.toggle('pick',mine&&aim<0&&!stale);
-  $('again').hidden=!over;$('again').disabled=busy||stale||pending(m,o);
+  $('again').hidden=!done;$('again').disabled=busy||stale||pending(m,o);
   $('again').textContent=over&&pending(m,o)?'Czekamy na odpowiedź':b.winner===me?'Gramy jeszcze raz?':'Rewanż';
-  if(over)rematch(m,o,on,b.winner===me);else askBox('')
+  if(done)rematch(m,o,on,b.winner===me);else askBox('')
 }
 new MutationObserver(()=>{if(pro)Desk.change()}).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true,characterData:true});
 let icons={};const icon=n=>icons[n]||=Pro.icon(n,'nv');
@@ -579,7 +581,7 @@ const join=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.te
 $('join').onclick=join;$('code').onkeydown=e=>{if(e.key==='Enter')join()};
 $('resume').onclick=()=>act(()=>enter(store.get('game')));
 $('restart').onclick=()=>askBox('restart','Zacząć od nowa?','Ta partia z komputerem przepadnie.',[['Tak, od nowa',()=>{askBox('',1);newSolo();render()},true],['Gram dalej',()=>askBox('',1)]]);
-$('exit').onclick=leave;$('back').onclick=()=>{db?.leave();show('home');leave()};
+$('exit').onclick=$('menu').onclick=leave;$('back').onclick=()=>{db?.leave();show('home');leave()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(LINK+'#'+code);$('copy').textContent='Link skopiowany'}catch{toast('Nie udało się skopiować. Podaj drugiej osobie kod '+code+'.')}setTimeout(()=>$('copy').textContent='Skopiuj link do gry',2500)};
 const fromHash=()=>{const c=location.hash.slice(1).toUpperCase();return /^[A-Z]{4}$/.test(c)?c:''};
 addEventListener('hashchange',()=>{const c=fromHash();if(c&&c!==code){leave();$('code').value=c;if(db)act(()=>enter(c,true))}});
@@ -588,7 +590,7 @@ version(pro);$('code').value=fromHash();if(!fromHash()&&store.get('game')===BOT)
   const w=setTimeout(()=>toast('Łączenie z grą trwa dłużej niż zwykle…'),10000);
   await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.linked!==net.linked)netSince=Date.now();net=s;drawLink();drawServers()});
   if(!db)return solo()||toast('Ta przeglądarka nie pozwala połączyć dwóch telefonów. Możesz zagrać z komputerem.');
-  const c=fromHash()||store.get('game');if(c&&c!==BOT&&!code)act(()=>enter(c,true))
+  const c=fromHash()||!store.get('left')&&store.get('game');if(c&&c!==BOT&&!code)act(()=>enter(c,true))
 })();
 }
 </script></body></html>

@@ -195,11 +195,12 @@ const Pro = (() => {
         g.save(); g.translate(x, y); g.rotate(this.radar ? Math.atan2(x - C / 2, R / 2 - y) : (hash(+i, 9) - .5) * 1.2); g.globalAlpha = Math.min(1, al * 1.15); g.drawImage(echo(+i), -.2, -.2, .4, .4);
         if (b > .3) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (b - .3) * .4; g.drawImage(echo(+i), -.2, -.2, .4, .4); } g.restore();
       }
+      const blink = still ? 1 : ease(clamp(.5 + 1.6 * Math.sin(T * 5.2)));   // odkryte po przegranej okręty mrugają
       const fires = new Set(), wrecks = ships.filter(q => q.c === 'sunk');
       for (const q of ships) if (q.c !== 'sunk') { const s = q.s, w = s.v ? 1 : s.n, h = s.v ? s.n : 1;
         if (this.look === 'map') {   // własne, jeszcze pływające: jasna sylwetka z poświatą, żeby od razu było je widać
           const sp = sprite(s.n, s.v, nv), beat = this.kind === 'map' && !still ? .5 - .5 * Math.cos(T * 2.4) : .75; g.save(); g.shadowColor = tint(`rgba(140,255,180,${(.3 + .7 * beat).toFixed(2)})`); g.shadowBlur = this.u * .4; this.img(sp, s.x, s.y, w, h, .72 + .28 * beat); g.restore(); g.save(); g.globalCompositeOperation = 'lighter'; this.img(sp, s.x, s.y, w, h, .1 + .85 * beat); g.restore();
-        } else this.img(sprite(s.n, s.v, nv), s.x, s.y, w, h, q.c === 'ghost' ? .5 : 1); if (q.c === 'bad') { g.globalAlpha = .3; g.fillStyle = '#ff3b30'; g.fillRect(s.x, s.y, w, h); g.globalAlpha = 1; g.strokeStyle = '#ff6a5e'; g.lineWidth = .07; g.strokeRect(s.x + .04, s.y + .04, w - .08, h - .08); } }
+        } else this.img(sprite(s.n, s.v, nv), s.x, s.y, w, h, q.c === 'ghost' ? .3 + .7 * blink : 1); if (q.c === 'bad') { g.globalAlpha = .3; g.fillStyle = '#ff3b30'; g.fillRect(s.x, s.y, w, h); g.globalAlpha = 1; g.strokeStyle = '#ff6a5e'; g.lineWidth = .07; g.strokeRect(s.x + .04, s.y + .04, w - .08, h - .08); } }
       const sweep = this.radar && !still && wrecks.length && g.createConicGradient; let L;
       if (sweep) { const l = this.lay ??= mk(1, 1); if (l.width !== this.cv.width || l.height !== this.cv.height) { l.width = this.cv.width; l.height = this.cv.height; } L = l.getContext('2d'); L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = 'source-over'; L.clearRect(0, 0, l.width, l.height); L.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); }
       for (const q of wrecks) this.wreck(q, now, T, nv, fires, L);
@@ -215,6 +216,11 @@ const Pro = (() => {
         else { this.put(blob0(), x + .5, y + .5, .95, .95, .85); }
       }
       for (const i of fires) this.fire(i % C + .5, Math.floor(i / C) + .5, T, i, still);
+      // po przegranej: okręty, których nie udało się zatopić, w jasnej obwódce
+      for (const { s, c } of ships) if (c === 'ghost') {
+        const w = s.v ? 1 : s.n, h = s.v ? s.n : 1, beat = blink; g.save(); g.beginPath(); g.roundRect(s.x + .02, s.y + .02, w - .04, h - .04, .36);
+        g.globalAlpha = .04 + .16 * beat; g.fillStyle = tint('#8dffb4'); g.fill(); g.globalAlpha = .3 + .7 * beat; g.strokeStyle = tint('#a8ffc6'); g.shadowColor = tint('#4dff8c'); g.shadowBlur = this.u * (.25 + .3 * beat); g.lineWidth = .075; g.stroke(); g.stroke(); g.restore();
+      }
       for (const e of this.fx) this.burst(e, now); this.fx = this.fx.filter(e => now - e.t < e.life);
       g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.strokeStyle = { day: 'rgba(215,238,238,.75)', map: tint('rgba(120,235,160,.4)') }[this.look] || tint('rgba(120,245,160,.45)'); g.lineWidth = .04; g.strokeRect(0, 0, C, R);
       if (gain) lift(this.cv, g, this.look === 'day', this.radar);
