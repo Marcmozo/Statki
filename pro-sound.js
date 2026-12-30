@@ -1,0 +1,69 @@
+// Dźwięki wersji Pro: prawdziwe nagrania (CC0) z pliku dzwieki.bin, wczytywane po trochu i losowane bez powtórek.
+const SfxPro = (() => {
+  const BANG = .38, FLY = 1;                         // sekundy: wielki wybuch po łupnięciu, długość lotu pocisku
+  const SET = {                                      // plik, liczba wariantów, głośność, ile trzymać w zapasie
+    aim: ['zamek', 6, .7], launch: ['strzal', 20, .6, 2], far: ['daleki', 8, .62], fly: ['lot', 6, .8, 2],
+    hit: ['traf', 10, .72], miss: ['woda', 20, .62, 2], sink: ['zatop', 10, 1.3], horn: ['tyfon', 3, .72]
+  };
+  const ORDER = ['horn', 'aim', 'launch', 'fly', 'miss', 'hit', 'far', 'sink'];
+  let ctx = null, master = null, on = false, busy = false;
+  const bags = {}, stock = {};
+  let hornDue = 0;                                   // tyfon czeka, aż nagranie się wczyta albo telefon odblokuje dźwięk
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function next(k) {
+    let b = bags[k];
+    if (!b || !b.length) {
+      const last = b && b.last; b = bags[k] = Array.from({ length: SET[k][1] }, (_, i) => i + 1);
+      for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[b[i], b[j]] = [b[j], b[i]]; }
+      if (b.length > 1 && b[b.length - 1] === last) b.reverse();
+    }
+    const n = b.pop(); b.last = n; return n;
+  }
+  let pack;   // dzwieki.bin: długość spisu (4 bajty), spis {nazwa: [początek, długość]}, a za nim nagrania MP3
+  const sample = async name => {
+    pack ||= fetch('dzwieki.bin?v=5').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { pack = null; throw e; });
+    const b = await pack, n = new DataView(b).getUint32(0, true), [at, len] = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)))[name];
+    return b.slice(4 + n + at, 4 + n + at + len);
+  };
+  const load = async k => { const a = await sample(SET[k][0] + next(k)); return new Promise((y, n) => ctx.decodeAudioData(a, y, n)); };
+  async function refill() {
+    if (busy || !ctx || !on) return; busy = true;
+    try {
+      for (let round = 1; round < 3; round++) for (const k of ORDER) {
+        const s = stock[k] || (stock[k] = []);
+        if (round <= (SET[k][3] || 1) && s.length < round) { s.push(await load(k)); if (k === 'horn') late(); }
+      }
+    } catch { setTimeout(refill, 4000); } finally { busy = false; }
+  }
+  function unlock() {
+    if (!on) return;
+    try {
+      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createDynamicsCompressor(); master.threshold.value = -6; master.ratio.value = 6; master.attack.value = .002; master.connect(ctx.destination); }
+      if (ctx.state !== 'running') ctx.resume().then(late).catch(() => {});
+    } catch { }
+    refill();
+  }
+  for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true });
+  function late() { if (hornDue > performance.now() && (stock.horn || []).length && ctx.state === 'running') play('horn'); }
+  function play(name, far) {
+    if (name === 'horn') hornDue = performance.now() + 6000;
+    if (!on || !ctx || ctx.state !== 'running') return;
+    const k = name === 'launch' && far ? 'far' : name === 'in' || name === 'out' ? 'fly' : name;
+    const b = (stock[k] || []).shift(); setTimeout(refill, 60); if (!b) return; if (k === 'horn') hornDue = 0;
+    const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime, v = SET[k][2]; s.buffer = b;
+    if (k === 'fly') {                               // lot: lekki Doppler i koniec dokładnie razem z lotem
+      const l = ctx.createBiquadFilter(), r = s.playbackRate, a = g.gain, f = l.frequency; s.connect(l); l.connect(g);
+      if (name === 'in') {                           // nadlatuje: coraz głośniej i jaśniej, ton opada przy samym przelocie
+        r.setValueAtTime(1.13, t); r.linearRampToValueAtTime(1.08, t + .62); r.linearRampToValueAtTime(.86, t + FLY);
+        a.setValueAtTime(.04, t); a.exponentialRampToValueAtTime(v * 1.15, t + .86); f.setValueAtTime(700, t); f.exponentialRampToValueAtTime(9000, t + .85);
+      } else {                                       // odlatuje: ton wyraźnie opada, dźwięk cichnie i ciemnieje
+        r.setValueAtTime(1.12, t); r.linearRampToValueAtTime(1.04, t + .22); r.linearRampToValueAtTime(.74, t + FLY);
+        a.setValueAtTime(.05, t); a.linearRampToValueAtTime(v * .8, t + .12); a.exponentialRampToValueAtTime(v * .12, t + FLY - .06); f.setValueAtTime(7000, t); f.exponentialRampToValueAtTime(900, t + FLY);
+      }
+      a.linearRampToValueAtTime(0, t + FLY); s.start(t); s.stop(t + FLY + .01);
+    } else { s.playbackRate.value = k === 'horn' || k === 'sink' ? 1 : rand(.95, 1.05); g.gain.value = v; s.connect(g); s.start(t); }
+    g.connect(master);
+  }
+  function enable(v) { on = v; if (!v && ctx) ctx.suspend().catch(() => {}); else if (v && ctx) unlock(); }
+  return { play, enable, BANG, SET };
+})();

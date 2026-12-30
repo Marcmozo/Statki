@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statki: test wibracji</title><link rel="icon" href="icon.svg">
+<style>body{margin:0;padding:20px;background:#12181a;color:#dfe8e3;font:18px/1.45 system-ui,sans-serif;max-width:520px}h1{font-size:24px;margin:0 0 8px}
+button{display:block;width:100%;margin:12px 0;padding:18px;border:0;border-radius:12px;background:#2f6b4a;color:#fff;font:600 19px system-ui}#w{padding:14px;border-radius:12px;background:#202a2d}a{color:#8ff0b4}</style>
+<h1>Test wibracji</h1><p>Połóż telefon na dłoni i naciśnij przycisk.</p>
+<button data-v="30">Pudło</button><button data-v="220,40,90,50,50,60,25">Trafienie</button><button data-v="500,40,250,50,160,60,100,70,60,80,30">Zatopienie</button>
+<p id="w" role="status"></p><p><a href="./">Wróć do gry</a></p>
+<script>
+const w=document.getElementById('w'),can='vibrate' in navigator;
+w.textContent=can?'Ta przeglądarka zna wibracje. Naciśnij przycisk.':'Ta przeglądarka nie obsługuje wibracji. Tak jest na każdym iPhonie i w Firefoksie. Na Androidzie otwórz stronę w Chrome.';
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!can)return;
+  w.textContent=navigator.vibrate(b.dataset.v.split(',').map(Number))?'Przeglądarka przyjęła wibrację. Jeśli nic nie czujesz, wyłącz tryb cichy i oszczędzanie baterii oraz włącz wibracje w ustawieniach dźwięku telefonu.':'Przeglądarka zablokowała wibrację. Otwórz stronę bezpośrednio w Chrome, a nie wewnątrz innej aplikacji.'});
+</script></html>

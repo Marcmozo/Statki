@@ -114,3 +114,154 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Saira Semi Condensed (saira-*.woff2)
+
+Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira".
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Nagrania (dzwieki.bin)
+
+Dźwięki wersji Pro powstały z nagrań na licencji CC0 1.0 (domena publiczna) z freesound.org:
+
+underwater explosion.wav by cubix (freesound.org/s/124544)
+DepthBomb_05.aif by ZeSoundResearchInc. (freesound.org/s/147880)
+Navy Battleship Soundscape: Turret Gunshots, Mechanical Engine Humm, Radio Chatter, Officer Command Voices.flac by qubodup (freesound.org/s/162365)
+Artillery Shots.flac by qubodup (freesound.org/s/182822)
+queen-mary-2_NY-2.wav by skitchscharff (freesound.org/s/252865)
+Big Splash.wav by Bird_man (freesound.org/s/316744)
+Depth Charges Kaboom SFX by Renovatio871 (freesound.org/s/324924)
+Cruise Ship Horn, 3x by Kinoton (freesound.org/s/352374)
+metal heavy dungeon prison door latch unlatch open close thud rattle nice int perspective on offmic.wav by kyles (freesound.org/s/407318)
+G35-09-Booming Blasts.wav by craigsmith (freesound.org/s/438574)
+Splash_throw_2.wav by cribbler (freesound.org/s/440431)
+Splash 1 by lurpsis (freesound.org/s/444017)
+Splash 4 by lurpsis (freesound.org/s/444018)
+Watersplash by Sheyvan (freesound.org/s/469608)
+R28-38-Eleven Large Explosions.wav by craigsmith (freesound.org/s/483286)
+R29-59-Three Large Explosions or Shells.wav by craigsmith (freesound.org/s/483290)
+R30-01-Large Explosions with Debris.wav by craigsmith (freesound.org/s/483292)
+R30-06-Big Crisp Explosions.wav by craigsmith (freesound.org/s/483294)
+R30-07-Big Explosions Some Debris.wav by craigsmith (freesound.org/s/483295)
+R12-28-Cannon Shot and Whistling.wav by craigsmith (freesound.org/s/486026)
+R12-36-155mm Howitzer Fires.wav by craigsmith (freesound.org/s/486030)
+R30-04-Large Guns Fire Shells Explode.wav by craigsmith (freesound.org/s/486037)
+Splash (high fall).mp3 by davidsonfreemedia (freesound.org/s/504587)
+Water Explosion by Sheyvan (freesound.org/s/519008)
+Mortar by Mozfoo (freesound.org/s/529239)
+5 meters dive.wav by bruno.auzet (freesound.org/s/529794)
+Rock Splash by Fission9 (freesound.org/s/583348)
+water splashes big hand slaps spray and wave.flac by kyles (freesound.org/s/637974)
+S31-04 Oil well explosion; multiple booms and roars.wav by craigsmith (freesound.org/s/674904)
+S18-04 Single explosion; medium; with reverb.wav by craigsmith (freesound.org/s/674906)
+S17-07 Single heavy explosions 1.wav by craigsmith (freesound.org/s/674907)
+S17-08 Single heavy explosions 2.wav by craigsmith (freesound.org/s/674908)
+S17-22 Underwater explosions; 3 takes.wav by craigsmith (freesound.org/s/674909)
+S16-23 Violent explosion and debris; 2 takes.wav by craigsmith (freesound.org/s/674910)
+S20-16 6 inch navel cannon fired up close.wav by craigsmith (freesound.org/s/675605)
+S20-17 8 inch navel cannon fired with shell whines.wav by craigsmith (freesound.org/s/675606)
+S19-07 8” gun; cannon.wav by craigsmith (freesound.org/s/675607)
+S20-06 Big cannon with reverb.wav by craigsmith (freesound.org/s/675608)
+S20-13 Cannon fire with commands.wav by craigsmith (freesound.org/s/675610)
+S20-14 Cannon fire; shells fall nearby.wav by craigsmith (freesound.org/s/675611)
+S21-02 Cannon shot.wav by craigsmith (freesound.org/s/675612)
+S20-12 Distant cannon fire.wav by craigsmith (freesound.org/s/675613)
+S35-11 Volcano explosion with debris; lava. rumble; 2 versions.wav by craigsmith (freesound.org/s/675740)
+S29-04 Submarine ballast tubes blowing out explosively; good bangs.wav by craigsmith (freesound.org/s/675793)
+Missile or bomb, incoming whoosh and explosion by zapsplat.com (freesound.org/s/719426)
+Rock splash by KalanaJ (freesound.org/s/763619)
+Rocket Launch by qubodup (freesound.org/s/840511)
+M142 HIMARS Rocket Launch 8 by qubodup (freesound.org/s/854476)

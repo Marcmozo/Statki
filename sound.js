@@ -78,9 +78,9 @@ const Sfx = (() => {
         layer(c, o, { t: a, dur: .03, type: 'bandpass', q: 3, f: [[0, f], [.03, f * .7]], g: [[0, .75], [.03, 1e-4]] });
         layer(c, o, { t: a, dur: .04, type: 'bandpass', q: 2, f: [[0, 380], [.04, 260]], g: [[0, .7], [.04, 1e-4]] });
       }
-      thump(c, o, .57, 170, 62, .16, .8);
-      layer(c, o, { t: .57, dur: .14, type: 'bandpass', q: 2, k: 2, f: [[0, 1500], [.14, 380]], g: [[0, .9], [.14, 1e-4]] });
-      layer(c, o, { t: .64, dur: .07, type: 'bandpass', q: 3, f: [[0, 900], [.07, 500]], g: [[0, .5], [.07, 1e-4]] });
+      thump(c, o, .57, 170, 62, .16, .36);   // zaryglowanie ciszej niż w pierwszej wersji
+      layer(c, o, { t: .57, dur: .14, type: 'bandpass', q: 2, k: 2, f: [[0, 1500], [.14, 380]], g: [[0, .4], [.14, 1e-4]] });
+      layer(c, o, { t: .64, dur: .07, type: 'bandpass', q: 3, f: [[0, 900], [.07, 500]], g: [[0, .22], [.07, 1e-4]] });
     }],
     // wystrzał z działa i pocisk oddalający się w stronę rywala
     launch: [1.7, .22, (c, o) => {
@@ -153,13 +153,14 @@ const Sfx = (() => {
     prepare();
   }
   for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true });
-  const VOL = { aim: .45, launch: .75, incoming: .6, hit: .95, miss: .7, sink: 1 };
-  function play(name) {
+  const VOL = { aim: .26, launch: .75, incoming: .6, hit: .95, miss: .7, sink: 1 };
+  function play(name, far) {   // pierwsza wersja miała jeden dźwięk wystrzału z lotem dla każdej strony i nie miała tyfonu
+    if (name === 'launch' && far) name = 'incoming';
     if (!on || !ctx || ctx.state !== 'running' || !buf[name]) return;
     const s = ctx.createBufferSource(), g = ctx.createGain();
     s.buffer = buf[name]; s.playbackRate.value = rand(.93, 1.06); g.gain.value = VOL[name];
     s.connect(g); g.connect(ctx.destination); s.start();
   }
   function enable(v) { on = v; if (!v && ctx) ctx.suspend().catch(() => {}); else if (v) unlock(); }
-  return { play, enable, prepare, buffers: buf };
+  return { play, enable, prepare, buffers: buf, BANG: .55 };   // BANG: kiedy w zatopieniu przychodzi drugi, większy wybuch
 })();
