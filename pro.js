@@ -158,6 +158,7 @@ const Pro = (() => {
   function light(v, h) { gain = v; glare = h; scopes.forEach(s => s.dirty = true); }
   /* ---------- ekran ---------- */
   const scopes = [], SWEEP = 9;
+  const FADE = 280 / 360;   // po jakiej części obrotu gaśnie to, co rozświetliła wiązka
   class Scope {
     constructor(cv, kind, cols = 10, rows = 10) { this.cv = cv; this.g = cv.getContext('2d'); this.kind = kind; this.cols = cols; this.rows = rows; this.d = { ships: [], marks: {}, dead: new Set() }; this.fx = []; this.dirty = true; this.last = 0; scopes.push(this); }
     set(d) { this.d = d; this.dirty = true; }
@@ -166,9 +167,9 @@ const Pro = (() => {
     live() { if (this.fx.length) return true; if (calm.matches) return false; if (this.radar || (this.kind === 'map' && this.d.ships.some(q => q.c !== 'sunk'))) return true; const m = this.d.marks; for (const i in m) if (m[i] === 'x' && !this.d.dead.has(+i)) return true; return this.d.ships.some(q => performance.now() - q.at < 7000); }
     size() { const w = Math.round(this.cv.clientWidth * Math.min(2, devicePixelRatio || 1)); if (!w) return false; if (w !== this.w) { this.w = w; this.cv.width = w; this.cv.height = Math.round(w * (this.rows + .95) / (this.cols + .95)); this.bg = backdrop(w, this.look, this.cols, this.rows); this.u = w / (this.cols + .95); this.dirty = true; } return true; }
     // blask po przejściu promienia radaru
-    boost(x, y, T) { if (!this.radar || calm.matches) return 0; const a = (Math.atan2(y - this.rows / 2, x - this.cols / 2) / 6.2832 + 1.25) % 1, d = ((T / SWEEP - a) % 1 + 1) % 1; return Math.exp(-d * 3.4); }
-    // wrak pod wiązką: d to część obrotu od przejścia wiązki; błysk przy kontakcie, chwila rozjaśniania i powolne gaśnięcie do połowy obrotu
-    static wake(d) { return d < .035 ? .6 + .4 * ease(d / .035) : d < .52 ? (1 - (d - .035) / .485) ** 1.35 : 0; }
+    boost(x, y, T) { if (!this.radar || calm.matches) return 0; const a = (Math.atan2(y - this.rows / 2, x - this.cols / 2) / 6.2832 + 1.25) % 1, d = ((T / SWEEP - a) % 1 + 1) % 1; return d < FADE ? (1 - d / FADE) ** 1.6 : 0; }
+    // wrak pod wiązką: d to część obrotu od przejścia wiązki; błysk przy kontakcie, chwila rozjaśniania i powolne gaśnięcie do FADE
+    static wake(d) { return d < .035 ? .6 + .4 * ease(d / .035) : d < FADE ? (1 - (d - .035) / (FADE - .035)) ** 1.35 : 0; }
     lit(x, y, T) { if (!this.radar || calm.matches) return 0; const a = (Math.atan2(y - this.rows / 2, x - this.cols / 2) / 6.2832 + 1.25) % 1; return Scope.wake(((T / SWEEP - a) % 1 + 1) % 1); }
     put(im, x, y, w, h = w, al = 1) { const g = this.g; g.globalAlpha = clamp(al); g.drawImage(im, x - w / 2, y - h / 2, w, h); }
     img(sp, x, y, w, h, al = 1) { const p = sp.pad, g = this.g; g.globalAlpha = clamp(al); g.drawImage(sp, x - p, y - p, w + 2 * p, h + 2 * p); }
@@ -180,7 +181,7 @@ const Pro = (() => {
       if (this.radar && !still) {
         const turn = T / SWEEP, an = turn % 1 * 6.2832 - 1.5708;
         if (g.createConicGradient) {   // bez kreski: miękka poświata, która narasta i gaśnie jak luminofor
-          const k = g.createConicGradient(an, C / 2, R / 2); for (let q = 0; q <= 40; q++) { const d = 1 - q / 40; k.addColorStop(q / 40, tint(`rgba(70,235,130,${(.16 * ease(Math.min(1, d / .1)) * Math.exp(-d * 5.5)).toFixed(4)})`)); }
+          const k = g.createConicGradient(an, C / 2, R / 2); for (let q = 0; q <= 40; q++) { const d = 1 - q / 40; k.addColorStop(q / 40, tint(`rgba(70,235,130,${(.16 * ease(Math.min(1, d / .1)) * Math.max(0, 1 - d / FADE) ** 1.8).toFixed(4)})`)); }
           g.globalAlpha = 1; g.fillStyle = k; g.fillRect(0, 0, C, R);
         }
         g.fillStyle = tint('#7dffac');   // drobne echa od fal, najwięcej przy środku, co obrót inne
@@ -204,7 +205,7 @@ const Pro = (() => {
       if (sweep) { const l = this.lay ??= mk(1, 1); if (l.width !== this.cv.width || l.height !== this.cv.height) { l.width = this.cv.width; l.height = this.cv.height; } L = l.getContext('2d'); L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = 'source-over'; L.clearRect(0, 0, l.width, l.height); L.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); }
       for (const q of wrecks) this.wreck(q, now, T, nv, fires, L);
       if (sweep) {   // światło idzie po kadłubie razem z wiązką, piksel po pikselu
-        const k = L.createConicGradient(T / SWEEP % 1 * 6.2832 - 1.5708, C / 2, R / 2); for (const d of [1, .52, .46, .4, .33, .26, .2, .14, .09, .06, .035, .02, .01, 0]) k.addColorStop(1 - d, `rgba(0,0,0,${Scope.wake(d).toFixed(3)})`);
+        const k = L.createConicGradient(T / SWEEP % 1 * 6.2832 - 1.5708, C / 2, R / 2); for (const d of [1, FADE, .74, .69, .62, .54, .46, .38, .3, .2, .14, .09, .06, .035, .02, .01, 0]) k.addColorStop(1 - d, `rgba(0,0,0,${Scope.wake(d).toFixed(3)})`);
         L.globalCompositeOperation = 'destination-in'; L.globalAlpha = 1; L.fillStyle = k; L.fillRect(-1, -1, C + 2, R + 2);
         g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = .9; g.drawImage(this.lay, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .7; g.drawImage(this.lay, 0, 0); g.restore();
       }
