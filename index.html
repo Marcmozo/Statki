@@ -174,13 +174,13 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
 <div id="fx" aria-hidden="true"></div>
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=11" async></script>
-<script src="mqtt.min.js?v=11"></script>
-<script src="net.js?v=11"></script>
-<script src="sound.js?v=11"></script>
+<script src="qrcode.js?v=13" async></script>
+<script src="mqtt.min.js?v=13"></script>
+<script src="net.js?v=13"></script>
+<script src="sound.js?v=13"></script>
 <script src="pro-sound.js"></script>
-<script src="pro.js?v=11"></script>
-<script src="desk.js?v=11"></script>
+<script src="pro.js?v=13"></script>
+<script src="desk.js?v=13"></script>
 <script>
 {
 const LINK=location.origin+location.pathname;   // adres tej strony, używany w QR i linku
@@ -558,7 +558,7 @@ $('snd').onclick=()=>sound($('snd').getAttribute('aria-pressed')!=='true');sound
 
 /* --- wersja klasyczna i Pro --- */
 const LUM=[.55,.8,1,1,1,1.04,1.1];   // siedem poziomów; od czwartego w górę rozjaśnia Pro.light
-function lamp(v){v=Math.max(0,Math.min(6,v));store.set('lum',v);for(const[k,a]of[['--lum',LUM],['--lumb',[.55,.8,1,1.2,1.4,1.65,1.9]],['--la',[0,0,0,.05,.11,.18,.27]],['--led',[.55,.78,1,1.08,1.16,1.24,1.32]],['--txd',['80%','90%','100%','100%','100%','100%','100%']],['--txb',['88%','94%','100%','100%','100%','100%','100%']],['--txn',['72%','86%','100%','100%','100%','100%','100%']],['--gl',['0%','0%','0%','10%','20%','30%','40%']]])document.body.style.setProperty(k,a[v]);$('dim').disabled=!v;$('lit').disabled=v===6;Pro.light([0,0,0,.7,1.4,2.2,3][v],[0,0,0,.35,.75,1.3,2.2][v]);Desk.level([.8,.9,1,1.15,1.35,1.6,1.9][v]);$('lamp').children[1].innerHTML=LUM.map((_,k)=>`<i class="${k<=v?'on':''}"></i>`).join('')}
+function lamp(v){v=Math.max(0,Math.min(6,v));store.set('lum',v);for(const[k,a]of[['--lum',LUM],['--lumb',[.55,.8,1,1.2,1.4,1.65,1.9]],['--la',[0,0,0,.05,.11,.18,.27]],['--led',[.55,.78,1,1.08,1.16,1.24,1.32]],['--txd',['80%','90%','100%','100%','100%','100%','100%']],['--txb',['88%','94%','100%','100%','100%','100%','100%']],['--txn',['72%','86%','100%','100%','100%','100%','100%']],['--gl',['0%','0%','0%','10%','20%','30%','40%']]])document.body.style.setProperty(k,a[v]);$('dim').disabled=!v;$('lit').disabled=v===6;Pro.light([0,0,0,.7,1.4,2.2,3][v],[0,0,.18,.5,1,1.65,2.7][v]);Desk.level([.8,.9,1,1.15,1.35,1.6,1.9][v]);$('lamp').children[1].innerHTML=LUM.map((_,k)=>`<i class="${k<=v?'on':''}"></i>`).join('')}
 const lum=()=>store.get('lum')??2;$('dim').onclick=()=>lamp(lum()-1);$('lit').onclick=()=>lamp(lum()+1);lamp(lum());
 function night(v){store.set('red',v);icons={};Pro.hue(v);Desk.night(v);document.body.classList.toggle('red',v);$('redm').setAttribute('aria-pressed',v)}
 night(store.get('red')===true);$('redm').onclick=()=>{night(!store.get('red'));render()};

@@ -21,7 +21,7 @@ const SfxPro = (() => {
   }
   let pack;   // dzwieki.bin: długość spisu (4 bajty), spis {nazwa: [początek, długość]}, a za nim nagrania MP3
   const sample = async name => {
-    pack ||= fetch('dzwieki.bin?v=11').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { pack = null; throw e; });
+    pack ||= fetch('dzwieki.bin?v=13').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { pack = null; throw e; });
     const b = await pack, n = new DataView(b).getUint32(0, true), [at, len] = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)))[name];
     return b.slice(4 + n + at, 4 + n + at + len);
   };
