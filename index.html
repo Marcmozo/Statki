@@ -58,6 +58,8 @@ label{display:block;margin:10px 0 4px}
 #gun{position:relative;flex:none;width:92px;height:78px;pointer-events:none;z-index:2}#gun>svg{position:absolute;inset:0;width:92px;height:78px}
 #barrel{position:absolute;left:26px;top:30px;width:68px;height:24px;transform-origin:16px 12px;transform:rotate(-58deg)}#barrel svg{display:block;width:100%;height:100%}
 @media(prefers-reduced-motion:no-preference){#barrel{transition:transform .55s cubic-bezier(.5,0,.3,1)}}
+#fire.pick{background:#fff;color:var(--red);border-color:var(--red);box-shadow:0 0 0 4px var(--red)}
+@media(prefers-reduced-motion:no-preference){#fire.pick{animation:pick 1s ease-in-out infinite}@keyframes pick{50%{border-color:#f3b9bc;box-shadow:0 0 0 0 transparent}}}
 #home svg.art{display:block;width:100%;height:auto}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s}@keyframes pop{from{opacity:0}}.art .bob{animation:bob 4s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(4px)}}}
 </style></head><body>
@@ -327,7 +329,7 @@ function render(){
   $('lh').textContent=`Do zatopienia`;
   if(!b){$('banner').className='';$('b1').textContent=`${on} ustawia statki`;$('b2').textContent='Gra ruszy sama, gdy skończy.';
     $('enemy').innerHTML=board({});$('own').innerHTML=board({ships:m.fleet.map(s=>ship(s)).join('')});$('left').innerHTML=fleetLeft(SIZES.map(()=>0));
-    $('fire').hidden=false;$('fire').disabled=true;$('fire').textContent='Czekamy';$('again').hidden=true;return}
+    $('fire').hidden=false;$('fire').disabled=true;$('fire').textContent='Czekamy';$('fire').classList.remove('pick');$('again').hidden=true;return}
   const over=b.winner>=0,mine=!over&&!flying&&b.turn===me,L=b.last,sunkBy=p=>(s,k)=>b.hits[p][k]===s.n;
   if(!mine||b.res[me][aim])aim=-1;
   if(mine&&lastTurn===false)try{navigator.vibrate?.(120)}catch{}
@@ -345,6 +347,7 @@ function render(){
   $('left').innerHTML=fleetLeft(b.hits[me]);
   $('fire').hidden=over;$('fire').disabled=!mine||aim<0||busy||stale;
   $('fire').textContent=!mine?'Czekaj na swoją kolej':stale?'Łączenie…':aim<0?'Wybierz pole':`Ognia! ${spot(aim)}`;
+  $('fire').classList.toggle('pick',mine&&aim<0&&!stale);
   $('again').hidden=!over;$('again').disabled=busy||stale||!!m.again
 }
 const fleetLeft=h=>[4,3,2,1].map(n=>'<div>'+SIZES.map((z,k)=>z===n?`<svg viewBox="0 0 ${n} 1" class="${h[k]===n?'sunk':''}" role="img" aria-label="${n}-masztowiec${h[k]===n?', zatopiony':''}">${hull(n)}${h[k]===n?`<path class="x" d="M.1 .5H${n-.1}"/>`:''}</svg>`:'').join('')+'</div>').join('');
