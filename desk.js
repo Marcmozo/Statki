@@ -17,7 +17,7 @@ vec3 b=normalize(vec3(n,1.));float f=max(dot(b,l),0.);vec3 m=normalize(l+vec3(0.
 float g=exp(-(e.x*e.x/.02+e.y*e.y/.16)),w=exp(-dot(e,e)/.012);
 c+=K[i]*a*mix(mix(body>.5?.34*f+.5*exp(-dot(e,e)/.05)+.12*exp(-dot(e,e)/.3):.13*f+.6*w+.20*exp(-dot(e,e)/.12)+length(n)*.75*f,(.16*f+1.0*g*(.45+.9*s))+length(n)*.9*f,metal),.05*f+.5*w,glass);}
 c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
-  let cv, gl, U = {}, tex, on = false, dirty = true, raf = 0, until = 0, barrel, mount, spot = null, size = [1, 1], lights = [], sig = '', dark = false;
+  let cv, gl, U = {}, tex, on = false, dirty = true, raf = 0, until = 0, barrel, mount, spot = null, size = [1, 1], lights = [], sig = '', dark = false, lamp = 1;
   function start() {
     cv = document.createElement('canvas'); cv.id = 'light'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv);
     gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return;
@@ -61,7 +61,7 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
     const W = document.documentElement.clientWidth, H = innerHeight, dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
     // stałe światło: lampa nad pulpitem z lewej u góry
-    const L = [W * .3, -70, 230, 1.5], K = dark ? [.022, .014, .012] : [.4, .44, .47], y0 = scrollY;
+    const L = [W * .3, -70, 230, 1.5], K = (dark ? [.022, .014, .012] : [.4, .44, .47]).map(v => v * lamp), y0 = scrollY;
     for (const q of lights) { const s = q.at(now); if (s && L.length < 32) { L.push(s[0], s[1] + y0, s[2], s[3]); K.push(...q.c.map(v => v * (dark ? 2.3 : 1))); } } while (L.length < 32) { L.push(0, 0, 1, 0); K.push(0, 0, 0); }
     const m = spot && new DOMMatrix(getComputedStyle(barrel).transform); if (m) gl.uniform4f(U.G, spot[0] + m.e, spot[1] + m.f, m.a, m.b); else gl.uniform4f(U.G, 0, 0, 0, 0);
     gl.uniform2f(U.res, W, H); gl.uniform2f(U.size, size[0], size[1]); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.sy, y0); gl.uniform4fv(U.L, L); gl.uniform3fv(U.K, K); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -75,7 +75,8 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
   // światło przyczepione do lecącego pocisku
   function follow(el, c, ms, power = 2.4) { const t = performance.now(); lights.push({ c, end: t + ms, at: n => { const r = el.getBoundingClientRect(), p = Math.min(1, (n - t) / ms); return el.isConnected ? [r.left + r.width / 2, r.top + r.height / 2, 26 + 62 * Math.sin(Math.PI * p), power * (.85 + .15 * Math.sin(n * .09))] : null; } }); wake(); }
   function flash(x, y, c, power, ms, delay = 0, z = 45) { const t = performance.now() + delay; lights.push({ c, end: t + ms, at: n => n < t ? null : [x, y, z, power * Math.min(1, (n - t) / 40) * Math.pow(1 - (n - t) / ms, 1.6)] }); wake(); }
+  function level(v) { lamp = v; wake(); }
   function night(v) { dark = v; wake(); }   // zaciemnienie: gaśnie lampa nad pulpitem, zostaje światło strzałów
   addEventListener('resize', change); addEventListener('scroll', wake, { passive: true }); document.fonts?.ready.then(change);
-  return { gun, spin, enable, night, change, follow, flash };
+  return { gun, spin, level, enable, night, change, follow, flash };
 })();

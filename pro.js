@@ -145,6 +145,17 @@ const Pro = (() => {
     })();
   }
 
+  // rozjaśnianie: ekran nakładany sam na siebie podnosi ciemne partie, a nie przepala jasnych; na końcu wraca właściwa barwa
+  let gain = 0, glare = 0;
+  // poświata przesterowanego ekranu: same jasne miejsca, rozmyte przez kilka pomniejszeń, dodane do obrazu
+  const mips = [];
+  function halo(cv) {
+    let from = cv; [4, 9, 20].forEach((k, i) => { const w = Math.ceil(cv.width / k), h = Math.ceil(cv.height / k), m = mips[i] ??= mk(1, 1); if (m.width !== w || m.height !== h) { m.width = w; m.height = h; } const g = m.getContext('2d'); g.globalCompositeOperation = 'copy'; g.imageSmoothingQuality = 'high'; g.drawImage(from, 0, 0, w, h); if (!i) { g.globalCompositeOperation = 'multiply'; g.drawImage(m, 0, 0); } from = m; });
+    const a = mips[1].getContext('2d'); a.globalCompositeOperation = 'lighter'; a.imageSmoothingQuality = 'high'; a.drawImage(mips[2], 0, 0, mips[1].width, mips[1].height);
+    const b = mips[0].getContext('2d'); b.globalCompositeOperation = 'lighter'; b.imageSmoothingQuality = 'high'; b.drawImage(mips[1], 0, 0, mips[0].width, mips[0].height); return mips[0];
+  }
+  function lift(cv, g, day, radar) { const b = radar && glare ? halo(cv) : null; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'screen'; for (let k = radar ? gain : Math.min(gain, 2.4); k > .01; k--) { g.globalAlpha = Math.min(1, k); g.drawImage(cv, 0, 0); } if (!day) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = Math.min(1, gain * .5); g.fillStyle = red ? 'rgb(255,150,128)' : 'rgb(178,255,200)'; g.fillRect(0, 0, cv.width, cv.height); } if (b) { g.globalCompositeOperation = 'lighter'; for (let k = glare; k > .01; k--) { g.globalAlpha = Math.min(1, k); g.drawImage(b, 0, 0, cv.width, cv.height); } } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  function light(v, h) { gain = v; glare = h; scopes.forEach(s => s.dirty = true); }
   /* ---------- ekran ---------- */
   const scopes = [], SWEEP = 9;
   class Scope {
@@ -206,6 +217,7 @@ const Pro = (() => {
       for (const i of fires) this.fire(i % C + .5, Math.floor(i / C) + .5, T, i, still);
       for (const e of this.fx) this.burst(e, now); this.fx = this.fx.filter(e => now - e.t < e.life);
       g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.strokeStyle = { day: 'rgba(215,238,238,.75)', map: tint('rgba(120,235,160,.4)') }[this.look] || tint('rgba(120,245,160,.45)'); g.lineWidth = .04; g.strokeRect(0, 0, C, R);
+      if (gain) lift(this.cv, g, this.look === 'day', this.radar);
     }
     fire(x, y, T, i, still) {
       const g = this.g, fl = still ? .8 : .72 + .18 * Math.sin(T * 11 + i) + .1 * Math.sin(T * 23 + i * 2);
@@ -358,5 +370,5 @@ const Pro = (() => {
     return { get isConnected() { return cv.isConnected; }, getBoundingClientRect() { const t = clamp((performance.now() - t0) / o.ms), p = pos(t), h = head(t), z = 15 * o.size(t); return { left: p.x - Math.cos(h) * z, top: p.y - Math.sin(h) * z, width: 0, height: 0 }; } };
   }
   const icon = (n, mode) => sprite(n, 0, mode).toDataURL();
-  return { Scope, enable, hue, metal, gun, shot, icon, get on() { return on; }, get calm() { return calm.matches; } };
+  return { Scope, enable, hue, light, metal, gun, shot, icon, get on() { return on; }, get calm() { return calm.matches; } };
 })();
