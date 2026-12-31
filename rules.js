@@ -25,16 +25,31 @@ const goodShots=(a,rows)=>(Array.isArray(a)?a:[]).filter(i=>Number.isInteger(i)&
 // quits[p]: po ilu strzałach partii gracz p się poddał. winner: -1 gra trwa.
 // max: ile statków można zatopić w jednej kolejce (0: bez ograniczeń); po ostatnim dozwolonym kolej przechodzi dalej.
 // Gdy ostatnie floty toną od jednego strzału, wygrywa ten, kto strzelił.
-function replay(fleets,shots,first,quits=[],lim=1e9,max=0){
-  const N=fleets.length,map={},marks={},hits=fleets.map(()=>SIZES.map(()=>0)),alive=fleets.map(()=>true),gone=fleets.map(()=>false),at=fleets.map(()=>0);
+// Gra z limitem czasu (timed): zamiast listy strzałów każdy gracz ma ruchy {s,i}: i to pole albo -1 (stracona kolejka), a s to stempel
+// chwili partii, w której ruch powstał: 1000 x liczba straconych kolejek + liczba dotychczasowych ruchów. skips: s*10+gracz, czyli kolejki,
+// które stracił gracz bez połączenia; zapisują je pozostali. Taki zapis ma pierwszeństwo, a ruch ze starszym stemplem przepada, dlatego
+// spóźniony strzał nie zmieni partii i każdy telefon liczy ją tak samo. Druga stracona kolejka z rzędu: gracz odpada.
+const move=(s,i)=>s*1000+i+1,moves=(a,rows)=>(Array.isArray(a)?a:[]).filter(m=>Number.isInteger(m)&&m>=0).map(m=>({s:Math.floor(m/1000),i:m%1000-1})).filter(m=>m.i<rows*10);
+function feed(shots,skips){
+  const at=shots.map(()=>0),q={passes:0,streak:shots.map(()=>0),dropped:shots.map(()=>false),stamp:n=>q.passes*1000+n,
+    next(p,n){const l=shots[p];if(!skips)return l[at[p]++];
+      const s=q.stamp(n);if(skips.has(s*10+p))return -1;
+      for(;at[p]<l.length;at[p]++){if(l[at[p]].s>s)return;if(l[at[p]].s===s)return l[at[p]++].i}},
+    pass(p){q.passes++;return ++q.streak[p]>1&&(q.dropped[p]=true)}};
+  return q
+}
+function replay(fleets,shots,first,quits=[],lim=1e9,max=0,skips=null){
+  const N=fleets.length,map={},marks={},hits=fleets.map(()=>SIZES.map(()=>0)),alive=fleets.map(()=>true),gone=fleets.map(()=>false),f=feed(shots,skips);
   fleets.forEach((f,p)=>f.forEach((s,k)=>idx(s).forEach(i=>(map[i]||=[]).push([p,k]))));
   let turn=first,winner=-1,last=null,n=0,down=0;
   const step=()=>{down=0;do turn=(turn+1)%N;while(!alive[turn])};
   const settle=by=>{const a=alive.flatMap((v,p)=>v?[p]:[]);if(a.length<2)winner=a.length?a[0]:by;else if(!alive[turn])step()};
   const quit=()=>{let any=false;for(let p=0;p<N;p++)if(alive[p]&&Number.isInteger(quits[p])&&n>=quits[p]){alive[p]=false;gone[p]=any=true}if(any)settle(turn)};
   quit();
-  while(winner===-1&&n<lim&&at[turn]<shots[turn].length){
-    const p=turn,i=shots[p][at[p]++];if(marks[i])continue;n++;
+  while(winner===-1&&n<lim){
+    const p=turn,i=f.next(p,n);if(i===undefined)break;
+    if(i<0){n++;last={p,i:-1,c:0,hit:false,on:[],sunk:[],out:[],pass:true};if(f.pass(p)){alive[p]=false;gone[p]=true;settle(p)}else step();quit();continue}
+    if(marks[i])continue;n++;f.streak[p]=0;
     const on=(map[i]||[]).filter(([q])=>!gone[q]),sunk=[],out=[];
     for(const[q,k]of on)if(++hits[q][k]===SIZES[k])sunk.push([q,k]);
     for(const[q]of sunk)if(alive[q]&&hits[q].every((h,j)=>h===SIZES[j])){alive[q]=false;out.push(q)}
@@ -42,21 +57,23 @@ function replay(fleets,shots,first,quits=[],lim=1e9,max=0){
     down+=sunk.length;const full=max>0&&down>=max;if(out.length)settle(p);
     if(winner===-1&&turn===p&&(!on.length||full)){last.full=full;step()}quit()
   }
-  return{marks,hits,alive,gone,turn,winner,last,n}
+  return{marks,hits,alive,gone,turn,winner,last,n,stamp:f.stamp(n),streak:f.streak,dropped:f.dropped}
 }
 // Dwóch graczy. Wynik ma ten sam kształt co replay, tylko strzały są osobno: res[p] to strzały gracza p w planszę rywala.
-function duel(fleets,shots,first,quits=[],lim=1e9){
+function duel(fleets,shots,first,quits=[],lim=1e9,max=0,skips=null){
   const maps=fleets.map(f=>{const m={};f.forEach((s,k)=>idx(s).forEach(i=>m[i]=k));return m});
-  const res=[{},{}],hits=fleets.map(()=>SIZES.map(()=>0)),alive=[true,true],gone=[false,false],at=[0,0];let turn=first,winner=-1,last=null,n=0;
+  const res=[{},{}],hits=fleets.map(()=>SIZES.map(()=>0)),alive=[true,true],gone=[false,false],f=feed(shots,skips);let turn=first,winner=-1,last=null,n=0;
   const quit=()=>{for(const p of[0,1])if(winner<0&&Number.isInteger(quits[p])&&n>=quits[p]){alive[p]=false;gone[p]=true;winner=1-p}};
   quit();
-  while(winner<0&&n<lim&&at[turn]<shots[turn].length){
-    const p=turn,q=1-p,i=shots[p][at[p]++];if(res[p][i])continue;n++;
+  while(winner<0&&n<lim){
+    const p=turn,q=1-p,i=f.next(p,n);if(i===undefined)break;
+    if(i<0){n++;last={p,i:-1,c:0,hit:false,on:[],sunk:[],out:[],pass:true};if(f.pass(p)){alive[p]=false;gone[p]=true;winner=q}else turn=q;quit();continue}
+    if(res[p][i])continue;n++;f.streak[p]=0;
     const k=maps[q][i],hit=k!==undefined,sunk=[],out=[];res[p][i]={c:+hit,p};
     if(hit&&++hits[q][k]===SIZES[k]){sunk.push([q,k]);if(hits[q].every((h,j)=>h===SIZES[j])){alive[q]=false;out.push(q);winner=p}}
     last={p,i,c:+hit,hit,on:hit?[[q,k]]:[],sunk,out};if(!hit)turn=q;quit()
   }
-  return{res,hits,alive,gone,turn,winner,last,n}
+  return{res,hits,alive,gone,turn,winner,last,n,stamp:f.stamp(n),streak:f.streak,dropped:f.dropped}
 }
 const isSunk=(b,p,k)=>b.hits[p][k]===SIZES[k];
 // Komputer zna tylko to, co widzą wszyscy: trafienia i kształty zatopionych, oraz własną flotę (w grze na dwóch pustą, bo stoi na innej planszy).
