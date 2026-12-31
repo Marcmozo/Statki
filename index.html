@@ -3,9 +3,13 @@
 <title>Statki</title>
 <meta name="description" content="Gra w statki na dwa albo trzy telefony, albo z komputerem.">
 <link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikona-apple-180.png">
+<meta name="theme-color" content="#1d2f96">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
-fetch('wersja.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(async v => { v = v.trim(); if (!/^\d+$/.test(v) || +v <= 29 || sessionStorage.getItem('statki.nowa') === v) return; sessionStorage.setItem('statki.nowa', v); await fetch(location.pathname + location.search, { cache: 'reload' }); location.reload(); }).catch(() => { });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.instalacja = e; });
+fetch('wersja.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(async v => { v = v.trim(); if (!/^\d+$/.test(v) || +v <= 31 || sessionStorage.getItem('statki.nowa') === v) return; sessionStorage.setItem('statki.nowa', v); await fetch(location.pathname + location.search, { cache: 'reload' }); location.reload(); }).catch(() => { });
 </script>
 <style>
 @font-face{font-family:"Patrick Hand";src:url(font-latin.woff2) format("woff2");font-display:swap}
@@ -203,6 +207,7 @@ body:not(.pro){font-family:"Statki Hand","Patrick Hand","Comic Sans MS","Segoe P
  <p></p><button id="solo" class="main wide">Zagraj z komputerem</button><p></p><button id="new" class="main wide">Załóż grę na telefony</button>
  <label for="code">Masz kod od gospodarza?</label>
  <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div>
+ <button id="pulpit" class="wide" style="margin-top:14px">Dodaj skrót na pulpicie</button>
  <details><summary>Zasady</summary><ul class="rules"><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. W grze na trzech w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li>Statki się nie stykają, także rogami.</li></ul></details>
 </section>
 <section id="full" hidden><h2 id="fullT"></h2><p>Nowa osoba już nie dołączy. Poproś o założenie nowej gry na trzy osoby.</p><p>Grasz już w tej partii, ale na innym telefonie albo w innej przeglądarce? Wybierz swoje imię.</p><div id="fullB"></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
@@ -228,17 +233,17 @@ body:not(.pro){font-family:"Statki Hand","Patrick Hand","Comic Sans MS","Segoe P
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=29" async></script>
-<script src="mqtt.min.js?v=29"></script>
-<script src="net.js?v=29"></script>
-<script src="sound.js?v=29"></script>
-<script src="pro-sound.js?v=29"></script>
-<script src="pro.js?v=29"></script>
-<script src="desk.js?v=29"></script>
-<script src="rules.js?v=29"></script>
+<script src="qrcode.js?v=31" async></script>
+<script src="mqtt.min.js?v=31"></script>
+<script src="net.js?v=31"></script>
+<script src="sound.js?v=31"></script>
+<script src="pro-sound.js?v=31"></script>
+<script src="pro.js?v=31"></script>
+<script src="desk.js?v=31"></script>
+<script src="rules.js?v=31"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=29';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=31';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -306,11 +311,11 @@ async function create(size){
 }
 async function enter(c,quiet){
   if(quiet&&!db.knows(c))return;
-  const d={};(await tryTwice(()=>db.collection(`games/${c}/p`).get())).docs.forEach(s=>d[s.id]=s.data());
+  const d={};(await tryTwice(()=>db.collection(`games/${c}/p`).get())).docs.forEach(s=>d[s.id]=s.data());$('toast').hidden=true;
   const mine=SEATS.find(s=>d[s]&&d[s].dev===dev);
   if(mine){code=c;seat=mine;listen();return}
   if(quiet)return;
-  if(!d.a||!d.a.dev)return toast(`Nie widzę gry o kodzie ${c}. Sprawdź, czy kod się zgadza.`);
+  if(!d.a||!d.a.dev)return toast(`Nie widzę gry o kodzie ${c}. Sprawdź kod i czy telefon gospodarza ma otwartą grę.`);
   if(!d.a.start)for(const s of places(d.a).slice(1)){
     if(d[s]&&d[s].dev)continue;
     const slot=db.doc(`games/${c}/p/${s}`),l=await slot.acquire({holder:dev,ttlMs:5000}),now=l.acquired&&await slot.get();
@@ -536,7 +541,7 @@ let net={online:false,away:[],servers:[]},netSince=Date.now();
 const missing=()=>{const b=battle(),ss=inGame();return b&&b.winner!==-1?[]:ss.filter((s,p)=>s!==seat&&net.away.includes(s)&&(!b||b.alive[p])).map(nameOf)};
 function drawLink(){const who=code&&!solo()&&docs[seat]?missing():[];$('link').hidden=!code||solo()||net.online&&!who.length||Date.now()-netSince<4000;
   $('link').firstChild.textContent=!net.online?'Brak połączenia z internetem albo serwerem gry. Próbuję ponownie…':`${who.length>1?'Chwilowo poza grą są':'Chwilowo poza grą jest'}: ${who.join(', ')}. Możesz poczekać albo wyjść, a do tej partii wrócić później.`}
-const drawServers=()=>$('servers').textContent=net.servers.length?'Serwery gry: '+net.servers.map(s=>s.name+(s.ok?' ✓':' ✗')).join(', '):'Łączę z serwerem gry…';
+const drawServers=()=>$('servers').textContent=net.servers.length?(l=>l.length?'Połączono z serwerami: '+l.join(', '):'Łączę z serwerem gry…')(net.servers.filter(s=>s.ok).map(s=>s.name)):'Łączę z serwerem gry…';
 setInterval(drawLink,1000);$('link').lastChild.onclick=()=>{leave();drawLink()};
 function render(){
   for(const b of ['new','join','shuffle','start'])$(b).disabled=busy;
@@ -695,6 +700,18 @@ $('solo').onclick=()=>{
   choose('Z iloma komputerami?',(going?'Masz też niedokończoną partię. ':'')+'Z dwoma plansza ma 10 na 20, a statki rozstawia gra.',[...(going?[['Wróć do zaczętej partii',()=>startSolo()]]:[]),['Z jednym',()=>startSolo(1)],['Z dwoma',()=>startSolo(2)]])
 };
 const join=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return toast('Kod gry ma cztery litery.');act(()=>enter(c))};
+// Pełny ekran bez paska adresu: przeglądarka pozwala na niego dopiero po dotknięciu, więc włącza go pierwszy naciśnięty przycisk.
+// Kto sam z niego wyjdzie, ma spokój do następnego otwarcia strony; po powrocie z innej aplikacji włącza się znowu.
+const full={want:matchMedia('(pointer:coarse)').matches&&!matchMedia('(display-mode:standalone)').matches&&!!document.documentElement.requestFullscreen,away:0};
+addEventListener('click',e=>{const b=e.composedPath().find(q=>q.matches?.('button,[role=button]'));if(!full.want||document.fullscreenElement||!b||b.id==='pulpit'||b.id==='copy')return;
+  document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})});
+for(const n of['blur','pagehide'])addEventListener(n,()=>full.away=Date.now());document.addEventListener('visibilitychange',()=>full.away=Date.now());
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setTimeout(()=>{if(!document.hidden&&Date.now()-full.away>2500)full.want=false},700)});
+let install=null;const shortcut=()=>$('pulpit').hidden=matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;shortcut();
+const early=()=>{install=window.instalacja||install;window.instalacja=null};addEventListener('beforeinstallprompt',()=>setTimeout(early));addEventListener('appinstalled',()=>{install=null;$('pulpit').hidden=true;toast('Skrót jest już na pulpicie.')});
+$('pulpit').onclick=async()=>{early();if(install){const p=install;install=null;p.prompt();return}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+  askBox('pulpit','Skrót na pulpicie',ios?'Na dole ekranu wybierz Udostępnij, a potem „Do ekranu początkowego”.':'Otwórz menu przeglądarki (trzy kropki u góry) i wybierz „Dodaj do ekranu głównego”. Jeśli skrót już jest, nic nie trzeba robić.',[['Rozumiem',()=>askBox('',1),true]])};
 $('join').onclick=join;$('code').onkeydown=e=>{if(e.key==='Enter')join()};
 $('resume').onclick=()=>act(()=>enter(store.get('game')));
 const begin=()=>act(()=>tryTwice(()=>ref('a').update({start:SEATS.filter(s=>docs[s]).join(''),...(SEATS.every(s=>docs[s])?{deal:newDeal()}:{})})));
@@ -715,6 +732,7 @@ version(pro);$('code').value=fromHash();if(!fromHash()&&store.get('game')===BOT)
 (async()=>{
   const w=setTimeout(()=>toast('Łączenie z grą trwa dłużej niż zwykle…'),10000);
   await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.away.join()!==net.away.join())netSince=Date.now();net=s;drawLink();drawServers()});
+  db?.onTry((n,c)=>{if($('toast')){toast(n===1?`Szukam gry ${c}…`:'Jeszcze chwilę, szukam dalej…');clearTimeout(tt)}});
   if(!db)return solo()||toast('Ta przeglądarka nie pozwala połączyć telefonów. Możesz zagrać z komputerem.');
   const c=fromHash()||!store.get('left')&&store.get('game');if(c&&c!==BOT&&!code)act(()=>enter(c,true))
 })();

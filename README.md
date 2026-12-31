@@ -26,6 +26,10 @@ Po partii każdy odpowiada, czy chce rewanż. Gdy z trzech osób jedna zrezygnuj
 
 Telefony mogą być w różnych krajach i sieciach. Gdy ktoś przejdzie do innej aplikacji, straci zasięg albo odświeży stronę, partia czeka i sama się wyrównuje po powrocie.
 
+## Pełny ekran i skrót
+
+Na Androidzie pierwszy naciśnięty przycisk włącza pełny ekran, bez paska adresu. Żeby z niego wyjść, przesuń palcem od góry ekranu i użyj przycisku albo gestu wstecz. Gra nie włączy go wtedy ponownie, dopóki nie otworzysz strony od nowa. iPhone nie pozwala na to stronom, ale gra otwarta ze skrótu też nie ma paska adresu. Skrót dodaje przycisk **Dodaj skrót na pulpicie** w menu.
+
 ## Dwie wersje i wibracje
 
 Przycisk **Pro / Klasyczna** zmienia wygląd i dźwięki, także w trakcie gry. Wersja Pro przy pierwszym uruchomieniu pobiera około 3 MB nagrań.
@@ -45,6 +49,7 @@ Wszystkie telefony łączą się z tymi samymi publicznymi serwerami MQTT, a te 
 | --- | --- |
 | `index.html` | wygląd i przebieg gry |
 | `wersja.txt` | numer wersji, po nim telefony poznają, że trzeba pobrać nową stronę |
+| `manifest.webmanifest`, `ikona-*.png` | skrót na pulpicie i jego ikona |
 | `rules.js` | zasady i ruchy komputera |
 | `net.js` | połączenie telefonów |
 | `pro.js`, `desk.js` | radar, mapa i światło na pulpicie w wersji Pro |

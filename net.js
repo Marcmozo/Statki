@@ -6,7 +6,8 @@ const StatkiNet = (() => {
   const SERVERS = [
     'wss://broker.emqx.io:8084/mqtt',
     'wss://broker.hivemq.com:8884/mqtt',
-    'wss://mqtt.eclipseprojects.io:443/mqtt'
+    'wss://broker.connectmq.com:8084/mqtt',
+    'wss://test.mosquitto.org:8081/'
   ];
   const SEATS = ['a', 'b', 'c'], DAY = 86400, BEAT = 5000, AWAY = 16000;
 
@@ -18,7 +19,7 @@ const StatkiNet = (() => {
   let game = null;          // {code, seat, docs:{a:{v,data}, b:{v,data}, c:{v,data}}}
   let room = null;          // {topic, key} wyliczone z kodu gry
   let links = [];           // połączenia z serwerami
-  let listener = null, statusCb = null, waiting = null, timer = null, heard = {}, last = '', run = 0, beatAt = 0;
+  let listener = null, statusCb = null, tryCb = null, waiting = null, timer = null, heard = {}, last = '', run = 0, beatAt = 0;
 
   // --- szyfrowanie: na publicznym serwerze nie widać wprost imion ani plansz ---
   const enc = new TextEncoder(), dec = new TextDecoder();
@@ -39,7 +40,7 @@ const StatkiNet = (() => {
   const save = () => { if (game.seat && game.docs.a) mem.set('net', game); };
   const online = () => links.some(l => l.ready);
   function status() {
-    const servers = links.map(l => ({ name: l.url.split('/')[2].split(':')[0].split('.').slice(-2)[0], ok: l.ready }));
+    const servers = links.map(l => ({ name: l.url.split('/')[2].split(':')[0].split('.').slice(-2)[0], ok: l.ready && (!game?.seat || !!l.got[game.seat]) }));
     const s = { online: online(), away: SEATS.filter(x => game?.docs[x] && x !== game.seat && !(Date.now() - heard[x] < AWAY)), servers }, k = JSON.stringify(s);
     if (k !== last && statusCb) { last = k; statusCb(s); }
   }
@@ -48,15 +49,25 @@ const StatkiNet = (() => {
   async function put(l, s) {   // wyślij planszę gracza s na serwer l, jeśli serwer ma starszą
     const d = game && game.docs[s], r = room;
     if (!d || !r || !l.ready || (l.seen[s] || 0) >= d.v) return;
-    l.seen[s] = d.v;
+    l.seen[s] = d.v; l.sent[s] = Date.now();
     const body = await seal(r.key, { v: d.v, data: d.data });
     if (l.ready && room === r) await new Promise(ok => l.client.publish(r.topic + '/' + s, body, { qos: 1, retain: true, properties: { messageExpiryInterval: DAY } }, ok));
+  }
+  // Serwer odsyła każdy zapis także nadawcy. Gdy własny zapis nie wrócił, wysyłam go jeszcze raz.
+  function confirm(l) {
+    const s = game.seat, d = game.docs[s]; if (!l.synced || !s || !d || (l.got[s] || 0) >= d.v) { l.miss = 0; return; }
+    if (Date.now() - (l.sent[s] || 0) > 3000 * Math.min(5, l.miss + 1)) { l.miss++; l.seen[s] = 0; put(l, s); }
+  }
+  // Nowy telefon pyta o grę: odpowiadają ci, którzy już w niej są, bo serwer mógł jej nie zapamiętać.
+  function answer(l) {
+    if (!game.seat || !l.synced || Date.now() - l.told < 900) return; l.told = Date.now();
+    SEATS.forEach(s => { if (game.docs[s]) { l.seen[s] = 0; put(l, s); } });
   }
   const sending = new Set();   // zapisy w drodze: przed wyjściem z gry trzeba na nie chwilę poczekać
   const send = (l, s) => { const p = put(l, s); sending.add(p); p.catch(() => { }).finally(() => sending.delete(p)); };
   const hello = l => { if (l.ready && game.seat && !document.hidden) l.client.publish(room.topic + '/x' + game.seat, '1', { qos: 0 }); };
   function connect(url) {
-    const me = run, l = { url, ready: false, synced: false, seen: {}, at: Date.now() };
+    const me = run, l = { url, ready: false, synced: false, seen: {}, got: {}, sent: {}, miss: 0, told: 0, at: Date.now() };
     const c = l.client = mqtt.connect(url, { protocolVersion: 5, clean: true, clientId: 'statki' + hex(crypto.getRandomValues(new Uint8Array(8))), keepalive: 25, connectTimeout: 9000, reconnectPeriod: 2500, resubscribe: false, queueQoSZero: false });
     const live = () => run === me && links.includes(l);
     c.on('connect', () => {
@@ -64,8 +75,8 @@ const StatkiNet = (() => {
       l.at = Date.now();
       c.subscribe(room.topic + '/#', { qos: 1 }, e => {
         if (e || !live()) return;
-        l.seen = {}; l.ready = true; l.at = Date.now(); hello(l); status();
-        if (waiting) waiting.ready();
+        l.seen = {}; l.got = {}; l.ready = true; l.at = Date.now(); hello(l); status();
+        if (waiting) waiting.ready(l);
         setTimeout(() => { if (live() && l.ready) { l.synced = true; SEATS.forEach(x => put(l, x)); } }, 1200);   // najpierw przyjdzie to, co serwer pamięta
       });
     });
@@ -76,9 +87,11 @@ const StatkiNet = (() => {
       l.at = Date.now();
       const s = topic.split('/').pop();
       if (/^x[abc]$/.test(s)) { if (game.seat && s !== 'x' + game.seat) { heard[s[1]] = Date.now(); status(); } return; }
+      if (s === 'q') return answer(l);
       if (!SEATS.includes(s)) return;
       let m; try { m = await unseal(room.key, new Uint8Array(body)); } catch { return; }
       if (!live() || !m || !Number.isInteger(m.v) || !m.data || typeof m.data !== 'object') return;
+      l.got[s] = Math.max(l.got[s] || 0, m.v);
       // dwa telefony mogły naraz zająć to samo miejsce z tym samym numerem zapisu: wszyscy wybierają wtedy ten sam
       const mine = game.docs[s]?.v || 0, A = JSON.stringify(m.data), B = JSON.stringify(game.docs[s]?.data), clash = m.v === mine && A !== B;
       if (m.v > mine || clash && A > B) {
@@ -96,6 +109,7 @@ const StatkiNet = (() => {
   function tick() {
     if (!game || !links.length) return;
     const now = Date.now();
+    if (game.seat) links.forEach(confirm);
     if (!document.hidden && game.seat) {
       if (now - beatAt > BEAT) { beatAt = now; links.forEach(hello); }
       // własne „jestem” wraca z serwera; cisza oznacza martwe połączenie
@@ -122,21 +136,33 @@ const StatkiNet = (() => {
   const load = code => { const g = mem.get('net'); if (g && g.code === code && g.docs && g.docs.a) { game = g; return true; } return false; };
   const known = code => !!(game && game.code === code) || load(code);
 
-  // Zapytaj serwery, co wiedzą o grze o tym kodzie.
+  // Zapytaj serwery, co wiedzą o grze o tym kodzie. Szukanie ma trzy próby i dopiero po nich gra mówi, że się nie udało:
+  // 1. to, co serwer pamięta, i pytanie do telefonów, które już są w grze, 2. ponowne zapytanie serwera, 3. nowe połączenie.
+  const TRIES = 3, TRY = 5500;
   function fetchGame(code, creating) {
     game = { code, seat: '', docs: {} };
     return new Promise((ok, no) => {
-      let soon = null;
-      const end = f => { if (!waiting) return; waiting = null; clearTimeout(t); clearTimeout(soon); f(); };
+      let soon = null, next = null, round = 0;
+      const end = f => { if (!waiting) return; waiting = null; clearTimeout(soon); clearTimeout(next); clearInterval(asking); f(); };
       const found = () => end(() => ok(all()));
       const nothing = () => end(() => { const r = all(); if (!creating) stopAll(); ok(r); });
       const offline = () => end(() => { stopAll(); no({ code: 'offline' }); });
-      const t = setTimeout(() => online() ? nothing() : offline(), 14000);
+      const ask = l => { if (!creating && l.ready) l.client.publish(room.topic + '/q', '1', { qos: 0 }); };
+      const again = () => {
+        if (game.docs.a) return;
+        if (++round > TRIES) return online() ? nothing() : offline();
+        if (!creating) {
+          tryCb?.(round, code);
+          links.forEach(l => { if (l.ready && round === 2) l.client.subscribe(room.topic + '/#', { qos: 1 }); if (l.ready && round === 3) renew(l); });
+        }
+        next = setTimeout(again, TRY);
+      };
+      const asking = setInterval(() => { if (!game?.docs.a) links.forEach(ask); }, 1500);
       waiting = {
         doc() { if (game.docs.a) { clearTimeout(soon); soon = setTimeout(found, 600); } },
-        ready() { if (game.docs.a) return; clearTimeout(soon); soon = setTimeout(nothing, creating ? 1500 : links.every(l => l.ready) ? 2500 : 7000); }
+        ready(l) { if (creating) { clearTimeout(soon); soon = setTimeout(nothing, 1500); } else ask(l); }
       };
-      start().catch(offline);
+      start().then(again, offline);
     });
   }
 
@@ -146,6 +172,7 @@ const StatkiNet = (() => {
     leave: stopAll,
     flush: () => Promise.race([Promise.allSettled([...sending]), new Promise(ok => setTimeout(ok, 1500))]),
     onStatus(f) { statusCb = f; },
+    onTry(f) { tryCb = f; },
     doc(path) {
       const { code, seat } = split(path), cur = () => game && game.code === code && game.docs[seat];
       const write = data => {
