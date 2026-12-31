@@ -99,13 +99,13 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
 /* ekrany w metalowych ramach ze śrubami */
 .pro .scr,.pro #banner,.pro #left{position:relative;border:9px solid transparent;border-radius:14px;background:linear-gradient(var(--lift),var(--lift)) padding-box,linear-gradient(var(--scr),var(--scr)) padding-box,var(--steel) border-box;--scr:#020b06;--steel:conic-gradient(from 215deg,#a7b2b8,#4b5459 9%,#8d989f 17%,#dbe3e7 24%,#6a747a 31%,#9ba6ad 42%,#474f54 52%,#828d94 63%,#c4ced3 72%,#596267 81%,#a7b2b8);box-shadow:0 0 0 1px #0c0f10,0 1px 0 1px #6d767c,0 0 0 1px #000 inset,0 5px 12px rgb(0 0 0/.55)}
 .pro .scr canvas{display:block;width:100%;height:auto;border-radius:6px;filter:brightness(var(--lum))}
-.pro{--lift:rgb(70 235 130/var(--la,0))}.pro.red{--lift:rgb(255 66 42/var(--la,0))}
+.pro{--lift:rgb(70 235 130/var(--la,0))}.pro.red{--lift:rgb(255 66 42/var(--la,0))}.pro #banner,.pro #left{--lift:rgb(70 235 130/calc(.2*var(--la,0)))}.pro.red #banner,.pro.red #left{--lift:rgb(255 66 42/calc(.2*var(--la,0)))}
 .pro .scr .board{position:absolute;inset:0}.pro .board svg{background:none}
 .pro .scr::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;box-shadow:0 0 26px rgb(0 0 0/.75) inset;background:linear-gradient(158deg,rgb(255 255 255/.07),rgb(255 255 255/.015) 22%,transparent 22.500%)}
 .pro .scr::before{content:"";position:absolute;inset:-7px;z-index:1;pointer-events:none;--s:radial-gradient(circle at 40% 35%,#aeb7bc 0 1px,#737d83 1.500px,#22282b 3px,transparent 3.500px);background:var(--s) 0 0/9px 9px no-repeat,var(--s) 100% 0/9px 9px no-repeat,var(--s) 0 100%/9px 9px no-repeat,var(--s) 100% 100%/9px 9px no-repeat}
 .pro .low .scr{border-width:7px}#light{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}#light[hidden]{display:none}.pro .board text{fill:#a8f7c4;font-size:.52px;font-weight:600;opacity:calc(.45 + .4*var(--lumb))}.pro #place text{fill:#d5eded}
 .pro .aim{stroke:#ffb347;stroke-width:.08;filter:drop-shadow(0 0 .12px #ff9a2e)}
-.pro #banner{border-width:6px;border-radius:11px;padding:5px 12px;color:#9ff5bd;--scr:#04140b;filter:brightness(calc(.55 + .45*var(--lumb)));text-shadow:0 0 9px rgb(90 255 150/.45)}.pro #banner strong{font-weight:600;font-size:22px}.pro #banner{min-height:92px}.pro #fire:disabled{font-size:20px}.pro #banner.mine{--scr:#0d3a20;color:#d9ffe6}
+.pro #banner{border-width:6px;border-radius:11px;padding:5px 12px;color:#9ff5bd;--scr:#04140b;filter:brightness(calc(.55 + .45*min(var(--lumb),1.300)));text-shadow:0 0 9px rgb(90 255 150/.45)}.pro #banner strong{font-weight:600;font-size:22px}.pro #banner{min-height:92px}.pro #fire:disabled{font-size:20px}.pro #banner.mine{--scr:#0d3a20;color:#d9ffe6}
 .pro .low h3{display:table;max-width:100%;font-size:14px;font-weight:600;padding:1px 8px;margin-bottom:5px;border-radius:4px;color:#e6ece8;background:#14181a;box-shadow:0 1px 0 rgb(255 255 255/.25)}
 .pro #left{border-width:7px;padding:7px 6px 3px;--scr:#03100a;filter:brightness(calc(.5 + .5*var(--lumb)));box-shadow:0 0 0 1px #0c0f10,0 1px 0 1px #6d767c,0 0 16px rgb(0 0 0/.8) inset}
 #left img{display:block;height:17px;width:auto;filter:brightness(var(--shb,1)) drop-shadow(0 0 var(--shg,3px) rgb(110 255 160/var(--sha,.5)))}#left span{position:relative}#left .gone img,.pro.red #left .gone img{opacity:.3;filter:brightness(var(--shb,1))}
@@ -174,13 +174,13 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
 <div id="fx" aria-hidden="true"></div>
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=19" async></script>
-<script src="mqtt.min.js?v=19"></script>
-<script src="net.js?v=19"></script>
-<script src="sound.js?v=19"></script>
+<script src="qrcode.js?v=20" async></script>
+<script src="mqtt.min.js?v=20"></script>
+<script src="net.js?v=20"></script>
+<script src="sound.js?v=20"></script>
 <script src="pro-sound.js"></script>
-<script src="pro.js?v=19"></script>
-<script src="desk.js?v=19"></script>
+<script src="pro.js?v=20"></script>
+<script src="desk.js?v=20"></script>
 <script>
 {
 const LINK=location.origin+location.pathname;   // adres tej strony, używany w QR i linku
