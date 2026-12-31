@@ -20,7 +20,7 @@ Otwieranie `index.html` prosto z dysku wystarczy najwyżej do gry z komputerem. 
 
 **Dwie osoby:** każda ma swoją planszę 10 na 10 i sama ustawia statki.
 
-**Widok:** dwa palce oddalają i przybliżają każdy ekran oprócz startowego, a telefon pamięta ustawienie osobno dla każdego. W grze na trzy osoby można oddalić tak, żeby widzieć całą planszę naraz. Ikona ze strzałką wokół prostokąta, na górze, przywraca domyślny. Widok kompaktowy mieści całą grę na jednym ekranie, także poziomo; wybiera się go na ekranie startowym albo ikoną w czasie gry.
+**Widok:** cała gra mieści się na jednym ekranie, pionowo i poziomo. Dwa palce powiększają cały ekran jak lupa.
 
 **Trzy osoby:** wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Własne są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek. W jednej kolejce można zatopić najwyżej dwa statki, potem strzela następna osoba. Wygrywa ostatnia flota na wodzie.
 

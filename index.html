@@ -6,10 +6,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
 <meta name="theme-color" content="#1d2f96">
-<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
 <script>
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.instalacja = e; });
-fetch('wersja.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(async v => { v = v.trim(); if (!/^\d+$/.test(v) || +v <= 37 || sessionStorage.getItem('statki.nowa') === v) return; sessionStorage.setItem('statki.nowa', v); await fetch(location.pathname + location.search, { cache: 'reload' }); location.reload(); }).catch(() => { });
+fetch('wersja.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(async v => { v = v.trim(); if (!/^\d+$/.test(v) || +v <= 40 || sessionStorage.getItem('statki.nowa') === v) return; sessionStorage.setItem('statki.nowa', v); await fetch(location.pathname + location.search, { cache: 'reload' }); location.reload(); }).catch(() => { });
 </script>
 <style>
 @font-face{font-family:"Patrick Hand";src:url(font-latin.woff2) format("woff2");font-display:swap}
@@ -187,33 +187,32 @@ body.play{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction
 /* litera Z, Ź, Ż bez kreski w środku (krój Patrick Hand ma ją w wielkim Z i myli się z polskim Ż); składa ją zfont.py */
 @font-face{font-family:"Statki Hand";src:url(data:font/woff2;base64,d09GMgABAAAAAALcAAoAAAAABiAAAAKSAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAARAqEPINlATYCJAMKCwoABCAFg0IHPBsKBSCOwrad8yBJkmYdwqgO66pK0gs4S6gXdz1k7xH+GeQf8vb+bUAz2YRjDTDGBIP+53L89ewEpuDZmZ7tSWOB3IuzMKISafMa1EswoDUIE9aG6QVguKRzBNLvpoEJhmCagNzHAADbQAb+nQDMQmkAEGoyBkAAOCNQdj9GHABz5jAAtv5o4P//nAssa/+N/zcOEIRhm88I7G3/3DgMAMHwtkm1ihqaJkyYg66Hn4Zb69z9Xodjr1lOQMM3bp/YfNVn9rCwTU2znJuuRF2Ia56YWjp3ostqn/lBq65YtkwYuHDi+mHOi65M2DDc7Xy/0ZQTNw/bIzqBhpdOpP8Lns4l2OGeo01VItspP59bFZT9KG9pH4/zAX5Wdx6FwmaB00jsYqcqaJlYnFmZV3bYrmYc8ROIdA7bptelnfyVDw4XsgT7t7MuVGrn/KeiNizR6w2LZkaO+tvfWY4fg4ND3nvEJSKcmCWOBgAABAABcuTLe9llfTUn5AUAeN7x9XR2SvD/pxdDDQAENuBjmPXvBECfYE69gAQdNSYAwVqwCaNocBsydCjMSUaSlYMihlgpxzAzTdNteOhAoGkBADPwAENcM8Uw27y7bCQU8eedgTB8tzWu4/gtD6N18dJsEMt5sSGTqnJ1f8rSAV+aa8v/XbFScVRaLX9af6SUK+H93/ITx+LG8qr7+4WDnvK+/WnGx8RDIS2d/gzkpGR4VBihcFSCOPESUHU4PAM5ISWqFUdKzMhATI4nZpCJUlVA/8NZ1ABqcmIacloaYpSICoeSdk0a8RMBZUsRpcomaYg0EJPqGZRq0KhcVVJLN/KEKuHAm1UzKjSYxsn1IF6MeFhYlQGQHUbElOWEPbzYkhVpeU64qgMA) format("woff2");unicode-range:U+5A,U+179,U+17B}
 body:not(.pro){font-family:"Statki Hand","Patrick Hand","Comic Sans MS","Segoe Print",cursive}
-/* widok zmieniany dwoma palcami na każdym ekranie; powiększa gra, nie przeglądarka, dlatego można go zapamiętać */
-html{touch-action:pan-x pan-y}.roll,#place{touch-action:pan-x pan-y}
-#game{width:var(--gw,auto);margin-inline:auto}#sEnemy{width:var(--fw,100%);margin-inline:auto}
-#home,#full,#lobby{margin-inline:auto}
-#setup>.scr{width:var(--ps,100%);margin-inline:auto}#proll>*{width:var(--pz,100%)}.bigset #proll{overflow-x:auto}
-/* plansza szersza niż ekran: przewija się cała strona, a pasek, komunikat i przycisk trzymają się ekranu */
-body.big{overflow-x:visible}.big main{max-width:none}.big header{position:sticky;left:0;width:var(--cw)}
-.big #game>*{position:sticky;left:12px;width:var(--full)}.big #game>#sEnemy{position:relative;left:0;width:var(--fw)}.big.long #game>.battery{left:0;width:var(--cw)}
-#reset{flex:none;width:44px;padding:0;display:grid;place-items:center}#reset svg{width:25px;height:25px}#reset~button{padding:0 10px}#reset~#snd{padding:0}
-#reset svg{display:none}#reset[data-k="0"] .v0,#reset[data-k="1"] .v1,#reset[data-k="2"] .v2{display:block}
+/* dwa palce to lupa na cały ekran; podwójne dotknięcie nie powiększa, bo przeszkadzałoby w celowaniu */
+html,.roll,#place{touch-action:pan-x pan-y}html.lupa,.lupa .roll,.lupa #place{touch-action:none}html.lupa{overflow:hidden}html.gest{will-change:transform}
+.lupa #light,.lupa #fx,.lupa #box,.lupa #out{top:var(--sy);bottom:auto;height:var(--vh)}.lupa #toast{bottom:auto;top:calc(var(--sy) + var(--vh) - 74px)}#proll{overflow:hidden;overscroll-behavior:auto}
+#game,#sEnemy{margin-inline:auto}
+#home,#full,#lobby{margin-inline:auto}#full,#lobby{display:flow-root}#full[hidden],#lobby[hidden]{display:none}#lobby>h2{margin-top:0}
+#setup>.scr{width:var(--ps,100%);margin-inline:auto}
+#mode,#exit{padding:0 10px}
 /* ---------- widok na jednym ekranie: bez przewijania, statki do zatopienia jako liczniki ---------- */
 .cnt{display:none}
 body.mini{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
-.mini header{flex:none}.mini main{flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:5px 8px 0}
-.mini #game{height:100%;width:auto;gap:5px}.mini #who span{padding:5px 6px}
+.mini header{flex:none}.mini main{flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:3px 8px 0}
+/* przezroczysty dół działa wystaje za ekran i pozwalałby przesunąć całą stronę */
+.mini main{overflow-y:clip}
+.mini #game{height:100%;width:auto;gap:4px}.mini #who span{padding:4px 6px}
 .mini #banner,.pro.mini #banner{position:static;height:22px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;filter:none;text-shadow:none;text-align:center;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini #banner::before,.mini #banner::after{display:none}
 .mini #banner strong{display:none;font-size:17px;line-height:22px}.mini #banner.loud strong{display:inline;color:var(--red)}.mini #banner.loud.mine strong{color:inherit}.mini #banner.loud strong::after{content:" "}.mini #banner span{display:inline;font-size:16px}
 .pro.red.mini #banner{color:#c98275}
-.mini #sEnemy{flex:none;width:var(--fw)}.mini #roll{aspect-ratio:10.95/var(--rows,10.95);overflow:hidden}.mini.near #roll{overflow:auto;overscroll-behavior:contain}.mini #roll>*{width:var(--ez,100%)}.mini.long{--rows:20.95}.mini .cols{top:0}
-.mini #game>.battery{order:2;position:relative;margin:auto -8px 0;padding:4px 12px 6px;left:auto;bottom:auto}
+.mini #sEnemy{flex:none;width:var(--fw)}.mini #roll{aspect-ratio:10.95/var(--rows,10.95);overflow:hidden}.mini.long{--rows:20.95}.mini .cols{top:0}
+.mini #game>.battery{order:2;position:relative;margin:auto -8px 0;padding:3px 12px 4px;left:auto;bottom:auto}
 .mini .low{order:1;margin:0;flex:none}.mini .low h3,.pro.mini .low h3{display:block;margin:0;padding:0;font-size:15px;font-weight:400;line-height:16px;text-align:center;background:none;box-shadow:none}
 .pro.mini:not(.red) .low h3{color:#e6ece8}
 .mini #left div{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:0}.mini #left span{display:none}.mini #left span:first-child{display:block;flex:none}.mini .cnt{display:block;font-size:21px;line-height:1;font-weight:400}.pro.mini .cnt{font-size:18px;font-weight:600;color:#cfe9d8}.pro.red.mini .cnt{color:#ff9d8c}
 .mini #left .k4 span{width:48px}.mini #left .k3 span{width:38px}.mini #left .k2 span{width:28px}.mini #left .k1 span{width:16px}
 /* dwie osoby: pod planszą własna flota, obok niej liczniki i jasność */
-.mini:not(.tall) .low{display:flex;gap:12px;justify-content:center;align-items:stretch;height:var(--dh)}.mini:not(.tall) .low>div:first-child{flex:none;width:var(--ow)}.mini:not(.tall) .low>div:first-child h3{margin-bottom:4px}
+.mini:not(.tall) .low{display:flex;gap:8px;justify-content:center;align-items:stretch;height:var(--dh)}.mini:not(.tall) .low>div:first-child{flex:none;width:var(--ow)}
 .mini:not(.tall) .low>div:last-child{flex:1;max-width:210px;display:flex;flex-direction:column;gap:4px}@media(min-height:701px){.mini:not(.tall) #lamp{margin-top:6px}}
 .mini:not(.tall) #left{flex:none;display:grid;grid-template-columns:max-content max-content;justify-content:center;gap:5px 22px;margin:0}body.mini:not(.tall):not(.pro) #left{flex:1;align-content:center;gap:12px 22px}.pro.mini:not(.tall) #left{border:0;border-radius:6px;padding:7px 10px;background:#07140d;box-shadow:0 0 0 1px #0c0f10}.pro.red.mini:not(.tall) #left{background:#0a0302}
 .mini #lamp{flex:none;margin:0}
@@ -232,7 +231,10 @@ body.mini{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;f
 .mini:not(.tall) #left span{display:none}.mini:not(.tall) #left .k4 span:first-child,.mini:not(.tall) #left .k2 span:first-child{display:block;width:48px}.mini:not(.tall) #left .k3 span:first-child,.mini:not(.tall) #left .k1 span:first-child{display:block;width:38px}
 .mini:not(.tall) #left .k2 span>*{width:28px!important;margin:auto}.mini:not(.tall) #left .k1 span>*{width:16px!important;margin:auto}
 .pro.mini.tall #left{padding:10px 0;width:66px;background:#07140d;border-radius:6px;box-shadow:0 0 0 1px #0c0f10}.pro.red.mini.tall #left{background:#0a0302}
-/* mała mapka własnej floty bez cyfr: sama siatka wypełnia całe pole */
+/* mapka własnej floty: litery i cyfry stoją w wąskim pasku (--ax), a siatka wypełnia całą resztę */
+.mini #sOwn{--ax:max(11px,var(--ow)*.075);padding:var(--ax) 0 0 var(--ax)}body:not(.pro) #sOwn{background:#fff}.pro.mini #sOwn{border-width:5px}.pro.mini #sOwn>.board{inset:var(--ax) 0 0 var(--ax)}
+.ax{display:none}.mini .ax{position:absolute;z-index:1;inset:0 0 auto var(--ax);height:var(--ax);display:flex;font-size:calc(var(--ax)*.92);color:var(--ink)}.mini .ax.num{inset:var(--ax) auto 0 0;width:var(--ax);height:auto;flex-direction:column;letter-spacing:-.04em}.ax i{flex:1;min-height:0;display:grid;place-items:center;font-style:normal;line-height:1}
+.pro.mini .ax{font-size:calc(var(--ax)*.78);font-weight:600;color:#a8f7c4;opacity:calc(.45 + .4*var(--lumb))}.pro.red.mini .ax{color:#ff8d7a}
 .mini #own text{display:none}.mini #sOwn>canvas,.mini #own>svg{width:108.416%;max-width:none;margin:-8.416% 0 0 -8.416%;clip-path:inset(7.763% 0 0 7.763%)}
 /* Pro: nazwy graczy, ostatni strzał i liczniki na pół gwizdka, ściemniane razem z ekranem */
 .pro #who,.pro.mini #banner,.pro .cnt,.pro.mini .low h3{filter:brightness(var(--who,.75))}.pro #who span,.pro .cnt,.pro.mini #banner *,.pro.mini .low h3{-webkit-text-fill-color:currentColor}
@@ -241,14 +243,14 @@ body.mini{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;f
 /* na metalu przygaszony napis zlewałby się z tłem, więc leży na ciemnym pasku */
 .pro.mini:not(.red) #banner{background:#0a140e;border-radius:6px;box-shadow:0 1px 0 rgb(255 255 255/.2)}
 .pro.mini:not(.red) .low h3{width:max-content;max-width:100%;margin:0 auto;padding:0 8px;border-radius:4px;background:#0f1614}.pro.mini.tall:not(.red) .low h3{padding:2px 4px}
-.pro.mini:not(.tall) .low h3{margin-bottom:0}.pro.mini:not(.tall) .low>div:first-child h3{margin-bottom:4px}
+.pro.mini:not(.tall) .low h3{margin-bottom:0}.mini:not(.tall) .low>div:first-child h3{margin-bottom:2px}
 /* Android sam podświetla dotknięty przycisk na niebiesko; w czerwonym trybie zamiast tego „Ognia!” na chwilę rozbłyska */
 *{-webkit-tap-highlight-color:transparent}
 .pro.red #fire.boom{position:relative;z-index:5;animation:boom .9s ease-out both!important}
 @keyframes boom{0%,30%{color:#fff1ea;border-color:#ff8a70;background:radial-gradient(120% 130% at 50% 0,#ff6a48,#d52b14 55%,#8f1408);box-shadow:0 0 0 2px #ff7a5c,0 0 18px 4px rgb(255 84 54/.85),0 0 56px 14px rgb(255 60 34/.5);filter:brightness(1.2)}100%{box-shadow:0 0 0 2px #1d1614,0 0 14px rgb(255 60 40/.1),0 0 56px 14px rgb(255 60 34/0)}}
 /* gdy brakuje miejsca, cały widok się zmniejsza (--k), a na ekranie szerszym niż wyższym wszystko poza planszą staje obok niej */
 .mini header,.mini main{zoom:var(--k,1)}
-.mini.side #game{display:grid;grid-template-columns:var(--fw) minmax(0,420px);grid-template-rows:auto 22px auto 1fr;gap:5px 14px;justify-content:center}
+.mini.side #game{display:grid;grid-template-columns:var(--fw) minmax(0,420px);grid-template-rows:auto 22px auto 1fr;gap:4px 14px;justify-content:center}
 .mini.side #sEnemy{grid-column:1;grid-row:1/-1;align-self:start}.mini.side #who,.mini.side #banner,.mini.side .low,.mini.side #game>.battery{grid-column:2}
 .mini.side #who{grid-row:1}.mini.side #banner{grid-row:2}.mini.side .low{grid-row:3}.mini.side #game>.battery{grid-row:4;align-self:end;margin:0;background:none;box-shadow:none}
 .mini.side.long .low{height:auto}.mini.side.long .low>div:last-child{max-width:300px}.mini.side.long:not(.pro) #left{padding:8px 0}
@@ -258,15 +260,16 @@ body.mini{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;f
 .mini.flip #roll{aspect-ratio:20.95/10.95}.mini.flip #game{grid-template-columns:var(--fw) minmax(0,300px)}
 .mini.flip #who,.mini.flip #banner{grid-column:1}.mini.flip #sEnemy{grid-row:3/-1}.mini.flip .low{grid-row:1/4}.mini.flip .low>div:last-child{width:100%}
 /* ekran startowy, poczekalnia i ustawianie floty na telefonie trzymanym poziomo: dwie kolumny */
-[data-view]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 6px}.half>:last-child{margin-bottom:0}
+.half>:last-child{margin-bottom:0}
 .snug main{padding:8px 12px}.snug #home h1,.snug #home h1+p{display:none}.snug #home .pick2{margin-top:8px}.snug #home label{margin-top:6px}.snug #home p:empty{margin-bottom:8px}
 @media(orientation:landscape) and (max-height:600px){
 main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{flex:1}h1{font-size:40px}
-#lobby{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:start;align-content:start}#lobby>*{grid-column:2}#lobby>.sheet{grid-column:1;grid-row:1/span 9;margin:4px 0}
-.play main{max-width:900px}#setup{display:grid;grid-template-columns:min(calc(100dvh - 62px),58vw) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:4px 16px}#setup>*{grid-column:2}#setup>.scr{grid-column:1;grid-row:1/-1;align-self:start;max-height:100%}#setup .row{align-self:end;padding-bottom:6px}
+#lobby:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:start;align-content:start}#lobby>*{grid-column:2}#lobby>.sheet{grid-column:1;grid-row:1/span 9;margin:4px 0}
+.play main{max-width:900px}#setup{display:grid;grid-template-columns:var(--ps,50%) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:4px 16px}#setup>*{grid-column:2}#setup>.scr{width:auto;grid-column:1;grid-row:1/-1;align-self:start;max-height:100%}#setup .row{align-self:end;padding-bottom:6px}
 }
+.lupa body:not(.pro){background-size:calc(20px*var(--lk)) calc(20px*var(--lk));background-position:var(--lx) var(--ly)}
 </style></head><body>
-<header><b id="top">Statki</b><button id="reset" data-k="0" aria-label="Resetuj widok" title="Resetuj widok"><svg class="v0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 8.500A8.500 8.500 0 1 1 3.500 13"/><path d="M4 3.500v5h5"/><path d="M9 9.500h6v5H9z"/></svg><svg class="v1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.500" width="14" height="19" rx="2.500"/><path d="M8.500 6h7v7.500h-7zM8.500 17.500h7"/></svg><svg class="v2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 15v6h10v-6M12 6.500v11M9.500 9L12 6.500 14.500 9M9.500 15l2.500 2.500 2.500-2.500"/></svg></button><button id="mode" aria-pressed="false"><i></i>Pro</button><button id="snd" aria-pressed="true" aria-label="Dźwięk"></button><button id="exit" hidden>Wyjdź</button></header>
+<header><b id="top">Statki</b><button id="mode" aria-pressed="false"><i></i>Pro</button><button id="snd" aria-pressed="true" aria-label="Dźwięk"></button><button id="exit" hidden>Wyjdź</button></header>
 <main>
 <div id="link" role="status" hidden><span></span><button>Wyjdź do menu</button></div>
 <section id="home"><div class="half">
@@ -279,15 +282,14 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
  </svg>
  <div class="scr pro-only"><canvas id="cHero"></canvas></div>
  <h1>Statki</h1><p>Zatop flotę rywala albo dwóch rywali naraz.</p>
- <div class="pick2" role="group" aria-label="Wygląd i dźwięki gry"><button data-mode="0">Klasyczna</button><button data-mode="1">Pro</button></div>
- <div class="pick2" role="group" aria-label="Widok w grze"><button data-view="0">Widok standardowy</button><button data-view="1">Widok kompaktowy</button></div></div><div class="half">
+ <div class="pick2" role="group" aria-label="Wygląd i dźwięki gry"><button data-mode="0">Klasyczna</button><button data-mode="1">Pro</button></div></div><div class="half">
  <button id="resume" class="wide" hidden></button>
  <label for="name">Twoje imię</label><input id="name" maxlength="14" autocomplete="off">
  <p></p><button id="solo" class="main wide">Zagraj z komputerem</button><p></p><button id="new" class="main wide">Załóż grę na telefony</button>
  <label for="code">Masz kod od gospodarza?</label>
  <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div>
  <button id="pulpit" class="wide" style="margin-top:14px">Dodaj skrót na pulpicie</button>
- <details><summary>Zasady</summary><ul class="rules"><li>Widok kompaktowy mieści całą grę na jednym ekranie, także gdy telefon leży poziomo. W czasie gry widok przełącza pierwsza ikona na górze. Planszę powiększasz i oddalasz dwoma palcami, a telefon to pamięta.</li><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. W grze na trzech w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li>Statki się nie stykają, także rogami.</li></ul></details>
+ <details><summary>Zasady</summary><ul class="rules"><li>Cała gra mieści się na jednym ekranie, także gdy telefon leży poziomo. Dwa palce powiększają cały ekran jak lupa.</li><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. W grze na trzech w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li>Statki się nie stykają, także rogami.</li></ul></details>
 </div></section>
 <section id="full" hidden><h2 id="fullT"></h2><p>Nowa osoba już nie dołączy. Poproś o założenie nowej gry na trzy osoby.</p><p>Grasz już w tej partii, ale na innym telefonie albo w innej przeglądarce? Wybierz swoje imię.</p><div id="fullB"></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
 <section id="lobby" hidden class="center"><h2>Zaproś graczy</h2>
@@ -305,24 +307,24 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
   <div id="barrel"><svg viewBox="-16 -12 68 24"><g stroke="#1d2f96" stroke-width="2.5" stroke-linejoin="round"><path d="M-14 -9H10L44 -5V5L10 9H-14Q-18 0 -14 -9Z" fill="#fff"/><path d="M40 -7.500H50V7.500H40Z" fill="#1d2f96"/><path d="M-2 -9.500V9.500M10 -9V9" fill="none"/></g></svg></div>
   <svg viewBox="0 0 92 78"><g stroke="#1d2f96" stroke-width="2.500"><circle cx="44" cy="58" r="15" fill="#fff"/><path d="M44 43V73M29 58H59M33.400 47.400L54.600 68.600M54.600 47.400L33.400 68.600"/><circle cx="44" cy="58" r="4" fill="#d3222c"/></g></svg></div>
   <button id="fire" class="fire">Wybierz pole</button><button id="again" class="main" hidden>Gramy jeszcze raz</button></div>
- <div class="low"><div><h3>Twoja flota</h3><div class="scr" id="sOwn"><canvas id="cOwn"></canvas><div id="own" class="board"></div></div></div><div><h3>Do zatopienia</h3><div id="left"></div><div id="lamp" class="pro-only" role="group" aria-label="Jasność podświetlenia"><button id="dim" aria-label="Ciemniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.500"/><path d="M12 5v.01M12 19v.01M5 12h.01M19 12h.01M7 7h.01M17 17h.01M7 17h.01M17 7h.01"/></svg></button><div></div><button id="lit" aria-label="Jaśniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button><button id="redm" aria-pressed="false" aria-label="Tryb czerwony"><b></b></button></div></div></div>
+ <div class="low"><div><h3>Twoja flota</h3><div class="scr" id="sOwn"><div class="ax" aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i><i>E</i><i>F</i><i>G</i><i>H</i><i>I</i><i>J</i></div><div class="ax num" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i></div><canvas id="cOwn"></canvas><div id="own" class="board"></div></div></div><div><h3>Do zatopienia</h3><div id="left"></div><div id="lamp" class="pro-only" role="group" aria-label="Jasność podświetlenia"><button id="dim" aria-label="Ciemniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.500"/><path d="M12 5v.01M12 19v.01M5 12h.01M19 12h.01M7 7h.01M17 17h.01M7 17h.01M17 7h.01"/></svg></button><div></div><button id="lit" aria-label="Jaśniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button><button id="redm" aria-pressed="false" aria-label="Tryb czerwony"><b></b></button></div></div></div>
 </section>
 </main>
 <div id="fx" aria-hidden="true"></div>
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=37" async></script>
-<script src="mqtt.min.js?v=37"></script>
-<script src="net.js?v=37"></script>
-<script src="sound.js?v=37"></script>
-<script src="pro-sound.js?v=37"></script>
-<script src="pro.js?v=37"></script>
-<script src="desk.js?v=37"></script>
-<script src="rules.js?v=37"></script>
+<script src="qrcode.js?v=40" async></script>
+<script src="mqtt.min.js?v=40"></script>
+<script src="net.js?v=40"></script>
+<script src="sound.js?v=40"></script>
+<script src="pro-sound.js?v=40"></script>
+<script src="pro.js?v=40"></script>
+<script src="desk.js?v=40"></script>
+<script src="rules.js?v=40"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=37';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=40';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -373,7 +375,7 @@ const inGame=()=>solo()?SEATS.filter(s=>docs[s]):SEATS.filter(s=>typeof now().st
 const dealt=()=>inGame().length===3,ROWS=()=>dealt()?20:10,fleetOf=s=>dealt()?now().deal?.[s]:docs[s].fleet,newDeal=()=>{const f=dealFleets();return{a:plain(f[0]),b:plain(f[1]),c:plain(f[2]),max:2}};
 const setRows=r=>{for(const k of ['enemy','own']){const s=screens[k],f=flip&&k==='enemy',R=f?10:r,C=f?20:10;if(s&&(s.rows!==R||s.cols!==C)){s.rows=R;s.cols=C;s.w=0;s.dirty=true}}};
 // po obróceniu telefonu ta sama partia rysuje się od nowa w drugim układzie; wybrany cel zostaje
-function setFlip(v){if(flip===v)return;flip=v;document.body.classList.toggle('flip',v);topRow(roll.querySelector('.cols'),v?Array.from({length:20},(_,i)=>i+1):[...COL]);if(!code||$('game').hidden)return;setRows(ROWS());roll.scrollTo(0,0);myTop=null;setTimeout(()=>{if(code)render()});$('enemy').innerHTML=board(flip?{rows:10,cols:20}:{})}
+function setFlip(v){if(flip===v)return;flip=v;document.body.classList.toggle('flip',v);topRow(roll.querySelector('.cols'),v?Array.from({length:20},(_,i)=>i+1):[...COL]);if(!code||$('game').hidden)return;setRows(ROWS());setTimeout(()=>{if(code)render()});$('enemy').innerHTML=board(flip?{rows:10,cols:20}:{})}
 const myIdx=()=>inGame().indexOf(seat);
 const localRef=s=>({update:async d=>{docs[s]={...docs[s],...d};store.set('solo5',docs);botTurn()}});
 const ref=s=>solo()?localRef(s):db.doc(`games/${code}/p/${s}`);
@@ -382,7 +384,7 @@ const fresh=(round=0)=>({dev,name:$('name').value.trim(),round,fleet:null,shots:
 const places=d=>SEATS.slice(0,d&&d.size===2?2:3);   // ile osób wybrał gospodarz
 const plain=f=>f.map(({n,x,y,v})=>({n,x,y,v:v?1:0}));
 let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)}
-function show(id){for(const s of ['home','full','lobby','setup','game'])$(s).hidden=s!==id;document.body.classList.toggle('play',id==='setup');setMini(id==='game');$('exit').hidden=id==='home'||id==='full';fit()}
+function show(id){for(const s of ['home','full','lobby','setup','game'])$(s).hidden=s!==id;document.body.classList.toggle('play',id==='setup');setGame(id==='game');$('exit').hidden=id==='home'||id==='full';fit()}
 function explain(e){const c=e&&e.code;
   toast(c==='invalid_argument'?'Nie udało się zapisać ruchu. Odśwież stronę.':c==='quota_exceeded'?'Brak miejsca na nowe gry.':'Nie mogę połączyć się z serwerem gry. Sprawdź internet i spróbuj jeszcze raz.')}
 async function tryTwice(f){try{return await f()}catch(e){if(!e||e.code!=='unavailable')throw e;await new Promise(r=>setTimeout(r,400+rnd(600)));return f()}}
@@ -476,7 +478,7 @@ function botTurn(){
 
 /* --- działo --- */
 const PIVOT=[42,42],BARREL=50;let angle=-58;
-function pivot(){const g=$('gun').getBoundingClientRect();return{x:g.left+PIVOT[0],y:g.top+PIVOT[1]}}
+function pivot(){const g=Lupa.flat($('gun'));return{x:g.left+PIVOT[0],y:g.top+PIVOT[1]}}
 function turnGun(i){const a=place('enemy',i),o=pivot();angle=Math.atan2(a.y-o.y,a.x-o.x)*180/Math.PI;$('barrel').style.transform=`rotate(${angle}deg)`;if(pro)Desk.spin(700)}
 function muzzle(){const o=pivot(),r=angle*Math.PI/180;return{x:o.x+BARREL*Math.cos(r),y:o.y+BARREL*Math.sin(r)}}
 function recoil(){
@@ -487,104 +489,71 @@ function recoil(){
   d.animate([{transform:F+'scale(.4)',opacity:1},{transform:F+'scale(1.2)',opacity:1,offset:.4},{transform:F+'scale(1)',opacity:0}],{duration:280,fill:'forwards'});setTimeout(()=>d.remove(),300)
 }
 /* --- lot pocisku i wybuch --- */
-// plansza 10 x 20 ma pełną wysokość i przewija się tylko strona; komunikat i przycisk trzymają się krawędzi ekranu.
-// Cudzy strzał: strona podjeżdża tak, żeby cel był na środku widocznej części planszy; w czasie lotu stoi. Na moją kolej wraca
-// tam, gdzie patrzyłem, ale dopiero gdy obejrzę skutek strzału, i tylko jeśli sam nie dotknę ekranu.
-const roll=$('roll');let myTop=null,myLeft=0,glideId=0,backTimer;
-function glide(to,ms=480,side=scrollX){   // własna animacja, bo wbudowane przewijanie trwa nieprzewidywalnie długo i urywa się przy blokadzie strony
-  const from=scrollY,left=scrollX,t0=performance.now(),id=++glideId;if(calm.matches)return scrollTo(side,to);
-  const step=t=>{if(id!==glideId)return;const p=Math.max(0,Math.min(1,(t-t0)/ms));const q=p*p*(3-2*p);scrollTo(left+(side-left)*q,from+(to-from)*q);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)
-}
-const slide=(x,y)=>roll.scrollTo({left:x,top:y,behavior:calm.matches?'auto':'smooth'});
-function reveal(i,mine){
-  if(isMini()){   // wszystko jest na ekranie; po przybliżeniu przesuwa się sama plansza w ramce
-    if(zoomNow()<=1||(!dealt()&&!mine))return 0;clearTimeout(backTimer);const u=roll.scrollWidth/unitsW(),j=lay(i),n=flip?20:10,x=(j%n+.9)*u,y=(Math.floor(j/n)+.9)*u,W=roll.clientWidth,H=roll.clientHeight,l=roll.scrollLeft,t=roll.scrollTop;
-    if(x>=l&&x+u<=l+W&&y>=t+u*.9&&y+u<=t+H)return 0;if(!mine&&myTop===null){myTop=t;myLeft=l}slide(x+u/2-W/2,y+u/2-H/2);return calm.matches?0:560}
-  if(!dealt())return 0;clearTimeout(backTimer);const at=roll.getBoundingClientRect(),u=at.width/10.95,cw=document.documentElement.clientWidth,x=at.left+(i%10+.9)*u,y=at.top+(Math.floor(i/10)+.9)*u,hi=$('banner').offsetHeight+u*.9,lo=innerHeight-document.querySelector('.battery').offsetHeight;
-  const seenX=x>=0&&x+u<=cw,side=seenX&&mine||!document.body.classList.contains('big')?scrollX:Math.max(0,Math.min(document.documentElement.scrollWidth-cw,scrollX+x+u/2-cw/2));
-  if(mine&&seenX&&y>hi-2&&y+u<lo+2)return 0;
-  const to=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,zoomNow()?scrollY+y+u/2-(hi+lo)/2:wholeTop()));if(Math.abs(to-scrollY)<u*.7&&Math.abs(side-scrollX)<u*.7)return 0;
-  if(!mine&&myTop===null){myTop=scrollY;myLeft=scrollX}glide(to,480,side);return calm.matches?0:560
-}
-function goBack(){clearTimeout(backTimer);if(myTop===null)return;const to=myTop,k=seenKey;backTimer=setTimeout(()=>{if(!flying&&k===seenKey&&myTop===to){myTop=null;isMini()?slide(myLeft,to):glide(to,480,myLeft)}},1900)}
-addEventListener('pointerdown',()=>{if(flying)return;clearTimeout(backTimer);glideId++;myTop=null},{passive:true,capture:true});
-// Dwa palce zmieniają widok na każdym ekranie, a telefon pamięta wybór osobno dla każdego: 1 to widok domyślny.
-// Na początku i w poczekalni rośnie albo maleje wszystko, przy planszach powiększa się plansza, a przyciski zostają w ekranie.
-// Gra na trzy osoby ma jeszcze 0: cała plansza naraz, dopasowana do ekranu.
-const views=store.get('widok')||{},BIG=2.5;delete views.home;   // ekran startowy nie ma powiększania
-let pinch=null;
-const viewId=()=>{const s=['home','full','lobby','setup','game'].find(s=>!$(s).hidden);return s==='game'?(dealt()?'long':s)+(isMini()?'+':''):s};
-// Gra ma dwa widoki, które przełącza ikona na górze: standardowy i na jednym ekranie, z licznikami statków zamiast listy.
-let fitted='',mini=!!store.get('mini');const isMini=()=>document.body.classList.contains('mini');
-function setMini(game){const on=game&&mini,B=document.body.classList,b=$('reset'),k=game?on?'2':'1':'0';if(B.contains('mini')!==on){B.toggle('mini',on);B.remove('side','tall');setFlip(false);fitted='';scrollTo(0,0);roll.scrollTo(0,0)}
-  if(b.dataset.k!==k){b.dataset.k=k;b.title=game?on?'Widok standardowy':'Widok kompaktowy':'Resetuj widok';b.setAttribute('aria-label',b.title)}b.hidden=!$('home').hidden;document.querySelectorAll('[data-view]').forEach(e=>e.setAttribute('aria-pressed',(e.dataset.view==='1')===mini))}
-const isText=v=>v==='home'||v==='full'||v==='lobby',zoomNow=()=>views[viewId()]??1;
-const wholeTop=()=>scrollY+$('sEnemy').getBoundingClientRect().top-$('banner').offsetHeight-3;
-const fullW=()=>Math.min(440,document.documentElement.clientWidth)-24;
-// szerokość ramki, przy której widać całą planszę 10 x 20; wysokość bez chowanego paska adresu, żeby plansza nie zmieniała rozmiaru przy przewijaniu
-function wholeW(){
-  const edge=$('sEnemy').offsetWidth-roll.clientWidth,room=document.documentElement.clientHeight-$('banner').offsetHeight-document.querySelector('.battery').offsetHeight-8-edge;
-  return Math.min(fullW(),Math.max(180,Math.floor(room*10.95/20.95))+edge)
-}
-const least=v=>v.endsWith('+')?1:v==='long'?wholeW()/fullW():v==='game'?.5:.6,most=v=>isText(v)?1.6:BIG;
-function fit(){
-  const v=viewId();if(!v)return;if(v==='home')return fitHome();document.body.classList.remove('snug');if(v.endsWith('+'))return fitMini(v);const z=views[v]??1,cw=document.documentElement.clientWidth,full=fullW(),f=v==='long'?Math.max(least(v),z):z,key=[v,f,cw].join();
-  if(key===fitted)return;fitted=key;const B=document.body.style,board=v==='game'||v==='long',w=Math.round(full*f),big=board&&f>1;
-  for(const s of['home','full','lobby']){const e=$(s).style;e.zoom=s===v&&f!==1?f:'';e.width=s===v&&f<1?mainW()+'px':''}   // mniejsze: całość razem; większe: tekst łamie się w szerokości ekranu
-  B.setProperty('--full',full+'px');B.setProperty('--cw',cw+'px');B.setProperty('--fw',board&&f!==1?w+'px':'100%');B.setProperty('--gw',big||(v==='game'&&f<1)?w+'px':'auto');
-  B.setProperty('--ps',v==='setup'&&f<1?f*100+'%':'100%');B.setProperty('--pz',v==='setup'&&f>1?f*100+'%':'100%');
-  B.width=big?Math.max(cw,w+24)+'px':'';document.body.classList.toggle('big',big);document.body.classList.toggle('bigset',v==='setup'&&f>1);
-  if(!big&&scrollX)scrollTo(0,scrollY);if(pro&&!pinch)Desk.change()
-}
-const mainW=()=>document.querySelector('main').clientWidth-24;
-// ekran startowy nie ma powiększania; w widoku kompaktowym zmniejsza się tyle, żeby zmieścić się bez przewijania
-function fitHome(){
-  const h=$('home'),C=document.body.classList;if(!h.offsetHeight||(mini&&h.querySelector('details').open))return;C.toggle('snug',mini);C.remove('big','bigset');document.body.style.width='';
-  h.style.width=mini?mainW()+'px':'';const k=mini?Math.min(1,(document.documentElement.clientHeight-document.querySelector('header').offsetHeight-16)/h.offsetHeight):1,z=k<1?k.toFixed(3):'';
+const roll=$('roll');
+// Każdy ekran mieści się w całości: gdy brakuje miejsca, zmniejsza się. 
+let fitted='';store.set('widok',null);
+// Lupa: dwa palce powiększają cały ekran, jeden go potem przesuwa, a zmniejszanie kończy się na zwykłym widoku. Robi to gra, bo na pełnym
+// ekranie przeglądarka nie powiększa. flat podaje położenie elementu takie, jak bez lupy.
+// Radar pod lupą nie rysuje się dokładniej, bo to zwalniało grę około cztery razy.
+window.Lupa=(()=>{
+  const H=document.documentElement,L={k:1,x:0,y:0};let g=null,raf=0;
+  const mid=t=>t.length>1?{n:2,x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2,d:Math.max(24,Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY))}:{n:1,x:t[0].clientX,y:t[0].clientY,d:1};
+  const paintIt=()=>{raf=0;const on=L.k>1;H.classList.toggle('lupa',on);H.style.transformOrigin=on?'0 '+scrollY+'px':'';H.style.transform=on?`translate(${L.x}px,${L.y}px) scale(${L.k})`:'';if(on){H.style.setProperty('--sy',scrollY+'px');H.style.setProperty('--vh',innerHeight+'px');H.style.setProperty('--lk',L.k);H.style.setProperty('--lx',L.x+'px');H.style.setProperty('--ly',L.y-scrollY*L.k+scrollY+'px')}};
+  const put=(k,x,y)=>{L.k=k=Math.max(1,Math.min(4,k));const h=innerHeight;L.x=Math.min(0,Math.max(H.clientWidth*(1-k),x));L.y=Math.min(0,Math.max(h*(1-k),y));
+    if(k>1&&y!==L.y){const to=Math.max(0,Math.min(document.body.offsetHeight-h,scrollY-(y-L.y)/k));if(Math.abs(to-scrollY)>.5)scrollTo(0,to)}   // rozwinięte zasady są dłuższe niż ekran
+    if(!raf)raf=requestAnimationFrame(paintIt)};
+  const rest=()=>{H.classList.remove('gest');if(L.k<1.06)put(1,0,0);};
+  L.reset=()=>{g=null;if(L.k===1)return;put(1,0,0);cancelAnimationFrame(raf);paintIt();rest()};
+  L.flat=e=>{const r=e.getBoundingClientRect();return L.k===1||!(e instanceof Element)?r:new DOMRect((r.left-L.x)/L.k,(r.top-L.y)/L.k,r.width/L.k,r.height/L.k)};
+  const start=t=>{const m=mid(t);g={...m,k:L.k,px:(m.x-L.x)/L.k,py:(m.y-L.y)/L.k,on:false}};
+  const move=e=>{const t=e.touches;if(t.length>1&&e.cancelable)e.preventDefault();if(!g||drag)return;const m=mid(t);if(m.n!==g.n)return start(t);if(m.n===1&&L.k===1)return;if(e.cancelable)e.preventDefault();
+    if(!g.on){if(m.n===1?Math.hypot(m.x-g.x,m.y-g.y)<9:Math.abs(m.d/g.d-1)<.03&&L.k===1)return;g.on=true;H.classList.add('gest');if(m.n===1)start(t),g.on=true}
+    const k=Math.max(1,Math.min(4,m.n===2?g.k*m.d/g.d:g.k));put(k,m.x-g.px*k,m.y-g.py*k)};
+  const end=e=>{const t=e.touches;if(t.length)return start(t);if(g){g=null;rest()}};
+  const known=new WeakSet();addEventListener('touchstart',e=>{if(e.touches.length>1&&drag){drop();drawPlace()}start(e.touches);
+    const t=e.target;if(!known.has(t)){known.add(t);t.addEventListener('touchmove',e=>{if(!t.isConnected)move(e)},{passive:false});for(const n of['touchend','touchcancel'])t.addEventListener(n,e=>{if(!t.isConnected)end(e)})}},{passive:true});   // plansza rysuje się od nowa także pod palcem
+  addEventListener('touchmove',move,{passive:false});for(const n of['touchend','touchcancel'])addEventListener(n,end,{passive:true});
+  for(const n of['gesturestart','gesturechange'])addEventListener(n,e=>e.preventDefault(),{passive:false});   // iPhone
+  let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;L.reset()}else if(L.k>1)put(L.k,L.x,L.y)});
+  for(const id of['box','out'])new MutationObserver(()=>{if(!$(id).hidden)L.reset()}).observe($(id),{attributes:true,attributeFilter:['hidden']});   // pytanie i wynik mają być widoczne w całości
+  return L
+})();
+let lastView='';
+const viewId=()=>{const s=['home','full','lobby','setup','game'].find(s=>!$(s).hidden);return s==='game'&&dealt()?'long':s};
+function setGame(on){const C=document.body.classList;if(C.contains('mini')===on)return;C.toggle('mini',on);C.remove('side','tall');setFlip(false);fitted='';scrollTo(0,0)}
+function fit(){const v=viewId();if(!v)return;if(v!==lastView){lastView=v;Lupa.reset()}document.body.classList.toggle('snug',v==='home');if(v==='game'||v==='long')fitMini(v);else if(v==='setup')fitSetup();else fitPage($(v))}
+// start i poczekalnia: całość maleje, żeby nie trzeba było przewijać; rozwinięte zasady i pisanie na klawiaturze niczego nie zmniejszają
+function fitPage(h){
+  if(!h.offsetHeight||h.querySelector('details[open]')||document.activeElement?.tagName==='INPUT')return;
+  const m=document.querySelector('main'),q=getComputedStyle(m);h.style.width=m.clientWidth-parseFloat(q.paddingLeft)*2+'px';const k=Math.min(1,(document.documentElement.clientHeight-document.querySelector('header').offsetHeight-parseFloat(q.paddingTop)-parseFloat(q.paddingBottom)-1)/h.offsetHeight),z=k<1?k.toFixed(3):'';
   fitted='';if(Math.abs((+z||1)-(+h.style.zoom||1))>.012||!z!==!h.style.zoom){   // drobne zaokrąglenia nie mogą wprawić ekranu w drganie
     h.style.zoom=z;if(pro)Desk.change()}
 }
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{mini=b.dataset.view==='1';store.set('mini',mini);setMini(false);fit()});
+addEventListener('focusout',()=>setTimeout(fit,250));
+// ustawianie floty: plansza zajmuje tyle, ile zostaje obok napisów i przycisków
+function fitSetup(){
+  const h=$('setup'),box=h.querySelector('.scr'),grid=getComputedStyle(h).display==='grid',rest=grid?0:[...h.children].reduce((n,e)=>e===box?n:n+e.offsetHeight+5,0),w=Math.floor(Math.min(h.clientHeight-rest-2,grid?h.clientWidth*.6:h.clientWidth))+'px';
+  if(w===fitted)return;fitted=w;document.body.style.setProperty('--ps',w);if(pro)Desk.change()
+}
 // Największa plansza, przy której wszystko mieści się na ekranie. Na małym ekranie cały widok maleje (k),
 // a na ekranie trzymanym poziomo reszta staje obok planszy.
 let tiny=1;
 function fitMini(v){
-  const long=v==='long+',C=document.body.classList,B=document.body.style,box=$('sEnemy'),bat=document.querySelector('.battery'),cw=document.documentElement.clientWidth,H=document.body.clientHeight,side=cw>H,z=Math.max(1,views[v]??1);
+  const long=v==='long',C=document.body.classList,B=document.body.style,box=$('sEnemy'),bat=document.querySelector('.battery'),cw=document.documentElement.clientWidth,H=document.body.clientHeight,side=cw>H;
   tiny=Math.min(1,side?Math.min(H/400,cw/660):Math.min(H/620,cw/340));C.toggle('side',side);C.toggle('tall',long&&!side);setFlip(long&&side);B.setProperty('--k',tiny);B.setProperty('--cwk',cw/tiny+'px');
-  const W=cw/tiny,room=(H-box.getBoundingClientRect().top-scrollY)/tiny-8-(side?0:bat.offsetHeight),key=[v,z,cw,H,Math.round(room),pro].join();
+  const W=cw/tiny,room=(H-Lupa.flat(box).top-scrollY)/tiny-6-(side?0:bat.offsetHeight),key=[v,cw,H,Math.round(room),pro].join();
   if(key===fitted)return;fitted=key;const edge=box.offsetWidth-roll.clientWidth,tall=Math.floor((room-edge)*10.95/20.95)+edge;let w,h=0;
   if(side&&long)w=Math.min(W-16-14-Math.max(210,Math.min(300,W*.28)),Math.floor((room-edge)*20.95/10.95)+edge);   // plansza leży, nad nią gracze i ostatni strzał
-  else if(side){w=Math.min(room,W-16-14-330);h=Math.min(room-$('who').offsetHeight-22-bat.offsetHeight-15,230,Math.min(420,W-16-14-w)-12-205+20)}
-  else if(long)w=Math.min(W-16-74,tall);else{w=Math.min(W-16,room-(H<700?122:150));h=Math.min(room-w-5,230)}
-  for(const s of['home','full','lobby'])$(s).style.zoom=$(s).style.width='';
-  for(const[k,x]of[['--fw',w+'px'],['--gw','auto'],['--dh',h+'px'],['--ow',h-20+'px'],['--ez',z*100+'%'],['--ps','100%'],['--pz','100%']])B.setProperty(k,x);
-  B.width='';C.remove('big','bigset');C.toggle('near',z>1);if(pro&&!pinch)Desk.change()
+  else if(side){w=Math.min(room,W-16-14-330);h=Math.min(room-$('who').offsetHeight-22-bat.offsetHeight-12,240,Math.min(420,W-16-14-w)-8-202+18)}
+  else if(long)w=Math.min(W-16-74,tall);else{w=Math.min(W-16,room-(H<700?133:161));h=Math.min(room-w-4,240,W-188)}
+  for(const[k,x]of[['--fw',w+'px'],['--dh',h+'px'],['--ow',h-18+'px']])B.setProperty(k,x);
+  if(pro)Desk.change()
 }
-// w grze ikona przełącza widok, a na innych ekranach cofa powiększenie; nowy widok zaczyna się zawsze od domyślnej wielkości
-$('reset').onclick=()=>{clearTimeout(backTimer);glideId++;myTop=null;
-  if(!$('game').hidden){mini=!mini;store.set('mini',mini);setMini(true)}
-  delete views[viewId()];store.set('widok',views);fit();proll.scrollTo(0,0);roll.scrollTo(0,0);scrollTo(0,0);if(pro){Pro.hold(false);Desk.change()}};
-for(const e of[$('banner'),document.querySelector('.battery'),$('game'),$('home')])new ResizeObserver(fit).observe(e);addEventListener('resize',fit);
-const two=t=>({d:Math.max(20,Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)),x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2});
-const pinned=v=>v==='setup'?proll.querySelector('.in'):v.endsWith('+')?roll.querySelector('.in'):isText(v)?$(v):roll;   // to, co ma zostać pod palcami
-addEventListener('touchstart',e=>{if(e.touches.length!==2||!$('box').hidden)return;if(drag){drop();drawPlace()}
-  const v=viewId(),t=two(e.touches),r=pinned(v).getBoundingClientRect(),part=(p,a,l)=>Math.max(0,Math.min(1,(p-a)/l));
-  pinch={v,d:t.d,z:v==='long'?Math.max(least(v),views[v]??1):views[v]??1,fx:part(t.x,r.left,r.width),fy:part(t.y,r.top,r.height),ox:0,oy:0,on:false};
-  pinch.ox=t.x-(r.left+pinch.fx*r.width);pinch.oy=t.y-(r.top+pinch.fy*r.height)},{passive:true});
-addEventListener('touchmove',e=>{if(!pinch||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();const v=pinch.v,t=two(e.touches),k=t.d/pinch.d;
-  if(viewId()!==v||v==='home'){pinch=null;return}if(!pinch.on&&Math.abs(k-1)<.04)return;pinch.on=true;clearTimeout(backTimer);glideId++;myTop=null;if(pro)Pro.hold(true);
-  views[v]=Math.max(least(v),Math.min(most(v),pinch.z*k));fit();
-  const r=pinned(v).getBoundingClientRect();const q=v.endsWith('+')?tiny:1;(v==='setup'?proll:q!==1||v.endsWith('+')?roll:window).scrollBy((r.left+pinch.fx*r.width+pinch.ox-t.x)/q,(r.top+pinch.fy*r.height+pinch.oy-t.y)/q)},{passive:false});
-const unpinch=e=>{if(!pinch||e.touches.length>1)return;const{on,v}=pinch;pinch=null;if(!on)return;Pro.hold(false);
-  const z=views[v];if(v==='long'&&least(v)<1&&z<Math.min(.995,least(v)*1.04))views[v]=0;else if(Math.abs(z-1)<.05)delete views[v];
-  store.set('widok',views);fit();if(pro)Desk.change();if(views.long===0&&v==='long'&&!flying)glide(wholeTop(),250)};
-for(const n of['touchend','touchcancel'])addEventListener(n,unpinch,{passive:true});
-let sideTimer,sideX=0;addEventListener('scroll',()=>{if(scrollX===sideX)return;sideX=scrollX;clearTimeout(sideTimer);sideTimer=setTimeout(()=>{if(pro)Desk.change()},200)},{passive:true});
-let held=false;const hold=v=>{held=v&&dealt()};addEventListener('touchmove',e=>{if(held&&e.cancelable)e.preventDefault()},{passive:false});
+for(const e of[$('banner'),document.querySelector('.battery'),$('game'),$('home'),$('full'),$('lobby'),$('setup')])new ResizeObserver(fit).observe(e);addEventListener('resize',fit);
 new ResizeObserver(()=>document.body.style.setProperty('--bh',$('banner').offsetHeight+'px')).observe($('banner'));
 const sfx=()=>pro?SfxPro:Sfx,FLIGHT=1000,ECHO=3600,calm=matchMedia('(prefers-reduced-motion:reduce)');
 let sunkAt=-1e9,seen=-1,seenKey='',flying=false,flightTimer,finale='',told=new Set();   // finale: partia, w której jeszcze brzmi ostatni wybuch
-const resetView=()=>{finale='';clearTimeout(flightTimer);flying=false;hold(false);seen=-1;myTop=null;clearTimeout(backTimer);$('fx').replaceChildren();$('out').hidden=true;clearTimeout(winTimer);wonKey='';if(boxFor==='again')askBox('',1)};
+const resetView=()=>{finale='';clearTimeout(flightTimer);flying=false;seen=-1;$('fx').replaceChildren();$('out').hidden=true;clearTimeout(winTimer);wonKey='';if(boxFor==='again')askBox('',1)};
 // monit „Asia odpada z gry” razem z tyfonem, w obu wersjach
 let outTimer;function announce(who,win){
   $('out').classList.remove('win');  SfxPro.play('horn');if(!who.length||!dealt())return;const ss=inGame(),me=who.includes(myIdx()),names=who.filter(p=>ss[p]!==seat).map(p=>nameOf(ss[p]));
@@ -611,20 +580,20 @@ const quitGame=()=>solo()?leave():lastWord({again:-(docs[seat].round+1)});
 // Zwraca liczbę strzałów, które wolno już pokazać; nowy strzał najpierw leci.
 function visible(b,me){
   const key=code+docs[seat].round;
-  if(key!==seenKey){resetView();seenKey=key;seen=b.n>1?b.n:0;told=new Set(b.gone.flatMap((g,p)=>g?[p]:[]));if(!zoomNow()&&dealt())setTimeout(()=>{if(key===seenKey&&!$('game').hidden&&!flying){fit();glide(wholeTop())}},60);if(!b.n)sfx().play('siren')}
+  if(key!==seenKey){resetView();seenKey=key;seen=b.n>1?b.n:0;told=new Set(b.gone.flatMap((g,p)=>g?[p]:[]));if(!b.n)sfx().play('siren')}
   if(b.n<seen)seen=b.n;
   if(b.n-seen>6)seen=b.n-1;
   if(!flying&&b.n>seen){
     flying=true;const L=battle(seen+1).last,mine=L.p===me;
-    const land=()=>{flying=false;hold(false);seen++;const v=battle(seen);if(!v)return;const now=performance.now(),end=v.winner!==-1;if(L.sunk.length)sunkAt=now;if(end)finale=key;
+    const land=()=>{flying=false;seen++;const v=battle(seen);if(!v)return;const now=performance.now(),end=v.winner!==-1;if(L.sunk.length)sunkAt=now;if(end)finale=key;
       sfx().play(L.sunk.length?'sink':L.hit?'hit':'miss');render();boom(L,me);
       if(end||L.out.length)setTimeout(()=>{if(key!==seenKey||$('game').hidden)return;announce(L.out,end);if(end&&finale===key){finale='';render()}},dealt()?ECHO:5200)};
-    const go=()=>{hold(true);sfx().play('launch',!mine);sfx().play(mine?'out':'in');fly(L.i,mine);flightTimer=setTimeout(land,FLIGHT)};
-    const lead=reveal(L.i,mine)||($(spotOf(mine)).firstElementChild?0:80);if(lead)flightTimer=setTimeout(go,lead);else go()
+    const go=()=>{sfx().play('launch',!mine);sfx().play(mine?'out':'in');fly(L.i,mine);flightTimer=setTimeout(land,FLIGHT)};
+    const lead=$(spotOf(mine)).firstElementChild?0:80;if(lead)flightTimer=setTimeout(go,lead);else go()
   }
   return seen
 }
-function place(id,i){const s=$(id).firstElementChild.getBoundingClientRect(),f=flip&&id==='enemy',u=s.width/(f?20.95:10.95),j=f?lay(i):i,n=f?20:10;return{x:s.left+(j%n+1.4)*u,y:s.top+(Math.floor(j/n)+1.4)*u,u}}
+function place(id,i){const s=Lupa.flat($(id).firstElementChild),f=flip&&id==='enemy',u=s.width/(f?20.95:10.95),j=f?lay(i):i,n=f?20:10;return{x:s.left+(j%n+1.4)*u,y:s.top+(Math.floor(j/n)+1.4)*u,u}}
 const sprite=(h,vb)=>{const d=document.createElement('div');d.innerHTML=`<svg viewBox="${vb}" width="100%" height="100%" style="display:block;overflow:visible">${h}</svg>`;$('fx').append(d);return d};
 function fly(i,mine){
   if(mine)turnGun(i);
@@ -729,7 +698,7 @@ function render(){
   let late=!$('out').hidden;b.gone.forEach((g,p)=>{if(g&&!told.has(p)){told.add(p);late=true;setTimeout(()=>announce([p],end))}});
   if(done)victory(b,late);if(boxFor==='again')$('boxP').textContent=voteText();
   if(!mine||sea(b)[aim]||around(b).has(aim))aim=-1;
-  if(mine&&lastTurn===false){try{navigator.vibrate?.(120)}catch{}goBack()}
+  if(mine&&lastTurn===false){try{navigator.vibrate?.(120)}catch{}}
   lastTurn=mine;
   const turnName=nameOf(ss[b.turn]);
   $('banner').className=mine||(end&&b.winner===me)?'mine':'';
@@ -819,7 +788,7 @@ let flareTimer;const flare=()=>{const f=$('fire').classList;f.remove('boom');voi
 function shoot(){if(flying||laying||aim<0||!canFire(aim))return;flare();
   if(!pro)return launchShot(aim);
   // Pro: najpierw obrót wieży i zatrzask, ułamek sekundy ciszy i dopiero ogień
-  const i=aim,k=seenKey,was=angle;if(reveal(i,true))return setTimeout(shoot,650);turnGun(i);const ms=Math.round(Math.min(560,240+Math.abs(angle-was)*5));if(!calm.matches)$('barrel').style.transitionDuration=ms+'ms';
+  const i=aim,k=seenKey,was=angle;turnGun(i);const ms=Math.round(Math.min(560,240+Math.abs(angle-was)*5));if(!calm.matches)$('barrel').style.transitionDuration=ms+'ms';
     setTimeout(()=>sfx().play('aim'),Math.max(0,ms-250));
     setTimeout(()=>{laying=0;if(k===seenKey&&!$('game').hidden&&canFire(i))launchShot(i);else render()},ms+200);render(laying=1)}
 function launchShot(i){const shots=[...goodShots(docs[seat].shots,ROWS()),i];act(()=>tryTwice(()=>ref(seat).update({shots})))}
