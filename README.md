@@ -62,4 +62,4 @@ Wszystkie telefony łączą się z tymi samymi publicznymi serwerami MQTT, a te 
 | `sound.js` | dźwięki wersji Klasycznej |
 | `pro-sound.js`, `dzwieki.bin` | dźwięki wersji Pro i ich nagrania |
 | `wibracje.html` | test wibracji |
-| `mqtt.min.js`, `qrcode.js`, `font-*.woff2`, `saira-*.woff2` | biblioteki i kroje pisma, licencje w `LICENCJE.txt` |
+| `mqtt.min.js`, `qrcode.js`, `font-*.woff2`, `waska-*.woff2`, `saira-*.woff2` | biblioteki i kroje pisma, licencje w `LICENCJE.txt` |

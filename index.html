@@ -13,7 +13,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.instal
 window.nowsza = async before => {
   try {
     const r = await fetch('wersja.txt?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(3000) }), v = r.ok ? (await r.text()).trim() : '';
-    if (!/^\d+$/.test(v) || +v <= 44) return false;
+    if (!/^\d+$/.test(v) || +v <= 45) return false;
     const [w, t] = (sessionStorage.getItem('statki.nowa') || '').split('/'); if (w === v && Date.now() - t < 120000) return false;
     if (before && !before()) return false;
     sessionStorage.setItem('statki.nowa', v + '/' + Date.now());
@@ -214,10 +214,11 @@ body.mini{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;f
 /* przezroczysty dół działa wystaje za ekran i pozwalałby przesunąć całą stronę */
 .mini main{overflow-y:clip}
 .mini main{display:flex;flex-direction:column;gap:3px}.mini #link{flex:none;margin:0;padding:2px 10px;font-size:15px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini #link:not([hidden]){display:block}.mini #link button{display:none}
-.mini #game{flex:1;min-height:0;width:auto;gap:4px}.mini #who span{padding:4px 6px}
+/* szerokość na sztywno: inaczej długi napis w pasku rozpychałby cały ekran */
+.mini #game{flex:1;min-height:0;width:100%;min-width:0;gap:4px}.mini #who span{padding:4px 6px}
 .mini #banner,.pro.mini #banner{position:static;height:22px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;filter:none;text-shadow:none;text-align:center;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini #banner::before,.mini #banner::after{display:none}
-.mini #banner strong{display:none;font-size:17px;line-height:22px}.mini #banner.loud strong{display:inline;color:var(--red)}.mini #banner.loud.mine strong{color:inherit}.mini #banner.loud strong::after{content:" "}.mini #banner span{display:inline;font-size:16px}
+.mini #banner strong{display:none;font-size:calc(17px*var(--sq,1));line-height:22px}.mini #banner.loud strong{display:inline;color:var(--red)}.mini #banner.loud.mine strong{color:inherit}.mini #banner.loud strong::after{content:" "}.mini #banner span{display:inline;font-size:calc(16px*var(--sq,1))}
 .pro.red.mini #banner{color:#c98275}
 .mini #sEnemy{flex:none;width:var(--fw)}.mini #roll{aspect-ratio:10.95/var(--rows,10.95);overflow:hidden}.mini.long{--rows:20.95}.mini .cols{top:0}
 .mini #game>.battery{order:2;position:relative;margin:auto -8px 0;padding:3px 12px 4px;left:auto;bottom:auto}
@@ -287,6 +288,17 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
 /* odliczanie: własne w okienku z przyciskiem, cudze nad planszą, bez blokowania ekranu */
 .count{display:block;font-size:64px;line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums;color:var(--red)}#box .sheet:has(.count){text-align:center}
 #wait{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;pointer-events:none}#wait[hidden]{display:none}#wait .sheet{width:100%;max-width:340px;margin:0;padding:16px;text-align:center}#wait h2{margin:0;font-size:26px;overflow-wrap:anywhere}#wait p{margin:4px 0 0}
+
+.sheet h2,.sheet p,#toast,#lobbyP{overflow-wrap:anywhere}.sheet{min-width:0;max-width:100%}
+#who span{min-width:0;height:27px;line-height:19px}#people b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#people span{flex:none}#again,#again small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* węższe odmiany pisma na długie imiona (narrow.py) */
+@font-face{font-family:"Statki Waska";src:url(waska-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Statki Waska";src:url(waska-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:"Saira Condensed";font-weight:500;src:url(saira-waska-500-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Saira Condensed";font-weight:500;src:url(saira-waska-500-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:"Saira Condensed";font-weight:600;src:url(saira-waska-600-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Saira Condensed";font-weight:600;src:url(saira-waska-600-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+.waska,.waska *{font-family:"Statki Waska","Patrick Hand",cursive}.pro .waska,.pro .waska *{font-family:"Saira Condensed","Saira Semi Condensed",sans-serif}
 </style></head><body>
 <header><b id="top">Statki</b><button id="mode" aria-pressed="false"><i></i>Pro</button><button id="snd" aria-pressed="true" aria-label="Dźwięk"></button><button id="exit" hidden>Wyjdź</button></header>
 <main>
@@ -334,17 +346,17 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 <div id="wait" role="alert" hidden><div class="sheet"><h2 id="waitT"></h2><p id="waitP"></p></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=44" async></script>
-<script src="mqtt.min.js?v=44"></script>
-<script src="net.js?v=44"></script>
-<script src="sound.js?v=44"></script>
-<script src="pro-sound.js?v=44"></script>
-<script src="pro.js?v=44"></script>
-<script src="desk.js?v=44"></script>
-<script src="rules.js?v=44"></script>
+<script src="qrcode.js?v=45" async></script>
+<script src="mqtt.min.js?v=45"></script>
+<script src="net.js?v=45"></script>
+<script src="sound.js?v=45"></script>
+<script src="pro-sound.js?v=45"></script>
+<script src="pro.js?v=45"></script>
+<script src="desk.js?v=45"></script>
+<script src="rules.js?v=45"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=44';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=45';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -514,6 +526,21 @@ function recoil(){
 }
 /* --- lot pocisku i wybuch --- */
 const roll=$('roll');
+// Długie imię nigdy nie zmienia układu: napis dostaje węższą odmianę pisma, potem mniejszy rozmiar,
+// najwyżej do podanego, a dopiero na końcu wielokropek.
+const TIGHT=[['#who span',11],['#people b',13],['#again',14],['#again small',11],['#link',12],['#outT',16],['#waitT',15],['#boxT',16],['#banner',.75]];
+function tighten(){
+  for(const[q,min]of TIGHT)for(const e of document.querySelectorAll(q)){
+    if(!e.clientWidth)continue;const key=[e.textContent,e.clientWidth,e.classList.contains('loud'),pro].join();if(e.tight===key)continue;const bar=q==='#banner';
+    e.classList.remove('waska');e.style.fontSize='';e.style.removeProperty('--sq');e.style.overflowWrap='normal';
+    if(e.scrollWidth>e.clientWidth)e.classList.add('waska');
+    const r=e.clientWidth/e.scrollWidth;e.style.overflowWrap='';e.tight=key;
+    if(r<1)if(bar)e.style.setProperty('--sq',Math.max(min,Math.floor(r*98)/100));else e.style.fontSize=Math.max(min,Math.floor(parseFloat(getComputedStyle(e).fontSize)*r*2-.5)/2)+'px'}
+}
+{const o=new MutationObserver(tighten);for(const i of['who','banner','again','link','people','outT','waitT','boxT'])if($(i))o.observe($(i),{childList:true,characterData:true,subtree:true});
+  for(const i of['out','wait','box','game','lobby','link','again'])if($(i))o.observe($(i),{attributes:true,attributeFilter:['hidden']});
+  const again=()=>{for(const e of document.querySelectorAll(TIGHT.map(t=>t[0]).join()))e.tight='';tighten()};document.fonts.ready.then(again);document.fonts.addEventListener('loadingdone',again);
+  setTimeout(()=>{for(const f of['16px "Statki Waska"','500 16px "Saira Condensed"','600 16px "Saira Condensed"'])document.fonts.load(f,'Aż').catch(()=>{})},1500)}
 // Każdy ekran mieści się w całości: gdy brakuje miejsca, zmniejsza się. 
 let fitted='';store.set('widok',null);
 // Lupa: dwa palce powiększają cały ekran, jeden go potem przesuwa, a zmniejszanie kończy się na zwykłym widoku. Robi to gra, bo na pełnym
@@ -545,11 +572,11 @@ window.Lupa=(()=>{
 let lastView='';
 const viewId=()=>{const s=['home','full','lobby','setup','game'].find(s=>!$(s).hidden);return s==='game'&&dealt()?'long':s};
 function setGame(on){const C=document.body.classList;if(C.contains('mini')===on)return;C.toggle('mini',on);C.remove('side','tall');setFlip(false);fitted='';scrollTo(0,0)}
-function fit(){const v=viewId();if(!v)return;if(v!==lastView){lastView=v;Lupa.reset()}document.body.classList.toggle('snug',v==='home');if(v==='game'||v==='long')fitMini(v);else if(v==='setup')fitSetup();else fitPage($(v))}
+function fit(){const v=viewId();if(!v)return;tighten();if(v!==lastView){lastView=v;Lupa.reset()}document.body.classList.toggle('snug',v==='home');if(v==='game'||v==='long')fitMini(v);else if(v==='setup')fitSetup();else fitPage($(v))}
 // start i poczekalnia: całość maleje, żeby nie trzeba było przewijać; rozwinięte zasady i pisanie na klawiaturze niczego nie zmniejszają
 function fitPage(h){
   if(!h.offsetHeight||h.querySelector('details[open]')||document.activeElement?.tagName==='INPUT')return;
-  const m=document.querySelector('main'),q=getComputedStyle(m);h.style.width=m.clientWidth-parseFloat(q.paddingLeft)*2+'px';const k=Math.min(1,(document.documentElement.clientHeight-document.querySelector('header').offsetHeight-parseFloat(q.paddingTop)-parseFloat(q.paddingBottom)-1)/h.offsetHeight),z=k<1?k.toFixed(3):'';
+  const m=document.querySelector('main'),l=$('link'),q=getComputedStyle(m);h.style.width=m.clientWidth-parseFloat(q.paddingLeft)*2+'px';const k=Math.min(1,(document.documentElement.clientHeight-document.querySelector('header').offsetHeight-parseFloat(q.paddingTop)-parseFloat(q.paddingBottom)-1-(l&&l.offsetHeight?l.offsetHeight+8:0))/h.offsetHeight),z=k<1?k.toFixed(3):'';
   fitted='';if(Math.abs((+z||1)-(+h.style.zoom||1))>.012||!z!==!h.style.zoom){   // drobne zaokrąglenia nie mogą wprawić ekranu w drganie
     h.style.zoom=z;if(pro)Desk.change()}
 }
@@ -565,7 +592,7 @@ let tiny=1;
 function fitMini(v){
   const long=v==='long',C=document.body.classList,B=document.body.style,box=$('sEnemy'),bat=document.querySelector('.battery'),cw=document.documentElement.clientWidth,H=document.body.clientHeight,side=cw>H;
   tiny=Math.min(1,side?Math.min(H/400,cw/660):Math.min(H/620,cw/340));C.toggle('side',side);C.toggle('tall',long&&!side);setFlip(long&&side);B.setProperty('--k',tiny);B.setProperty('--cwk',cw/tiny+'px');
-  const W=cw/tiny,room=(H-Lupa.flat(box).top-scrollY)/tiny-6-(side?0:bat.offsetHeight),key=[v,cw,H,Math.round(room),pro].join();
+  const W=cw/tiny,room=(H-Lupa.flat(box).top-scrollY)/tiny-6-(side?0:bat.offsetHeight),key=[v,cw,H,Math.round(room),bat.offsetHeight,$('who').offsetHeight,pro].join();
   if(key===fitted)return;fitted=key;const edge=box.offsetWidth-roll.clientWidth,tall=Math.floor((room-edge)*10.95/20.95)+edge;let w,h=0;
   if(side&&long)w=Math.min(W-16-14-Math.max(210,Math.min(300,W*.28)),Math.floor((room-edge)*20.95/10.95)+edge);   // plansza leży, nad nią gracze i ostatni strzał
   else if(side){w=Math.min(room,W-16-14-330);h=Math.min(room-$('who').offsetHeight-22-bat.offsetHeight-12,240,Math.min(420,W-16-14-w)-8-202+18)}
@@ -767,12 +794,14 @@ function render(){
   if(mine&&lastTurn===false){try{navigator.vibrate?.(120)}catch{}}
   lastTurn=mine;
   const turnName=nameOf(ss[b.turn]);
-  $('banner').className=mine||(end&&b.winner===me)?'mine':'';
+  $('banner').classList.toggle('mine',mine||end&&b.winner===me);
   const sore=L&&L.p!==me&&!flying&&!mine&&!end&&L.on.some(([p])=>p===me)&&(L.sunk.some(([p])=>p===me)?'Twój statek tonie!':'Twój statek trafiony!');
   $('banner').classList.toggle('loud',!!(sore||end));
   $('b1').textContent=sore||(flying&&!end?(b.turn===me?'Pocisk leci…':`${turnName} strzela!`):end?(b.winner===me?b.gone.some(Boolean)?dealt()?'Wygrywasz!':b.dropped.some(Boolean)?'Wygrana! Rywal odpada z gry':'Wygrana! Rywal się poddał':dealt()?'Wygrywasz! Reszta flot na dnie':'Wygrana! Cała flota na dnie':`${nameOf(ss[b.winner])} wygrywa`):mine?'Twoja kolej':`Strzela ${turnName}`);
   $('b2').textContent=!L?'Pierwszy strzał w tej partii.':L.pass?(L.p===me?'Twoja kolejka przepadła.':`${nameOf(ss[L.p])}: ${what(L)}`):`${L.p===me?'Twój strzał':nameOf(ss[L.p])} ${spot(L.i)}: ${what(L)}`;
-  if(done&&b.winner!==me)$('b2').textContent=`${pro?'W jasnej obwódce':'Na czerwono'} widać statki, które przetrwały.`;
+  // pasek ma jedną linię: obok ważnego napisu zostaje tylko krótki dopisek
+  if(sore&&!L.pass)$('b2').textContent=`${nameOf(ss[L.p])} ${spot(L.i)}`;
+  if(end)$('b2').textContent='';
   // cudzy statek widać dopiero po zatopieniu, bez nazwy właściciela
   const down=[],ghosts=[],dead=new Set(),alive=new Set();
   const hit=sea(b);

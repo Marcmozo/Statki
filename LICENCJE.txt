@@ -21,7 +21,7 @@ QR Code Generator (qrcode.js): Copyright (c) 2009 Kazuhiko Arase, licencja MIT
 
 Patrick Hand (font-*.woff2)
 
-Litery Z, Ź i Ż w index.html to zmieniona wersja tego kroju pod nazwą Statki Hand, na tej samej licencji.
+Litery Z, Ź i Ż w index.html to zmieniona wersja tego kroju pod nazwą Statki Hand, na tej samej licencji. Pliki waska-*.woff2 to jego zwężona wersja pod nazwą Statki Waska, też na tej licencji.
 
 Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)
 
@@ -118,7 +118,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
-Saira Semi Condensed (saira-*.woff2)
+Saira Semi Condensed i Saira Condensed (saira-*.woff2)
 
 Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name "Saira".
 

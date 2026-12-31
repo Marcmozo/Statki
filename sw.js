@@ -1,6 +1,6 @@
 // Kopia całej gry w telefonie: po jednym otwarciu z internetem gra z komputerem działa też bez niego.
 // Strona zawsze najpierw pyta serwer, więc kopia nie zatrzymuje nowej wersji. Każda wersja ma własną kopię, a starsza znika po zapisaniu nowej.
-const V = '44', NAME = 'statki-' + V, FILES = ["desk.js?v=44", "dzwieki.bin?v=22", "font-latin-ext.woff2", "font-latin.woff2", "icon.svg", "ikona-192.png", "ikona-512.png", "ikona-apple-180.png", "manifest.webmanifest", "mqtt.min.js?v=44", "net.js?v=44", "pro-sound.js?v=44", "pro.js?v=44", "qrcode.js?v=44", "rules.js?v=44", "saira-500-latin-ext.woff2", "saira-500-latin.woff2", "saira-600-latin-ext.woff2", "saira-600-latin.woff2", "sound.js?v=44"];
+const V = '45', NAME = 'statki-' + V, FILES = ["desk.js?v=45", "dzwieki.bin?v=22", "font-latin-ext.woff2", "font-latin.woff2", "icon.svg", "ikona-192.png", "ikona-512.png", "ikona-apple-180.png", "manifest.webmanifest", "mqtt.min.js?v=45", "net.js?v=45", "pro-sound.js?v=45", "pro.js?v=45", "qrcode.js?v=45", "rules.js?v=45", "saira-500-latin-ext.woff2", "saira-500-latin.woff2", "saira-600-latin-ext.woff2", "saira-600-latin.woff2", "saira-waska-500-latin-ext.woff2", "saira-waska-500-latin.woff2", "saira-waska-600-latin-ext.woff2", "saira-waska-600-latin.woff2", "sound.js?v=45", "waska-latin-ext.woff2", "waska-latin.woff2"];
 const HOME = new URL('./', self.registration.scope).href;
 
 self.addEventListener('install', e => e.waitUntil((async () => {
