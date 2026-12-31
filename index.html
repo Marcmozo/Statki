@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
 <script>
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.instalacja = e; });
-fetch('wersja.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(async v => { v = v.trim(); if (!/^\d+$/.test(v) || +v <= 40 || sessionStorage.getItem('statki.nowa') === v) return; sessionStorage.setItem('statki.nowa', v); await fetch(location.pathname + location.search, { cache: 'reload' }); location.reload(); }).catch(() => { });
+fetch('wersja.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(async v => { v = v.trim(); if (!/^\d+$/.test(v) || +v <= 41 || sessionStorage.getItem('statki.nowa') === v) return; sessionStorage.setItem('statki.nowa', v); await fetch(location.pathname + location.search, { cache: 'reload' }); location.reload(); }).catch(() => { });
 </script>
 <style>
 @font-face{font-family:"Patrick Hand";src:url(font-latin.woff2) format("woff2");font-display:swap}
@@ -244,10 +244,12 @@ body.mini{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;f
 .pro.mini:not(.red) #banner{background:#0a140e;border-radius:6px;box-shadow:0 1px 0 rgb(255 255 255/.2)}
 .pro.mini:not(.red) .low h3{width:max-content;max-width:100%;margin:0 auto;padding:0 8px;border-radius:4px;background:#0f1614}.pro.mini.tall:not(.red) .low h3{padding:2px 4px}
 .pro.mini:not(.tall) .low h3{margin-bottom:0}.mini:not(.tall) .low>div:first-child h3{margin-bottom:2px}
-/* Android sam podświetla dotknięty przycisk na niebiesko; w czerwonym trybie zamiast tego „Ognia!” na chwilę rozbłyska */
+/* Android sam podświetla dotknięty przycisk na niebiesko; w Pro, zielonym i czerwonym, „Ognia!” na chwilę rozbłyska na czerwono */
 *{-webkit-tap-highlight-color:transparent}
-.pro.red #fire.boom{position:relative;z-index:5;animation:boom .9s ease-out both!important}
-@keyframes boom{0%,30%{color:#fff1ea;border-color:#ff8a70;background:radial-gradient(120% 130% at 50% 0,#ff6a48,#d52b14 55%,#8f1408);box-shadow:0 0 0 2px #ff7a5c,0 0 18px 4px rgb(255 84 54/.85),0 0 56px 14px rgb(255 60 34/.5);filter:brightness(1.2)}100%{box-shadow:0 0 0 2px #1d1614,0 0 14px rgb(255 60 40/.1),0 0 56px 14px rgb(255 60 34/0)}}
+.pro #fire.boom{--ring:#4b5459;position:relative;z-index:5;isolation:isolate;animation:boom .9s ease-out both!important}.pro.red #fire.boom{--ring:#1d1614}
+/* czerwień leży na osobnej warstwie pod napisem i płynnie gaśnie */
+.pro #fire.boom::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(120% 130% at 50% 0,#ff6a48,#d52b14 55%,#8f1408);animation:boomin .9s ease-out both}@keyframes boomin{0%,30%{opacity:1}100%{opacity:0}}
+@keyframes boom{0%,30%{color:#fff1ea;border-color:#ff8a70;box-shadow:0 0 0 2px #ff7a5c,0 0 18px 4px rgb(255 84 54/.85),0 0 56px 14px rgb(255 60 34/.5);filter:brightness(1.2)}100%{box-shadow:0 0 0 2px var(--ring),0 0 14px rgb(255 60 40/.1),0 0 56px 14px rgb(255 60 34/0)}}
 /* gdy brakuje miejsca, cały widok się zmniejsza (--k), a na ekranie szerszym niż wyższym wszystko poza planszą staje obok niej */
 .mini header,.mini main{zoom:var(--k,1)}
 .mini.side #game{display:grid;grid-template-columns:var(--fw) minmax(0,420px);grid-template-rows:auto 22px auto 1fr;gap:4px 14px;justify-content:center}
@@ -314,17 +316,17 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=40" async></script>
-<script src="mqtt.min.js?v=40"></script>
-<script src="net.js?v=40"></script>
-<script src="sound.js?v=40"></script>
-<script src="pro-sound.js?v=40"></script>
-<script src="pro.js?v=40"></script>
-<script src="desk.js?v=40"></script>
-<script src="rules.js?v=40"></script>
+<script src="qrcode.js?v=41" async></script>
+<script src="mqtt.min.js?v=41"></script>
+<script src="net.js?v=41"></script>
+<script src="sound.js?v=41"></script>
+<script src="pro-sound.js?v=41"></script>
+<script src="pro.js?v=41"></script>
+<script src="desk.js?v=41"></script>
+<script src="rules.js?v=41"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=40';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=41';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
