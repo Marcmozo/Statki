@@ -108,7 +108,7 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
 .pro #banner{border-width:6px;border-radius:11px;padding:5px 12px;color:#9ff5bd;--scr:#04140b;filter:brightness(calc(.55 + .45*var(--lumb)));text-shadow:0 0 9px rgb(90 255 150/.45)}.pro #banner strong{font-weight:600;font-size:22px}.pro #banner{min-height:92px}.pro #fire:disabled{font-size:20px}.pro #banner.mine{--scr:#0d3a20;color:#d9ffe6}
 .pro .low h3{display:table;max-width:100%;font-size:14px;font-weight:600;padding:1px 8px;margin-bottom:5px;border-radius:4px;color:#e6ece8;background:#14181a;box-shadow:0 1px 0 rgb(255 255 255/.25)}
 .pro #left{border-width:7px;padding:7px 6px 3px;--scr:#03100a;filter:brightness(calc(.5 + .5*var(--lumb)));box-shadow:0 0 0 1px #0c0f10,0 1px 0 1px #6d767c,0 0 16px rgb(0 0 0/.8) inset}
-#left img{display:block;height:17px;width:auto;filter:drop-shadow(0 0 3px rgb(110 255 160/.5))}#left span{position:relative}#left .gone img,.pro.red #left .gone img{opacity:.3;filter:none}
+#left img{display:block;height:17px;width:auto;filter:brightness(var(--shb,1)) drop-shadow(0 0 var(--shg,3px) rgb(110 255 160/var(--sha,.5)))}#left span{position:relative}#left .gone img,.pro.red #left .gone img{opacity:.3;filter:brightness(var(--shb,1))}
 .pro #lamp{display:flex;align-items:center;gap:5px;margin-top:9px}#lamp button{flex:none;width:42px;min-height:44px;padding:0;display:grid;place-items:center}#redm b{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#a8483c,#4a110b 70%);box-shadow:0 0 0 2px #14181a}#redm[aria-pressed=true] b{background:radial-gradient(circle at 38% 32%,#ffd0c4,#ff4b3a 55%,#b3180c);box-shadow:0 0 0 2px #14181a,0 0 12px #ff4b3a}
 #lamp svg{width:24px;height:24px}#lamp div{flex:1;display:flex;gap:1.500px;justify-content:center}#lamp i{width:3.500px;height:17px;border-radius:2px;background:#13241a;box-shadow:0 0 0 1px #0c0f10}#lamp i.on{background:#79f5a4;box-shadow:0 0 7px rgb(110 255 160/.7)}
 .pro #gun>svg,.pro #barrel svg{display:none}.pro #barrel{left:3px;top:-11px;width:106px;height:106px;transform-origin:39px 53px}.pro #gun{filter:drop-shadow(3px 5px 3px rgb(0 0 0/.6))}.pro #barrel canvas{display:block;width:106px;height:106px;margin:0}
@@ -123,7 +123,7 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
 @media(prefers-reduced-motion:no-preference){.pro.red #fire.pick{animation:pickn 1.4s ease-in-out infinite}@keyframes pickn{50%{box-shadow:0 0 0 2px #3a120d}}}
 .pro.red .scr,.pro.red #banner,.pro.red #left{--scr:#0a0201;--steel:conic-gradient(from 215deg,#1d1918,#0c0a0a 17%,#26201f 24%,#0e0c0b 42%,#181413 63%,#221c1b 72%,#0b0909 81%,#1d1918);box-shadow:0 0 0 1px #000,0 5px 12px #000}.pro.red .scr::before{opacity:.18}
 .pro.red #banner{color:#ff9d8c;text-shadow:0 0 9px rgb(255 80 60/.35)}.pro.red #banner.mine{--scr:#2c0805;color:#ffb9ab}.pro.red .board text{fill:#ff8d7a!important}.pro.red .low h3{color:#b97d71;background:none;box-shadow:none}
-.pro.red #lamp i{background:#1b0b08}.pro.red #lamp i.on{background:#d8503f;box-shadow:0 0 6px rgb(255 90 70/.5)}.pro.red #left img{filter:drop-shadow(0 0 3px rgb(255 90 70/.5))}.pro.red #left .gone img{filter:none}
+.pro.red #lamp i{background:#1b0b08}.pro.red #lamp i.on{background:#d8503f;box-shadow:0 0 6px rgb(255 90 70/.5)}.pro.red #left img{filter:brightness(var(--shb,1)) drop-shadow(0 0 var(--shg,3px) rgb(255 90 70/var(--sha,.5)))}
 .pro.red #barrel canvas{filter:brightness(.2) sepia(.35)}.pro.red #gun::before{opacity:.22}.pro.red .aim{stroke:#ffe3cf}.pro.red #mode i{background:#ff6a56;box-shadow:0 0 8px #ff6a56}
 .pro.red .sheet{background:#120c0b;border-color:#000}.pro.red input{color:#ffab9b;background:#0d0302}.pro.red .pick2,.pro.red .pick2 button{background:#0c0807}.pro.red .pick2 button[aria-pressed=true]{color:#1c0503;background:#c25344}.pro.red #bigcode{color:#ffb0a1;text-shadow:none}
 /* przy mocnym świetle ekrany rzucają poświatę na ramy */
@@ -174,13 +174,13 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
 <div id="fx" aria-hidden="true"></div>
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=13" async></script>
-<script src="mqtt.min.js?v=13"></script>
-<script src="net.js?v=13"></script>
-<script src="sound.js?v=13"></script>
+<script src="qrcode.js?v=19" async></script>
+<script src="mqtt.min.js?v=19"></script>
+<script src="net.js?v=19"></script>
+<script src="sound.js?v=19"></script>
 <script src="pro-sound.js"></script>
-<script src="pro.js?v=13"></script>
-<script src="desk.js?v=13"></script>
+<script src="pro.js?v=19"></script>
+<script src="desk.js?v=19"></script>
 <script>
 {
 const LINK=location.origin+location.pathname;   // adres tej strony, używany w QR i linku
@@ -558,7 +558,7 @@ $('snd').onclick=()=>sound($('snd').getAttribute('aria-pressed')!=='true');sound
 
 /* --- wersja klasyczna i Pro --- */
 const LUM=[.55,.8,1,1,1,1.04,1.1];   // siedem poziomów; od czwartego w górę rozjaśnia Pro.light
-function lamp(v){v=Math.max(0,Math.min(6,v));store.set('lum',v);for(const[k,a]of[['--lum',LUM],['--lumb',[.55,.8,1,1.2,1.4,1.65,1.9]],['--la',[0,0,0,.05,.11,.18,.27]],['--led',[.55,.78,1,1.08,1.16,1.24,1.32]],['--txd',['80%','90%','100%','100%','100%','100%','100%']],['--txb',['88%','94%','100%','100%','100%','100%','100%']],['--txn',['72%','86%','100%','100%','100%','100%','100%']],['--gl',['0%','0%','0%','10%','20%','30%','40%']]])document.body.style.setProperty(k,a[v]);$('dim').disabled=!v;$('lit').disabled=v===6;Pro.light([0,0,0,.7,1.4,2.2,3][v],[0,0,.18,.5,1,1.65,2.7][v]);Desk.level([.8,.9,1,1.15,1.35,1.6,1.9][v]);$('lamp').children[1].innerHTML=LUM.map((_,k)=>`<i class="${k<=v?'on':''}"></i>`).join('')}
+function lamp(v){v=Math.max(0,Math.min(6,v));store.set('lum',v);for(const[k,a]of[['--lum',LUM],['--lumb',[.55,.8,1,1.2,1.4,1.65,1.9]],['--la',[0,0,0,.05,.11,.18,.27]],['--shb',[.4,.58,.76,.95,1.12,1.3,1.5]],['--shg',['1px','2px','3px','4px','5px','6px','8px']],['--sha',[.1,.2,.32,.42,.52,.62,.72]],['--led',[.55,.78,1,1.08,1.16,1.24,1.32]],['--txd',['80%','90%','100%','100%','100%','100%','100%']],['--txb',['88%','94%','100%','100%','100%','100%','100%']],['--txn',['72%','86%','100%','100%','100%','100%','100%']],['--gl',['0%','0%','0%','10%','20%','30%','40%']]])document.body.style.setProperty(k,a[v]);$('dim').disabled=!v;$('lit').disabled=v===6;Pro.light([0,0,0,.7,1.4,2.2,3][v],[0,0,.16,.43,.86,1.42,2.32][v]);Desk.level([.8,.9,1,1.15,1.35,1.6,1.9][v]);$('lamp').children[1].innerHTML=LUM.map((_,k)=>`<i class="${k<=v?'on':''}"></i>`).join('')}
 const lum=()=>store.get('lum')??2;$('dim').onclick=()=>lamp(lum()-1);$('lit').onclick=()=>lamp(lum()+1);lamp(lum());
 function night(v){store.set('red',v);icons={};Pro.hue(v);Desk.night(v);document.body.classList.toggle('red',v);$('redm').setAttribute('aria-pressed',v)}
 night(store.get('red')===true);$('redm').onclick=()=>{night(!store.get('red'));render()};
