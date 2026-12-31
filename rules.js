@@ -1,0 +1,76 @@
+// Zasady gry dla 2 i 3 graczy.
+// Dwóch: każdy ma swoją planszę 10 x 10, sam ustawia flotę i strzela do planszy rywala (duel).
+// Trzech: jedna wspólna plansza 10 x 20, wszystkie floty losuje gra i żadne dwa statki się nie stykają (dealFleets, replay).
+const SIZES=[4,3,3,2,2,2,1,1,1,1];
+const rnd=n=>Math.floor(Math.random()*n);
+const cells=s=>Array.from({length:s.n},(_,k)=>s.v?[s.x,s.y+k]:[s.x+k,s.y]);
+const idx=s=>cells(s).map(([x,y])=>y*10+x);
+const inside=(s,rows)=>cells(s).every(([x,y])=>x>=0&&y>=0&&x<10&&y<rows);
+const touch=(a,b)=>cells(a).some(([x,y])=>cells(b).some(([p,q])=>Math.abs(x-p)<2&&Math.abs(y-q)<2));
+const fits=(s,others,rows)=>inside(s,rows)&&!others.some(o=>touch(s,o));
+function randomFleet(rows){
+  for(;;){const f=[];
+    for(const n of SIZES){let s,t=0;do s={n,x:rnd(10),y:rnd(rows),v:rnd(2)};while(!fits(s,f,rows)&&++t<300);if(t>=300)break;f.push(s)}
+    if(f.length===SIZES.length)return f}
+}
+// trzy floty na jednym akwenie, żadne dwa statki się nie stykają
+function dealFleets(rows=20){
+  for(;;){const all=[],out=[[],[],[]];let ok=true;
+    for(const n of SIZES){for(const p of [0,1,2]){let s,t=0;do s={n,x:rnd(10),y:rnd(rows),v:rnd(2)};while(!fits(s,all,rows)&&++t<400);if(t>=400){ok=false;break}all.push(s);out[p].push(s)}if(!ok)break}
+    if(ok)return out}
+}
+const goodFleet=(f,rows)=>Array.isArray(f)&&f.length===10&&f.every((s,i)=>s&&s.n===SIZES[i]&&Number.isInteger(s.x)&&Number.isInteger(s.y)&&inside(s,rows))&&f.every((s,i)=>fits(s,f.slice(0,i),rows));
+const goodShots=(a,rows)=>(Array.isArray(a)?a:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<rows*10);
+// Cały stan wynika z list strzałów. Trafienie daje kolejny strzał.
+// quits[p]: po ilu strzałach partii gracz p się poddał. winner: -1 gra trwa.
+// Gdy ostatnie floty toną od jednego strzału, wygrywa ten, kto strzelił.
+function replay(fleets,shots,first,quits=[],lim=1e9){
+  const N=fleets.length,map={},marks={},hits=fleets.map(()=>SIZES.map(()=>0)),alive=fleets.map(()=>true),gone=fleets.map(()=>false),at=fleets.map(()=>0);
+  fleets.forEach((f,p)=>f.forEach((s,k)=>idx(s).forEach(i=>(map[i]||=[]).push([p,k]))));
+  let turn=first,winner=-1,last=null,n=0;
+  const step=()=>{do turn=(turn+1)%N;while(!alive[turn])};
+  const settle=by=>{const a=alive.flatMap((v,p)=>v?[p]:[]);if(a.length<2)winner=a.length?a[0]:by;else if(!alive[turn])step()};
+  const quit=()=>{let any=false;for(let p=0;p<N;p++)if(alive[p]&&Number.isInteger(quits[p])&&n>=quits[p]){alive[p]=false;gone[p]=any=true}if(any)settle(turn)};
+  quit();
+  while(winner===-1&&n<lim&&at[turn]<shots[turn].length){
+    const p=turn,i=shots[p][at[p]++];if(marks[i])continue;n++;
+    const on=(map[i]||[]).filter(([q])=>!gone[q]),sunk=[],out=[];
+    for(const[q,k]of on)if(++hits[q][k]===SIZES[k])sunk.push([q,k]);
+    for(const[q]of sunk)if(alive[q]&&hits[q].every((h,j)=>h===SIZES[j])){alive[q]=false;out.push(q)}
+    marks[i]={c:on.length,p};last={p,i,c:on.length,hit:on.length>0,on,sunk,out};
+    if(out.length)settle(p);if(!on.length&&winner===-1)step();quit()
+  }
+  return{marks,hits,alive,gone,turn,winner,last,n}
+}
+// Dwóch graczy. Wynik ma ten sam kształt co replay, tylko strzały są osobno: res[p] to strzały gracza p w planszę rywala.
+function duel(fleets,shots,first,quits=[],lim=1e9){
+  const maps=fleets.map(f=>{const m={};f.forEach((s,k)=>idx(s).forEach(i=>m[i]=k));return m});
+  const res=[{},{}],hits=fleets.map(()=>SIZES.map(()=>0)),alive=[true,true],gone=[false,false],at=[0,0];let turn=first,winner=-1,last=null,n=0;
+  const quit=()=>{for(const p of[0,1])if(winner<0&&Number.isInteger(quits[p])&&n>=quits[p]){alive[p]=false;gone[p]=true;winner=1-p}};
+  quit();
+  while(winner<0&&n<lim&&at[turn]<shots[turn].length){
+    const p=turn,q=1-p,i=shots[p][at[p]++];if(res[p][i])continue;n++;
+    const k=maps[q][i],hit=k!==undefined,sunk=[],out=[];res[p][i]={c:+hit,p};
+    if(hit&&++hits[q][k]===SIZES[k]){sunk.push([q,k]);if(hits[q].every((h,j)=>h===SIZES[j])){alive[q]=false;out.push(q);winner=p}}
+    last={p,i,c:+hit,hit,on:hit?[[q,k]]:[],sunk,out};if(!hit)turn=q;quit()
+  }
+  return{res,hits,alive,gone,turn,winner,last,n}
+}
+const isSunk=(b,p,k)=>b.hits[p][k]===SIZES[k];
+// Komputer zna tylko to, co widzą wszyscy: trafienia i kształty zatopionych, oraz własną flotę (w grze na dwóch pustą, bo stoi na innej planszy).
+// Statki się nie stykają, więc pola wokół własnych i zatopionych oraz na skos od trafień są puste.
+function botAim(b,marks,fleets,p,rows){
+  const size=rows*10,shut=new Set(),known=new Set(),near=(i,d)=>{const x=i%10+(d===1)-(d===-1),j=i+d;return x>=0&&x<10&&j>=0&&j<size?j:-1};
+  const DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]],ALL=[...DIAG,[0,0],[1,0],[-1,0],[0,1],[0,-1]],halo=(i,ds)=>{const x=i%10,y=Math.floor(i/10);for(const[a,c]of ds){const X=x+a,Y=y+c;if(X>=0&&X<10&&Y>=0&&Y<rows)shut.add(Y*10+X)}};
+  fleets.forEach((f,q)=>f.forEach((s,k)=>{const sunk=isSunk(b,q,k);if(sunk||q===p||b.gone[q])idx(s).forEach(i=>known.add(i));if(sunk||q===p)idx(s).forEach(i=>halo(i,ALL))}));
+  const open=i=>marks[i]?.c>0&&!known.has(i),can=i=>!marks[i]&&!shut.has(i),line=[],lone=[];
+  for(let i=0;i<size;i++)if(open(i))halo(i,DIAG);
+  for(let i=0;i<size;i++)if(open(i)){const has=[1,-1,10,-10].filter(d=>{const j=near(i,d);return j>=0&&open(j)});
+    for(const d of[1,-1,10,-10]){const j=near(i,d);if(j>=0&&can(j))(has.includes(-d)?line:lone).push(j)}}
+  for(const a of[line,lone])if(a.length)return a[rnd(a.length)];
+  const big=Math.max(1,...SIZES.filter((n,k)=>fleets.some((_,q)=>q!==p&&!b.gone[q]&&!isSunk(b,q,k)))),w=Array(size).fill(0);
+  for(let v=0;v<2;v++)for(let y=0;y<rows;y++)for(let x=0;x<10;x++){const s={n:big,x,y,v};if(!inside(s,rows))continue;const c=idx(s);if(c.every(can))c.forEach(i=>w[i]++)}
+  const pool=w.flatMap((_,i)=>can(i)?[i]:[]),top=Math.max(...pool.map(i=>w[i])),best=pool.filter(i=>w[i]>=top*.7);
+  if(best.length)return best[rnd(best.length)];
+  const any=w.flatMap((_,i)=>marks[i]?[]:[i]);return any[rnd(any.length)]
+}

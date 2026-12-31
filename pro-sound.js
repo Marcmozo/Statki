@@ -6,7 +6,7 @@ const SfxPro = (() => {
     hit: ['traf', 10, .72], miss: ['woda', 20, .62, 2], sink: ['zatop', 10, 1.3], horn: ['tyfon', 3, .72], siren: ['syrena', 1, 0.35]
   };
   const ORDER = ['siren', 'lock', 'aim', 'launch', 'fly', 'miss', 'hit', 'far', 'sink', 'horn'];
-  let ctx = null, master = null, on = false, busy = false;
+  let ctx = null, master = null, on = false, busy = false, just = false;   // just: wersja klasyczna bierze stąd tylko tyfon
   const bags = {}, stock = {};
   let due = 0, call = '';                            // syrena i tyfon czekają, aż nagranie się wczyta albo telefon odblokuje dźwięk
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -21,7 +21,7 @@ const SfxPro = (() => {
   }
   let pack;   // dzwieki.bin: długość spisu (4 bajty), spis {nazwa: [początek, długość]}, a za nim nagrania MP3
   const sample = async name => {
-    pack ||= fetch('dzwieki.bin?v=21').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { pack = null; throw e; });
+    pack ||= fetch('dzwieki.bin?v=22').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { pack = null; throw e; });
     const b = await pack, n = new DataView(b).getUint32(0, true), [at, len] = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)))[name];
     return b.slice(4 + n + at, 4 + n + at + len);
   };
@@ -29,7 +29,7 @@ const SfxPro = (() => {
   async function refill() {
     if (busy || !ctx || !on) return; busy = true;
     try {
-      for (let round = 1; round < 3; round++) for (const k of ORDER) {
+      for (let round = 1; round < 3; round++) for (const k of just ? ['horn'] : ORDER) {
         const s = stock[k] || (stock[k] = []);
         if (round <= (SET[k][3] || 1) && s.length < round) { s.push(await load(k)); if (k === call) late(); }
       }
@@ -47,7 +47,7 @@ const SfxPro = (() => {
   function late() { if (due > performance.now() && (stock[call] || []).length && ctx.state === 'running') play(call); }
   function play(name, far) {
     if (name === 'horn' || name === 'siren') { call = name; due = performance.now() + 6000; }
-    if (!on || !ctx || ctx.state !== 'running') return;
+    if (!on || !ctx || ctx.state !== 'running' || (just && name !== 'horn')) return;
     const k = name === 'launch' && far ? 'far' : name === 'in' || name === 'out' ? 'fly' : name;
     const b = k === 'lock' || k === 'siren' ? (stock[k] || [])[0] : (stock[k] || []).shift(); setTimeout(refill, 60); if (!b) return; if (k === call) due = 0;
     const s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime, v = SET[k][2]; s.buffer = b;
@@ -64,6 +64,6 @@ const SfxPro = (() => {
     } else { s.playbackRate.value = k === 'horn' || k === 'siren' || k === 'sink' || k === 'lock' ? 1 : rand(.95, 1.05); g.gain.value = v; s.connect(g); s.start(t); }
     g.connect(master);
   }
-  function enable(v) { on = v; if (!v && ctx) ctx.suspend().catch(() => {}); else if (v && ctx) unlock(); }
+  function enable(v, only) { on = v; just = !!only; if (!v && ctx) ctx.suspend().catch(() => {}); else if (v && ctx) unlock(); }
   return { play, enable, BANG, SET };
 })();

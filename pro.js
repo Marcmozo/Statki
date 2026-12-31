@@ -79,10 +79,18 @@ const Pro = (() => {
   const RAMP = {
     day: v => [v * 236 + 6, v * 243 + 8, v * 250 + 10],
     nv: v => { const l = Math.pow(v, .95); return tone(l * 176, 6 + l * 262, 6 + l * 160); },
+    own: v => { const l = Math.pow(v, .8); return [l * 96 + 6, l * 178 + 22, l * 190 + 78]; },   // własne statki na zielonym radarze
     map: v => tone(v * 158 + 4, v * 240 + 8, v * 186 + 6)
   };
   const models = {}, sprites = {};
-  const sprite = (n, v, mode) => sprites[n + (v ? 'v' : 'h') + mode] ??= bake(models[n] ??= SHIPS[n](), v, RAMP[mode]);
+  const sprite = (n, v, mode) => sprites[n + (v ? 'v' : 'h') + mode] ??= mode === 'own' && red ? contour(models[n] ??= SHIPS[n](), v) : bake(models[n] ??= SHIPS[n](), v, RAMP[mode]);
+  // Na czerwonym radarze własny statek jest czerwony jak pozostałe, a delikatnie wyróżnia go ciągła, czerwona obwódka wzdłuż burty.
+  function contour(M, vert) {
+    const c = bake(M, vert, v => { const l = Math.pow(v, .95); return [l * 205, 3 + l * 70, 2 + l * 46]; }), P = Math.round(c.pad * U), w = c.width - 2 * P, h = c.height - 2 * P, t = mk(w, h), im = t.getContext('2d').createImageData(w, h);
+    for (let y = 0; y < M.H; y++) for (let x = 0; x < M.W; x++) if (M.m[y * M.W + x]) im.data.set([255, 92, 66, 255 * M.m[y * M.W + x]], ((vert ? x * w + (w - 1 - y) : y * w + x)) * 4);
+    t.getContext('2d').putImageData(im, 0, 0); const o = mk(c.width, c.height), g = o.getContext('2d'), ring = r => { for (let k = 0; k < 32; k++) g.drawImage(t, P + Math.cos(k / 5.093) * r, P + Math.sin(k / 5.093) * r); };
+    ring(10); g.globalCompositeOperation = 'destination-out'; ring(5.5); g.drawImage(t, P, P); c.getContext('2d').drawImage(o, 0, 0); return c;
+  }
   // wyrwany kawałek kadłuba: nie zdradza, który to okręt ani gdzie ma dziób
   function chunk(o, l, r, k) {
     return sprites['c' + o + l + r + k] ??= (() => {
@@ -100,6 +108,46 @@ const Pro = (() => {
         m[i] *= q;
       }
       return bake(M, o === 'v', RAMP.nv);
+    })();
+  }
+
+  // Rodzaje zniszczeń. Każda część: [koniec na długości kadłuba, obrót, przesunięcie wzdłuż, przesunięcie w poprzek, zanurzenie]; osobno dziury [gdzie, w poprzek, promień].
+  const RUIN = {
+    big: [
+      { p: [[.5, -.13, -.05, .03], [1, .15, .05, .03]], h: [[.2, .55, .1]] },                                             // złamany w połowie
+      { p: [[.3, .42, -.03, -.05, .1], [1, -.05, .06, .04]], h: [[.52, .4, .13], [.76, .55, .08]] },                      // oderwana rufa
+      { p: [[.34, .2, -.08, -.08], [.64, -.24, 0, .12, .15], [1, .14, .08, -.05]], h: [[.5, .5, .1]] },                     // trzy części
+      { p: [[1, .055, 0, .03]], h: [[.17, .32, .13], [.42, .66, .17], [.63, .3, .11], [.8, .58, .1]] },                      // w całości, ale podziurawiony
+      { p: [[.22, -.38, -.08, .09], [.46, .26, -.02, -.12, .12], [.71, -.17, .03, .12], [1, .34, .09, -.06, .1]], h: [] },     // rozerwany na cztery
+      { p: [[.56, .03, .02, -.16], [1, .06, -.05, .17, .1]], h: [[.26, .5, .12]] },                                        // połowy rozjechane na boki
+      { p: [[.72, -.04, -.04, 0], [.86, .85, .02, .16, .15], [1, -.6, .1, -.12, .1]], h: [[.2, .6, .1], [.45, .38, .14]] }   // urwany dziób
+    ],
+    small: [
+      { p: [[1, .3, 0, 0]], h: [[.38, .4, .13]] },
+      { p: [[.5, -.32, -.07, .03], [1, .4, .08, -.03]], h: [] },
+      { p: [[.36, .5, -.08, -.09], [.66, -.35, 0, .12, .1], [1, .25, .1, -.05]], h: [] },
+      { p: [[.68, -.14, -.04, 0], [1, .95, .07, .12, .1]], h: [[.3, .6, .1]] },
+      { p: [[1, -.16, 0, 0]], h: [[.22, .62, .11], [.56, .36, .15]] }
+    ]
+  };
+  function wreckage({ n, x, y, v }, mode) {
+    const list = n > 1 ? RUIN.big : RUIN.small, w = Math.floor(hash(x * 3 + n, y * 7 + 2) * list.length), flip = hash(y + 5, x * 2 + n) < .5 ? -1 : 1, key = 'w' + [n, +!!v, w, flip].join() + mode;
+    return sprites[key] ??= (() => {
+      const { p, h } = list[w], sp = sprite(n, v, mode), pad = Math.round(sp.pad * U), L = n * U, T = (al, ac) => v ? [pad + U - ac, pad + al] : [pad + al, pad + ac];
+      // poszarpana krawędź pęknięcia, ta sama dla obu sąsiadów
+      const edge = e => Array.from({ length: 12 }, (_, i) => { const t = i / 11, lean = (hash(e * 31, w) - .5) * .5; return [e * L + ((t - .5) * lean + (hash(i, e * 17 + w) - .5) * .15) * U, (t * 1.3 - .15) * U]; });
+      const line = (g, P, on) => P.forEach(([al, ac], i) => g[i || on ? 'lineTo' : 'moveTo'](...T(al, ac)));
+      const whole = mk(sp.width, sp.height), o = whole.getContext('2d'); o.drawImage(sp, 0, 0);
+      for (const [al, ac, r] of h) {   // dziury po pociskach: osmalony brzeg i czarne wnętrze
+        const ring = (k, seed) => { o.beginPath(); for (let i = 0; i <= 18; i++) { const a = i / 18 * 6.2832, d = r * U * k * (.75 + .5 * hash(i % 18, seed + al * 9)); o[i ? 'lineTo' : 'moveTo'](...T(al * L + Math.cos(a) * d, (flip > 0 ? ac : 1 - ac) * U + Math.sin(a) * d)); } o.closePath(); };
+        o.globalCompositeOperation = 'source-atop'; ring(1.7, 4); o.fillStyle = 'rgba(0,0,0,.45)'; o.fill(); o.globalCompositeOperation = 'destination-out'; ring(1, 1); o.fillStyle = 'rgba(0,0,0,.93)'; o.fill();
+      }
+      let from = 0; return p.map(([to, r, dx, dy, deep = 0]) => {
+        const c = mk(sp.width, sp.height), g = c.getContext('2d'), A = from ? edge(from) : [[-pad, -pad], [-pad, U + pad]], B = to < 1 ? edge(to) : [[L + pad, -pad], [L + pad, U + pad]], mid = (from + to) / 2 * L;
+        g.beginPath(); line(g, A); line(g, [...B].reverse(), true); g.closePath(); g.save(); g.clip(); g.drawImage(whole, 0, 0); g.restore();
+        g.globalCompositeOperation = 'source-atop'; g.lineJoin = 'round'; for (const [E, on] of [[A, from > 0], [B, to < 1]]) if (on) for (const [lw, al] of [[.2, .35], [.09, .55]]) { g.beginPath(); line(g, E); g.lineWidth = lw * U; g.strokeStyle = `rgba(0,0,0,${al})`; g.stroke(); }
+        [c.ax, c.ay] = T(mid, U / 2); from = to; return { c, x: mid / U, y: .5, r: r * flip, dx, dy: dy * flip, deep };
+      });
     })();
   }
 
@@ -170,6 +218,12 @@ const Pro = (() => {
   function light(v, h) { gain = v; glare = h; scopes.forEach(s => s.dirty = true); }
   /* ---------- ekran ---------- */
   const scopes = [], SWEEP = 9;
+  // gęstość pikseli dużych ekranów: gdy telefon nie nadąża z klatkami, schodzi o stopień
+  const DENSE = [2, 1.6, 1.3]; let grade = 0, beats = [], prev = 0;
+  function pace(now) {
+    const d = now - prev; prev = now; if (d > 300 || d <= 0 || grade > 1) { if (d > 300) beats = []; return; }
+    beats.push(d); if (beats.length < 60) return; const slow = beats.slice().sort((a, b) => a - b)[36]; beats = []; if (slow > 42) { grade++; scopes.forEach(s => s.dirty = true); }
+  }
   // części obrotu od czoła wiązki: miękkie narastanie, pełna jasność statków, zgaśnięcie
   const RISE = .09, HOLD = .41, FADE = 330 / 360, rise = d => ease(Math.min(1, d / RISE));
   class Scope {
@@ -178,7 +232,7 @@ const Pro = (() => {
     get radar() { return this.kind === 'radar'; }
     get look() { return red && this.kind === 'day' ? 'map' : this.kind; }
     live() { if (this.fx.length) return true; if (calm.matches) return false; if (this.radar || (this.kind === 'map' && this.d.ships.some(q => q.c !== 'sunk'))) return true; const m = this.d.marks; for (const i in m) if (m[i] === 'x' && !this.d.dead.has(+i)) return true; return this.d.ships.some(q => performance.now() - q.at < 7000); }
-    size() { const w = Math.round(this.cv.clientWidth * Math.min(2, devicePixelRatio || 1)); if (!w) return false; if (w !== this.w) { this.w = w; this.cv.width = w; this.cv.height = Math.round(w * (this.rows + .95) / (this.cols + .95)); this.bg = backdrop(w, this.look, this.cols, this.rows); this.u = w / (this.cols + .95); this.dirty = true; } return true; }
+    size() { const w = Math.round(this.cv.clientWidth * Math.min(this.rows > 10 ? DENSE[grade] : 2, devicePixelRatio || 1)); if (!w) return false; if (w !== this.w) { this.w = w; this.cv.width = w; this.cv.height = Math.round(w * (this.rows + .95) / (this.cols + .95)); this.bg = backdrop(w, this.look, this.cols, this.rows); this.u = w / (this.cols + .95); this.dirty = true; } return true; }
     // blask po przejściu promienia radaru
     boost(x, y, T) { if (!this.radar || calm.matches) return 0; const a = (Math.atan2(y - this.rows / 2, x - this.cols / 2) / 6.2832 + 1.25) % 1, d = ((T / SWEEP - a) % 1 + 1) % 1; return Scope.wake(d); }
     // wrak pod wiązką: d to część obrotu od przejścia wiązki; jaśnieje razem z miękkim czołem poświaty, trzyma pełną jasność i powoli gaśnie
@@ -186,6 +240,24 @@ const Pro = (() => {
     lit(x, y, T) { if (!this.radar || calm.matches) return 0; const a = (Math.atan2(y - this.rows / 2, x - this.cols / 2) / 6.2832 + 1.25) % 1; return Scope.wake(((T / SWEEP - a) % 1 + 1) % 1); }
     put(im, x, y, w, h = w, al = 1) { const g = this.g; g.globalAlpha = clamp(al); g.drawImage(im, x - w / 2, y - h / 2, w, h); }
     img(sp, x, y, w, h, al = 1) { const p = sp.pad, g = this.g; g.globalAlpha = clamp(al); g.drawImage(sp, x - p, y - p, w + 2 * p, h + 2 * p); }
+    // Warstwa z nieruchomymi okrętami rysowana raz; potem co klatkę tylko maska wiązki, i to wyłącznie tam, gdzie coś stoi.
+    layer(name, key, paint) {
+      const q = this[name] ??= { c: mk(1, 1) }, W = this.cv.width, H = this.cv.height; key += '|' + W + red; if (q.key === key) return q; q.key = key; q.c.width = W; q.c.height = H;
+      if (paint) { const g = q.c.getContext('2d'), was = this.g; g.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); this.g = g; paint(g); this.g = was; } return q;
+    }
+    // Pola wokół okrętów w pełnych pikselach. Rysowanie samych prostokątów jest dla telefonu dużo lżejsze niż wycinanie ścieżką; pola się nie nakładają, bo okręty się nie stykają.
+    boxes(ships) { const u = this.u, W = this.cv.width, H = this.cv.height, px = (v, m) => Math.max(0, Math.min(m, Math.round((v + .9) * u))); return ships.map(({ s }) => { const x = px(s.x - .5, W), y = px(s.y - .5, H); return [x, y, px(s.x + (s.v ? 1 : s.n) + .5, W) - x, px(s.y + (s.v ? s.n : 1) + .5, H) - y]; }); }
+    // kładzie na g okręty z warstwy base (i te, które dorysuje extra) oświetlone wiązką
+    beam(g, name, ships, key, base, T, extra, passes) {
+      const l = this.layer(name, key), o = l.c.getContext('2d'), u = this.u, B = this.boxes(ships); o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over';
+      for (const [x, y, w, h] of B) { o.clearRect(x, y, w, h); o.drawImage(base, x, y, w, h, x, y, w, h); }
+      if (extra) { o.save(); o.setTransform(u, 0, 0, u, .9 * u, .9 * u); extra(o); o.restore(); }
+      const k = o.createConicGradient(T / SWEEP % 1 * 6.2832 - 1.5708, (this.cols / 2 + .9) * u, (this.rows / 2 + .9) * u); for (const d of [1, FADE, .88, .84, .78, .72, .66, .6, .54, .47, HOLD, RISE, .08, .07, .06, .05, .04, .03, .02, .01, 0]) k.addColorStop(1 - d, `rgba(0,0,0,${(1 - Scope.wake(d)).toFixed(3)})`);
+      o.globalCompositeOperation = 'destination-out'; o.globalAlpha = 1; o.fillStyle = k; for (const b of B) o.fillRect(...b); o.globalCompositeOperation = 'source-over';
+      this.stamp(g, l.c, B, passes);
+    }
+    stamp(g, c, B, passes) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const [op, al] of passes) { g.globalCompositeOperation = op; g.globalAlpha = al; for (const [x, y, w, h] of B) if (w > 0 && h > 0) g.drawImage(c, x, y, w, h, x, y, w, h); } g.restore(); }
+    static calmed(q, now) { return !q.at || now - q.at > 5200; }   // wrak już leży na dnie i się nie rusza
     draw(now) {
       if (!this.size()) return; const main = this.cv.getContext('2d'); let g = this.g = main, top = null; const T = now / 1000, { ships, marks, dead } = this.d, still = calm.matches; stuff(); this.dirty = false; this.last = now;
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(this.bg, 0, 0); g.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u);
@@ -213,21 +285,21 @@ const Pro = (() => {
         if (b > .3) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, (b - .3) * 1.3); g.drawImage(echo(+i), -.23, -.23, .46, .46); } g.restore();
       }
       const blink = still ? 1 : ease(clamp(.5 + 1.6 * Math.sin(T * 5.2)));   // odkryte po przegranej okręty mrugają
-      const fires = new Set(), wrecks = ships.filter(q => q.c === 'sunk');
-      for (const q of ships) if (q.c !== 'sunk') { const s = q.s, w = s.v ? 1 : s.n, h = s.v ? s.n : 1;
+      const fires = new Set(), wrecks = ships.filter(q => q.c === 'sunk'), cellsOf = s => Array.from({ length: s.n }, (_, k) => s.v ? (s.y + k) * C + s.x : s.y * C + s.x + k), ours = new Set(ships.filter(q => q.own).flatMap(q => cellsOf(q.s)));
+      for (const q of ships) if (q.c !== 'sunk' && !q.own) { const s = q.s, w = s.v ? 1 : s.n, h = s.v ? s.n : 1;
         if (this.look === 'map') {   // własne, jeszcze pływające: jasna sylwetka z poświatą, żeby od razu było je widać
           const sp = sprite(s.n, s.v, nv), beat = this.kind === 'map' && !still ? .5 - .5 * Math.cos(T * 2.4) : .75; g.save(); g.shadowColor = tint(`rgba(140,255,180,${(.3 + .7 * beat).toFixed(2)})`); g.shadowBlur = this.u * .4; this.img(sp, s.x, s.y, w, h, .72 + .28 * beat); g.restore(); g.save(); g.globalCompositeOperation = 'lighter'; this.img(sp, s.x, s.y, w, h, .1 + .85 * beat); g.restore();
         } else this.img(sprite(s.n, s.v, nv), s.x, s.y, w, h, q.c === 'ghost' ? (.3 + .7 * blink) / (1 + gain * .5) : 1); if (q.c === 'bad') { g.globalAlpha = .3; g.fillStyle = '#ff3b30'; g.fillRect(s.x, s.y, w, h); g.globalAlpha = 1; g.strokeStyle = '#ff6a5e'; g.lineWidth = .07; g.strokeRect(s.x + .04, s.y + .04, w - .08, h - .08); } }
-      const sweep = this.radar && !still && wrecks.length && g.createConicGradient; let L;
-      if (sweep) { const l = this.lay ??= mk(1, 1); if (l.width !== this.cv.width || l.height !== this.cv.height) { l.width = this.cv.width; l.height = this.cv.height; } L = l.getContext('2d'); L.setTransform(1, 0, 0, 1, 0, 0); L.globalCompositeOperation = 'source-over'; L.clearRect(0, 0, l.width, l.height); L.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); }
-      for (const q of wrecks) this.wreck(q, now, T, nv, fires, L);
+      const id = l => l.map(q => [q.s.n, q.s.x, q.s.y, +!!q.s.v, q.c === 'sunk' ? 1 : 0, Scope.calmed(q, now) ? 1 : 0].join()).join(';');
+      const dim = (g, c, ships, al) => this.stamp(g, c, this.boxes(ships), [['source-over', al]]);
+      const sweep = this.radar && !still && wrecks.length && g.createConicGradient;
       if (sweep) {   // światło idzie po kadłubie razem z wiązką, piksel po pikselu
-        const k = L.createConicGradient(T / SWEEP % 1 * 6.2832 - 1.5708, C / 2, R / 2); for (const d of [1, FADE, .88, .84, .78, .72, .66, .6, .54, .47, HOLD, RISE, .08, .07, .06, .05, .04, .03, .02, .01, 0]) k.addColorStop(1 - d, `rgba(0,0,0,${Scope.wake(d).toFixed(3)})`);
-        L.globalCompositeOperation = 'destination-in'; L.globalAlpha = 1; L.fillStyle = k; L.fillRect(-1, -1, C + 2, R + 2);
-        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = .9; g.drawImage(this.lay, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .7; g.drawImage(this.lay, 0, 0); g.restore();
-      }
+        const key = id(wrecks), rest = wrecks.filter(q => Scope.calmed(q, now)), fresh = wrecks.filter(q => !Scope.calmed(q, now)), base = this.layer('wreckBase', key, o => rest.forEach(q => this.halves(o, q, nv, 1, 1, 0))).c;
+        dim(g, base, wrecks, .3); rest.forEach(q => this.shine(q, T));
+        this.beam(g, 'wreckLit', wrecks, key, base, T, o => fresh.forEach(q => this.wreck(q, now, T, nv, fires, o)), [['source-over', .9], ['lighter', .7]]);
+      } else for (const q of wrecks) this.wreck(q, now, T, nv, fires, null);
       // trafione, ale jeszcze na wodzie
-      for (const i in marks) if (marks[i] === 'x' && !dead.has(+i)) {
+      for (const i in marks) if (marks[i] === 'x' && !dead.has(+i) && !ours.has(+i)) {
         fires.add(+i); const x = i % C, y = Math.floor(i / C), X = j => marks[j] === 'x' && !dead.has(j), l = x > 0 && X(+i - 1), r = x < C - 1 && X(+i + 1), up = X(+i - C), dn = X(+i + C);
         if (this.radar) { const o = l || r ? 'h' : up || dn ? 'v' : 'o'; this.img(chunk(o, o === 'v' ? +up : +l, o === 'v' ? +dn : +r, Math.floor(hash(+i, 8) * 4)), x, y, 1, 1, .92); if (l || up) { } }
         else { this.put(blob0(), x + .5, y + .5, .95, .95, .85); }
@@ -239,7 +311,8 @@ const Pro = (() => {
         g.globalAlpha = .04 + .16 * beat; g.fillStyle = tint('#8dffb4'); g.fill(); g.globalAlpha = .3 + .7 * beat; g.strokeStyle = tint('#a8ffc6'); g.shadowColor = tint('#4dff8c'); g.shadowBlur = this.u * (.25 + .3 * beat); g.lineWidth = .075; g.stroke(); g.stroke(); g.restore();
       } };
       if (!top) frames(g);
-      for (const e of this.fx) this.burst(e, now); this.fx = this.fx.filter(e => now - e.t < e.life);
+      const above = e => ours.has(Math.floor(e.y) * C + Math.floor(e.x)); for (const e of this.fx) if (!above(e)) this.burst(e, now);
+      this.fx = this.fx.filter(e => now - e.t < e.life);
       g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.strokeStyle = { day: 'rgba(215,238,238,.75)', map: tint('rgba(120,235,160,.4)') }[this.look] || tint('rgba(120,245,160,.45)'); g.lineWidth = .04; g.strokeRect(0, 0, C, R);
       this.g = main;
       if (gain || glare && this.radar) lift(this.cv, main, top, a => {
@@ -247,6 +320,21 @@ const Pro = (() => {
         for (let i = 0; i <= C; i++) { main.moveTo(i, 0); main.lineTo(i, R); } for (let i = 0; i <= R; i++) { main.moveTo(0, i); main.lineTo(C, i); } if (this.radar && R > 5) for (const r of [2.5, 4.97]) { main.moveTo(C / 2 + r, R / 2); main.arc(C / 2, R / 2, r, 0, 7); } main.stroke();
       }, this.radar);
       if (top) { main.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); frames(main); main.globalAlpha = 1; }   // obwódki po rozjaśnieniu, żeby nie zalały statków
+      if (ours.size) {   // własne statki na samym końcu, bo rozjaśnianie barwi wszystko na zielono albo czerwono
+        const m = main, mf = new Set(), beat = still ? .7 : .5 - .5 * Math.cos(T * 2.4), power = .8 + Math.min(.6, gain * .2); m.save(); m.globalAlpha = 1; m.globalCompositeOperation = 'source-over'; m.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); m.beginPath(); m.rect(0, 0, C, R); m.clip();
+        // tak jak inne okręty: rozbłysk pod wiązką, chwila pełnej jasności i powolne gaśnięcie do bladej sylwetki
+        const beam = this.radar && !still && m.createConicGradient, mine = ships.filter(q => q.own);
+        const paint = (o, al, bt) => { for (const { s } of mine) { const w = s.v ? 1 : s.n, h = s.v ? s.n : 1, sp = sprite(s.n, s.v, 'own');
+          o.save(); o.shadowColor = red ? `rgba(255,70,45,${al * .35})` : `rgba(70,150,255,${al})`; o.shadowBlur = this.u * bt; this.img(sp, s.x, s.y, w, h); this.img(sp, s.x, s.y, w, h, .6); o.restore();
+          o.save(); o.globalCompositeOperation = 'lighter'; this.img(sp, s.x, s.y, w, h, .45 * power); o.restore(); } };
+        if (beam) {
+          const key = id(mine) + gain, base = this.layer('ownBase', key, o => paint(o, 1, .5)).c;
+          dim(m, base, mine, .3); this.beam(m, 'ownLit', mine, key, base, T, null, [['source-over', 1]]);
+        } else paint(m, (.65 + .35 * beat).toFixed(2), .3 + .3 * beat);
+        for (const q of mine) for (const i of cellsOf(q.s)) if (marks[i] === 'x') { this.put(blob0(), i % C + .5, Math.floor(i / C) + .5, .95, .95, .8); mf.add(i); }
+        for (const i of mf) this.fire(i % C + .5, Math.floor(i / C) + .5, T, i, still);
+        for (const e of this.fx) if (above(e)) this.burst(e, now); m.restore(); m.globalAlpha = 1; m.globalCompositeOperation = 'source-over';
+      }
     }
     fire(x, y, T, i, still) {
       const g = this.g, fl = still ? .8 : .72 + .18 * Math.sin(T * 11 + i) + .1 * Math.sin(T * 23 + i * 2);
@@ -256,20 +344,29 @@ const Pro = (() => {
       g.globalCompositeOperation = 'source-over';
       for (let k = 0; k < 7; k++) { const p = still ? k / 7 : (T * .3 + k / 7 + hash(i, 2)) % 1, w = .45 + .85 * p; this.put(puff[(k + i) % 3], x + .1 + p * .6 + .1 * Math.sin(k * 2 + T), y - .3 - p * 1.25, w, w, .95 * (1 - p) * Math.min(1, p * 6)); }
     }
-    // przełamany kadłub idzie na dno i zostaje tam jako blady cień
+    // rozbity kadłub idzie na dno i zostaje tam jako blady cień
     wreck(q, now, T, nv, fires, L) {
       const { s } = q, g = this.g, C = this.cols, age = q.at ? (now - q.at) / 1000 : 99, cs = Array.from({ length: s.n }, (_, k) => s.v ? (s.y + k) * C + s.x : s.y * C + s.x + k);
       if (age < .4 && !calm.matches) { cs.forEach(i => fires.add(i)); if (this.radar) { cs.forEach((i, k) => this.img(chunk(s.n === 1 ? 'o' : s.v ? 'v' : 'h', +(k > 0), +(k < s.n - 1), Math.floor(hash(i, 8) * 4)), i % C, Math.floor(i / C), 1, 1)); return; } }
-      const k = calm.matches ? 1 : ease(clamp((age - .5) / 4.6)), w = s.v ? 1 : s.n, h = s.v ? s.n : 1, cx = s.x + w / 2, cy = s.y + h / 2, b = L ? 0 : this.boost(cx, cy, T), sp = sprite(s.n, s.v, nv);
+      const k = calm.matches ? 1 : ease(clamp((age - .5) / 4.6)), w = s.v ? 1 : s.n, h = s.v ? s.n : 1, b = L ? 0 : this.boost(s.x + w / 2, s.y + h / 2, T);
       if (age < 3.4 && age >= .4 && !calm.matches) cs.forEach((i, j) => { if (age < 1.6 + j * .5) fires.add(i); });
-      const al = this.radar ? (1 - k) + k * (.3 + .5 * b) : (1 - k) + k * .15, wob = .03 * Math.sin(T * .8 + s.x), parts = s.n > 1 ? 2 : 1;
-      for (let j = 0; j < parts; j++) {
-        const d = parts > 1 ? (j ? 1 : -1) : 1, full = s.v ? sp.height : sp.width, cut = parts > 1 ? full / 2 : full, W = s.v ? sp.width : cut, H = s.v ? cut : sp.height, px = s.v ? cx : cx + (parts > 1 ? d * s.n / 4 : 0), py = s.v ? cy + (parts > 1 ? d * s.n / 4 : 0) : cy;
-        for (const [g, A] of L && k > 0 ? [[this.g, al], [L, k]] : [[this.g, al]]) { g.save(); g.globalAlpha = clamp(A); g.translate(px + (s.v ? 0 : d * k * .05), py + (s.v ? d * k * .05 : 0) + k * .05); g.rotate(d * k * (.13 + .05 * hash(s.x, s.y)) + (k < 1 ? k * wob : 0)); const z = 1 - .16 * k; g.scale(z, z);
-        g.drawImage(sp, s.v ? 0 : j * cut, s.v ? j * cut : 0, W, H, -W / U / 2, -H / U / 2, W / U, H / U); g.restore(); }
-      }
+      const al = this.radar ? (1 - k) + k * (.3 + .5 * b) : (1 - k) + k * .15, wob = .03 * Math.sin(T * .8 + s.x);
+      this.halves(g, q, nv, al, k, wob); if (L && k > 0) this.halves(L, q, nv, k, k, wob);
       if (k > 0 && k < 1) { g.strokeStyle = tint('#c9ffd9'); for (let j = 0; j < 14; j++) { const f = (T * .8 + hash(j, 3)) % 1; g.globalAlpha = (1 - f) * .7 * Math.sin(k * 3.14); g.lineWidth = .025; g.beginPath(); g.arc(s.x + hash(j, 5) * w, s.y + hash(j, 6) * h, .04 + .16 * f, 0, 7); g.stroke(); } }
-      if (this.radar && k === 1) { g.globalCompositeOperation = 'lighter'; for (const i of cs) { const x = i % C + .5, y = Math.floor(i / C) + .5, v = this.lit(x, y, T); if (v > .01) this.put(glow, x, y, 1.4, 1.4, .26 * v); } g.globalCompositeOperation = 'source-over'; }
+      if (k === 1) this.shine(q, T);
+    }
+    // części rozbitego kadłuba; każda jest gotowym obrazkiem, więc liczba części prawie nic nie kosztuje
+    halves(g, q, nv, A, k, wob) {
+      const { s } = q; for (const p of wreckage(s, nv)) {
+        const X = p.x + p.dx * k, Y = p.y + (p.dy + .03) * k, z = 1 - .13 * k;
+        g.save(); g.globalAlpha = clamp(A * (1 - p.deep * k)); g.translate(s.v ? s.x + 1 - Y : s.x + X, s.v ? s.y + X : s.y + Y); g.rotate(p.r * k + (k < 1 ? k * wob : 0)); g.scale(z, z);
+        g.drawImage(p.c, -p.c.ax / U, -p.c.ay / U, p.c.width / U, p.c.height / U); g.restore();
+      }
+    }
+    // poświata wraku pod wiązką
+    shine(q, T) {
+      if (!this.radar) return; const { s } = q, g = this.g; g.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < s.n; k++) { const x = s.x + (s.v ? 0 : k) + .5, y = s.y + (s.v ? k : 0) + .5, v = this.lit(x, y, T); if (v > .01) this.put(glow, x, y, 1.4, 1.4, .26 * v); } g.globalCompositeOperation = 'source-over';
     }
     blast(i, kind, delay = 0) { if (calm.matches) return; const x = i % this.cols + .5, y = Math.floor(i / this.cols) + .5; this.fx.push({ t: performance.now() + delay, x, y, kind, seed: Math.random() * 99, life: { miss: 1700, hit: 1500, small: 1100, big: 3200 }[kind] }); }
     burst(e, now) {
@@ -296,7 +393,7 @@ const Pro = (() => {
   let scorch; const blob0 = () => scorch ??= blob([[0, 'rgba(4,14,8,.95)'], [.45, 'rgba(6,18,10,.7)'], [1, 'rgba(6,18,10,0)']]);
 
   let on = false, raf = 0;
-  function loop(now) { raf = on ? requestAnimationFrame(loop) : 0; for (const s of scopes) if (s.dirty || (now - s.last > (s.radar ? 30 : 45) && s.live())) s.draw(now); }
+  function loop(now) { raf = on ? requestAnimationFrame(loop) : 0; for (const s of scopes) if (s.dirty || (now - s.last > (s.radar ? 30 : 45) && s.live())) { if (s.radar && s.rows > 10 && s.cv.clientWidth) pace(now); s.draw(now); } }
   function enable(v) { on = v; if (v) { scopes.forEach(s => s.dirty = true); if (!raf) raf = requestAnimationFrame(loop); } }
   function hue(v) { red = v; for (const k in sprites) if (!k.endsWith('day')) delete sprites[k]; for (const k in echoes) delete echoes[k]; puff = scorch = null; scopes.forEach(q => { q.w = 0; q.dirty = true; }); }
   addEventListener('resize', () => scopes.forEach(s => s.dirty = true));
@@ -367,10 +464,11 @@ const Pro = (() => {
   }
   // o: host, at(t) → punkt toru, ms, size(t), muzzle {x,y,angle} przy własnym strzale; oddaje uchwyt dla światła na pulpicie
   function shot(o) {
-    art ??= shotArt(); const cv = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, g = cv.getContext('2d'), t0 = performance.now(), night = red, seed = Math.random() * 99;
+    art ??= shotArt(); const cv = document.createElement('canvas'), d = Math.min(1.5, devicePixelRatio || 1), W = innerWidth, H = innerHeight, g = cv.getContext('2d'), t0 = performance.now(), night = red, seed = Math.random() * 99;
     cv.width = W * d; cv.height = H * d; cv.style.cssText = `width:${W}px;height:${H}px`; o.host.append(cv);
     const way = t => clamp(t + .045 * Math.sin(2 * Math.PI * t)), pos = t => o.at(way(t)), head = t => { const a = pos(Math.max(0, t - .015)), b = pos(Math.min(1, t + .015)); return Math.atan2(b.y - a.y, b.x - a.x); };
     const put = (im, x, y, w, h, a, th) => { if (a <= .004) return; g.globalAlpha = Math.min(1, a); g.setTransform(d * Math.cos(th || 0), d * Math.sin(th || 0), -d * Math.sin(th || 0), d * Math.cos(th || 0), x * d, y * d); g.drawImage(im, -w / 2, -h / 2, w, h); };
+    steel(art.body, head(.5), .6, night, 1);   // bryła raz na strzał: leci tak szybko, że obrotu i tak nie widać
     const puffs = [], sparks = [];
     for (let k = 0; k < 40; k++) { const t = (k + .5) / 40, p = pos(t), h = head(t), r = i => hash(k + seed, i) - .5, z = o.size(t); puffs.push({ b: t * o.ms + 25, x: p.x - Math.cos(h) * 17 * z + r(1) * 3, y: p.y - Math.sin(h) * 17 * z + r(2) * 3, vx: r(3) * 14, vy: -7 + r(4) * 12, s: (5 + 3 * hash(k, 5)) * z, e: 17 * z, l: 750 + 500 * hash(k, 6), a: .34, k: k % 3, th: r(7) * 6, w: 170 }); }
     for (let k = 0; k < 34; k++) { const t = .04 + .92 * hash(k + seed, 11), p = pos(t), h = head(t), v = -40 - 90 * hash(k, 12), n = (hash(k + seed, 13) - .5) * 70, z = o.size(t); sparks.push({ b: t * o.ms, x: p.x - Math.cos(h) * 16 * z, y: p.y - Math.sin(h) * 16 * z, vx: Math.cos(h) * v - Math.sin(h) * n, vy: Math.sin(h) * v + Math.cos(h) * n, l: 160 + 330 * hash(k, 14) }); }
@@ -389,7 +487,7 @@ const Pro = (() => {
         const tail = 15 * z, bx = p.x - Math.cos(th) * tail, by = p.y - Math.sin(th) * tail, on = Math.min(1, n / 60);
         put(art.hot, bx, by, 62 * z, 62 * z, .3 * flick * on);
         for (let k = 15; k >= 0; k--) { const b = n - k * 5.5; if (b < 0) continue; const e = pos(b / o.ms), a = head(b / o.ms), j = (vn(n / 22 - k * .55, k * .3, seed) - .5) * k * .55 * z, w = (12.5 - k * .62) * z * (.8 + .4 * vn(n / 18 + k, 5, seed)); put(art.hot, e.x - Math.cos(a) * tail - Math.sin(a) * j, e.y - Math.sin(a) * tail + Math.cos(a) * j, w * 2, w, (.8 - k * .046) * flick * on, a); }
-        g.globalCompositeOperation = 'source-over'; steel(art.body, th, n * .021, night, flick * on);
+        g.globalCompositeOperation = 'source-over'; 
         put(art.body, p.x, p.y, 44 * z * (.8 + .2 * alt), 16 * z, 1, th);
         g.globalCompositeOperation = 'lighter'; put(art.hot, bx, by, 15 * z, 11 * z, .85 * flick * on, th);
       }

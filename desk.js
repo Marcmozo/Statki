@@ -30,10 +30,10 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
   }
   // mapa załamań: ramki ekranów, przyciski, pierścień działa
   const PARTS = [['.scr', 9, 0], ['#banner', 7, 0], ['#left', 7, 0], ['header', 0, 1], ['.low h3', 2, .5], ['button', 5, .5]];
-  function rects() { const y = scrollY, out = []; for (const [q, w, m] of PARTS) document.querySelectorAll('body.pro ' + q).forEach(e => { const r = e.getBoundingClientRect(); if (r.width && !e.closest('#box')) out.push([Math.round(r.left), Math.round(r.top + y), Math.round(r.width), Math.round(r.height), w, m]); }); return out; }
+  function rects() { const y = scrollY, out = []; for (const [q, w, m] of PARTS) document.querySelectorAll('body.pro ' + q).forEach(e => { const r = e.getBoundingClientRect(); if (r.width && !e.closest('#box,.long #banner,.long .battery')) out.push([Math.round(r.left), Math.round(r.top + y), Math.round(r.width), Math.round(r.height), w, m]); }); return out; }
   const clampTex = () => { for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
   function relief() {
-    const g = mount?.getBoundingClientRect(); spot = g?.width ? [Math.round(g.left) + 42, Math.round(g.top + scrollY) + 42] : null;
+    const g = mount?.getBoundingClientRect(); spot = g?.width && !mount.closest('.long') ? [Math.round(g.left) + 42, Math.round(g.top + scrollY) + 42] : null;
     const R = rects(), W = document.documentElement.clientWidth, H = Math.max(innerHeight, document.documentElement.scrollHeight), s = JSON.stringify([R, W, H, spot]); if (s === sig) return; sig = s; size = [W, H];
     const D = new Uint8Array(W * H * 4); for (let i = 0; i < D.length; i += 4) { D[i] = D[i + 1] = 128; D[i + 2] = 255; D[i + 3] = 255; }
     const set = (x, y, nx, ny, m) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; D[i] = 128 + nx * 120; D[i + 1] = 128 + ny * 120; D[i + 2] = m; };
@@ -57,8 +57,10 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, D);
     clampTex();
   }
-  function draw(now) {
-    const W = document.documentElement.clientWidth, H = innerHeight, dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(W * dpr), h = Math.round(H * dpr);
+  // Długa plansza zasłania prawie cały pulpit, więc w czasie strzałów i przewijania wystarcza mniej punktów i co druga klatka; pełna ostrość wraca, gdy nic się nie rusza.
+  let drawn = 0, rest = 0, moved = false; const long = () => document.body.classList.contains('long');
+  function draw(now, quick) {
+    const W = document.documentElement.clientWidth, H = innerHeight, dpr = quick ? .6 : Math.min(1.5, devicePixelRatio || 1), w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
     // stałe światło: lampa nad pulpitem z lewej u góry
     const L = [W * .3, -70, 230, 1.5], K = (dark ? [.022, .014, .012] : [.4, .44, .47]).map(v => v * lamp), y0 = scrollY;
@@ -66,7 +68,7 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
     const m = spot && new DOMMatrix(getComputedStyle(barrel).transform); if (m) gl.uniform4f(U.G, spot[0] + m.e, spot[1] + m.f, m.a, m.b); else gl.uniform4f(U.G, 0, 0, 0, 0);
     gl.uniform2f(U.res, W, H); gl.uniform2f(U.size, size[0], size[1]); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.sy, y0); gl.uniform4fv(U.L, L); gl.uniform3fv(U.K, K); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  function tick(now) { raf = 0; if (!on || !gl) return; if (dirty) relief(); lights = lights.filter(q => now < q.end); draw(now); dirty = false; if (lights.length || now < until) raf = requestAnimationFrame(tick); }
+  function tick(now) { raf = 0; if (!on || !gl) return; if (dirty) relief(); lights = lights.filter(q => now < q.end); const busy = lights.length || now < until, quick = long() && (busy || moved); if (!quick || now - drawn > 30) { draw(now, quick); drawn = now; } if (quick) { clearTimeout(rest); rest = setTimeout(() => { moved = false; wake(); }, 160); } dirty = false; if (busy) raf = requestAnimationFrame(tick); }
   const wake = () => { if (on && gl && !raf) raf = requestAnimationFrame(tick); };
   function change() { dirty = true; wake(); }
   function enable(v) { on = v; if (v && !cv) start(); if (cv) cv.hidden = !v; change(); }
@@ -77,6 +79,6 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
   function flash(x, y, c, power, ms, delay = 0, z = 45) { const t = performance.now() + delay; lights.push({ c, end: t + ms, at: n => n < t ? null : [x, y, z, power * Math.min(1, (n - t) / 40) * Math.pow(1 - (n - t) / ms, 1.6)] }); wake(); }
   function level(v) { lamp = v; wake(); }
   function night(v) { dark = v; wake(); }   // zaciemnienie: gaśnie lampa nad pulpitem, zostaje światło strzałów
-  addEventListener('resize', change); addEventListener('scroll', wake, { passive: true }); document.fonts?.ready.then(change);
+  addEventListener('resize', change); addEventListener('scroll', () => { moved = true; wake(); }, { passive: true }); document.fonts?.ready.then(change);
   return { gun, spin, level, enable, night, change, follow, flash };
 })();

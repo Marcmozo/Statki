@@ -1,4 +1,4 @@
-// Połączenie dwóch telefonów przez publiczne serwery MQTT (zwykłe szyfrowane WebSockety, działa też na danych komórkowych).
+// Połączenie dwóch albo trzech telefonów przez publiczne serwery MQTT (zwykłe szyfrowane WebSockety, działa też na danych komórkowych).
 // Każdy gracz zapisuje na serwerze tylko swoją planszę i strzały. Serwer pamięta ostatni zapis,
 // więc telefony nie muszą być włączone jednocześnie, a po przerwie gra sama się wyrównuje.
 // Gra używa wszystkich serwerów z listy naraz: wystarczy, że działa jeden wspólny.
@@ -8,17 +8,17 @@ const StatkiNet = (() => {
     'wss://broker.hivemq.com:8884/mqtt',
     'wss://mqtt.eclipseprojects.io:443/mqtt'
   ];
-  const DAY = 86400, BEAT = 5000, AWAY = 16000;
+  const SEATS = ['a', 'b', 'c'], DAY = 86400, BEAT = 5000, AWAY = 16000;
 
   const mem = {
     get(k) { try { return JSON.parse(localStorage.getItem('statki.' + k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem('statki.' + k, JSON.stringify(v)); } catch { } }
   };
   const hex = u => Array.from(u, b => b.toString(16).padStart(2, '0')).join('');
-  let game = null;          // {code, seat, docs:{a:{v,data}, b:{v,data}}}
+  let game = null;          // {code, seat, docs:{a:{v,data}, b:{v,data}, c:{v,data}}}
   let room = null;          // {topic, key} wyliczone z kodu gry
   let links = [];           // połączenia z serwerami
-  let listener = null, statusCb = null, waiting = null, timer = null, heard = 0, last = '', run = 0, beatAt = 0;
+  let listener = null, statusCb = null, waiting = null, timer = null, heard = {}, last = '', run = 0, beatAt = 0;
 
   // --- szyfrowanie: na publicznym serwerze nie widać wprost imion ani plansz ---
   const enc = new TextEncoder(), dec = new TextDecoder();
@@ -40,7 +40,7 @@ const StatkiNet = (() => {
   const online = () => links.some(l => l.ready);
   function status() {
     const servers = links.map(l => ({ name: l.url.split('/')[2].split(':')[0].split('.').slice(-2)[0], ok: l.ready }));
-    const s = { online: online(), linked: online() && Date.now() - heard < AWAY, servers }, k = JSON.stringify(s);
+    const s = { online: online(), away: SEATS.filter(x => game?.docs[x] && x !== game.seat && !(Date.now() - heard[x] < AWAY)), servers }, k = JSON.stringify(s);
     if (k !== last && statusCb) { last = k; statusCb(s); }
   }
 
@@ -50,8 +50,10 @@ const StatkiNet = (() => {
     if (!d || !r || !l.ready || (l.seen[s] || 0) >= d.v) return;
     l.seen[s] = d.v;
     const body = await seal(r.key, { v: d.v, data: d.data });
-    if (l.ready && room === r) l.client.publish(r.topic + '/' + s, body, { qos: 1, retain: true, properties: { messageExpiryInterval: DAY } });
+    if (l.ready && room === r) await new Promise(ok => l.client.publish(r.topic + '/' + s, body, { qos: 1, retain: true, properties: { messageExpiryInterval: DAY } }, ok));
   }
+  const sending = new Set();   // zapisy w drodze: przed wyjściem z gry trzeba na nie chwilę poczekać
+  const send = (l, s) => { const p = put(l, s); sending.add(p); p.catch(() => { }).finally(() => sending.delete(p)); };
   const hello = l => { if (l.ready && game.seat && !document.hidden) l.client.publish(room.topic + '/x' + game.seat, '1', { qos: 0 }); };
   function connect(url) {
     const me = run, l = { url, ready: false, synced: false, seen: {}, at: Date.now() };
@@ -64,7 +66,7 @@ const StatkiNet = (() => {
         if (e || !live()) return;
         l.seen = {}; l.ready = true; l.at = Date.now(); hello(l); status();
         if (waiting) waiting.ready();
-        setTimeout(() => { if (live() && l.ready) { l.synced = true; put(l, 'a'); put(l, 'b'); } }, 1200);   // najpierw przyjdzie to, co serwer pamięta
+        setTimeout(() => { if (live() && l.ready) { l.synced = true; SEATS.forEach(x => put(l, x)); } }, 1200);   // najpierw przyjdzie to, co serwer pamięta
       });
     });
     c.on('close', () => { l.ready = l.synced = false; if (live()) status(); });
@@ -73,17 +75,19 @@ const StatkiNet = (() => {
       if (!live()) return;
       l.at = Date.now();
       const s = topic.split('/').pop();
-      if (/^x[ab]$/.test(s)) { if (game.seat && s !== 'x' + game.seat) { heard = Date.now(); status(); } return; }
-      if (s !== 'a' && s !== 'b') return;
+      if (/^x[abc]$/.test(s)) { if (game.seat && s !== 'x' + game.seat) { heard[s[1]] = Date.now(); status(); } return; }
+      if (!SEATS.includes(s)) return;
       let m; try { m = await unseal(room.key, new Uint8Array(body)); } catch { return; }
       if (!live() || !m || !Number.isInteger(m.v) || !m.data || typeof m.data !== 'object') return;
-      const mine = game.docs[s]?.v || 0;
-      if (m.v > mine) {
+      // dwa telefony mogły naraz zająć to samo miejsce z tym samym numerem zapisu: wszyscy wybierają wtedy ten sam
+      const mine = game.docs[s]?.v || 0, A = JSON.stringify(m.data), B = JSON.stringify(game.docs[s]?.data), clash = m.v === mine && A !== B;
+      if (m.v > mine || clash && A > B) {
         l.seen[s] = Math.max(l.seen[s] || 0, m.v);
         game.docs[s] = { v: m.v, data: m.data }; save();
         if (listener) listener(all());
         links.forEach(o => { if (o !== l && o.synced) put(o, s); });
-      } else if (m.v === mine) l.seen[s] = Math.max(l.seen[s] || 0, m.v);
+      } else if (clash) { l.seen[s] = mine - 1; if (l.synced) put(l, s); }
+      else if (m.v === mine) l.seen[s] = Math.max(l.seen[s] || 0, m.v);
       if (waiting) waiting.doc();
     });
     return l;
@@ -112,7 +116,7 @@ const StatkiNet = (() => {
     const r = await openRoom(game.code); if (run !== me) return;
     room = r; links = SERVERS.map(connect); timer = setInterval(tick, 1000);
   }
-  function stop() { run++; clearInterval(timer); const old = links; links = []; old.forEach(l => { try { l.client.end(true); } catch { } }); heard = 0; last = ''; }
+  function stop() { run++; clearInterval(timer); const old = links; links = []; old.forEach(l => { try { l.client.end(true); } catch { } }); heard = {}; last = ''; }
   function stopAll() { stop(); game = null; }
 
   const load = code => { const g = mem.get('net'); if (g && g.code === code && g.docs && g.docs.a) { game = g; return true; } return false; };
@@ -140,13 +144,14 @@ const StatkiNet = (() => {
   return {
     knows: known,
     leave: stopAll,
+    flush: () => Promise.race([Promise.allSettled([...sending]), new Promise(ok => setTimeout(ok, 1500))]),
     onStatus(f) { statusCb = f; },
     doc(path) {
       const { code, seat } = split(path), cur = () => game && game.code === code && game.docs[seat];
       const write = data => {
         if (!game || game.code !== code) throw { code: 'offline' };
         game.seat = seat; game.docs[seat] = { v: (game.docs[seat]?.v || 0) + 1, data }; save();
-        links.forEach(l => { if (l.synced) put(l, seat); });
+        links.forEach(l => { if (l.synced) send(l, seat); });
         beatAt = 0; if (listener) listener(all());
       };
       return {

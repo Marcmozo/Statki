@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
-<title>Statki na dwa telefony</title>
-<meta name="description" content="Gra w statki na dwa telefony albo z komputerem.">
+<title>Statki</title>
+<meta name="description" content="Gra w statki na dwa albo trzy telefony, albo z komputerem.">
 <link rel="icon" href="icon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -134,6 +134,49 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
 .pro *{-webkit-text-fill-color:color-mix(in srgb,color-mix(in srgb,currentColor var(--txt,100%),#000),#fff var(--gl,0%))}
 .pro #banner,.pro #banner *,.pro #fire,.pro input{-webkit-text-fill-color:currentColor}
 .pro button svg{filter:brightness(var(--txt,100%))}.pro #fire{filter:brightness(calc(.74 + .26*min(var(--lumb),1.300)))}
+/* ---------- wspólny akwen: jedna przewijana plansza ---------- */
+body.play{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.play header{flex:none}.play main{flex:1;min-height:0;width:100%;max-width:460px;padding:6px 10px;display:flex}
+#setup,#game{flex:1;display:flex;flex-direction:column;gap:5px}#setup h2,#setup p{margin:0;flex:none}#setup .row{flex:none}#hint{min-height:2.5em;line-height:1.25}
+.play .scr{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+.roll{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}.roll::-webkit-scrollbar{display:none}
+.in{position:relative}.in .board{position:relative}.pro .scr .in>.board{position:absolute;inset:0}
+.cols{position:sticky;top:0;height:0;z-index:2;pointer-events:none}.cols svg{display:block;width:100%;height:auto;background:#fff}.pro .cols svg{background:rgb(2 14 9/.86)}.cols text{fill:var(--ink);font-size:.62px;text-anchor:middle}.pro .cols text{fill:#a8f7c4;font-size:.52px;font-weight:600}.pro.red .cols text{fill:#ff8d7a}
+#place{touch-action:pan-y;cursor:default}#grabs{position:absolute;inset:0}#grabs i{position:absolute;touch-action:none;cursor:grab}
+#who{flex:none;display:flex;gap:6px}#who span{flex:1;padding:4px 6px;border:2px solid var(--ink);border-radius:9px;background:#fff;text-align:center;line-height:1.1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#who .now{background:var(--ink);color:#fff}#who .gone{opacity:.5;text-decoration:line-through}
+.pro #who span{border:1px solid #0c0f10;border-radius:6px;background:#0a140e;color:#a9d8b9;font-size:15px;box-shadow:0 1px 0 rgb(255 255 255/.2)}.pro #who .now{background:linear-gradient(#a9ffc6,#5bd98a);color:#0b1f13;font-weight:600}.pro.red #who span{background:#0a0302;color:#c98275;box-shadow:none}.pro.red #who .now{background:#c25344;color:#1c0503}
+#banner,.pro #banner{flex:none;margin:0;min-height:0}#banner strong{font-size:23px;line-height:1.1}.pro #banner{padding:2px 10px}.pro #banner strong{font-size:20px}#banner span{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.play .battery{flex:none;margin:0}#fire{line-height:1.1}#fire small{display:block;font-size:14px}
+#roll{overflow:visible;overscroll-behavior:auto}
+#left div{gap:4px 3%;margin-bottom:6px}#left .k1{column-gap:10%}#left span{display:block}.k4 span{width:56%}.k3 span{width:42%}.k2 span{width:28%}.k1 span{width:14%}#left svg,#left img,.pro #left img{display:block;width:100%;height:auto}
+/* monit o odpadnięciu */
+#out{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:20px;pointer-events:none}#out .sheet{width:100%;max-width:360px;margin:0;padding:22px 16px;text-align:center;border-width:4px;border-color:var(--red);color:var(--red);box-shadow:0 0 0 100vmax rgb(20 30 90/.35)}#out h2{margin:0;font-size:36px;overflow-wrap:anywhere}#out p{margin:6px 0 0}
+.pro #out .sheet{border:3px solid #ff5b4d;box-shadow:0 0 0 100vmax rgb(0 0 0/.5),0 0 34px rgb(255 80 60/.6)}.pro #out h2{font-size:30px;color:#ffd9d3}
+@media(prefers-reduced-motion:no-preference){#out .sheet{animation:out .35s ease-out}@keyframes out{from{transform:scale(1.5);opacity:0}}}
+/* poczekalnia */
+#people{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px;text-align:left}#people li{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;padding:4px 14px;border:2px dashed #9fb0dc;border-radius:10px;background:#fff}#people .in{border:2px solid var(--ink);animation:pop .3s}#people b{font-weight:400;font-size:22px;overflow-wrap:anywhere}#people i{font-style:normal;color:#5668a8}
+.pro #people li{border-color:#59646a;background:#14191b}.pro #people .in{border-color:#5bd98a;background:#07160e}.pro #people b{font-weight:600;font-size:19px}.pro #people i{color:#98a29c}.pro.red #people .in{border-color:#c25344;background:#0d0302}
+#lobby #qr svg{width:150px;height:150px}#lobby #bigcode{font-size:54px}#fullB{display:grid;gap:8px}
+.rules{padding-left:20px;margin:6px 0 0}.rules li{margin-bottom:4px}details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline}.pro details{color:#eaf0ec}
+
+/* trzy osoby: cała plansza 10 x 20 na stronie, własne statki na niej, pod nią lista na pełnej szerokości */
+.long .low{grid-template-columns:minmax(0,1fr)}.long .low>div:first-child{display:none}
+.long #banner{position:sticky;top:0;z-index:4}.long .cols{top:var(--bh,58px)}
+.long .battery{position:sticky;bottom:0;z-index:4;margin:0 -12px;padding:4px 12px 6px;background:#fff;box-shadow:0 -2px 0 var(--ink)}
+.long.pro .battery{background:var(--metal),linear-gradient(#565f65,#343b40);box-shadow:0 -1px 0 #7d888f,0 -4px 10px rgb(0 0 0/.5)}.long.pro.red .battery{background:linear-gradient(#141010,#080606);box-shadow:0 -1px 0 #2a2120,0 -4px 10px #000}
+.long #toast{bottom:88px}
+.long #left div{gap:5px 3%;justify-content:center}.long .k4 span{width:25%}.long .k3 span{width:19%}.long .k2 span{width:12.500%}.long .k1 span{width:6.500%}.long #left .k1{column-gap:5%}
+.mine .hull{fill:#5b93ff}.mine .deck{fill:#dbe7ff}.sunk.mine .hull{fill:#a9bbdf;stroke:#4c62a8}.sunk.mine .deck{fill:#d3dcf0;stroke:#4c62a8}
+#again{line-height:1.1}#again small{display:block;font-size:14px}#again[aria-pressed=true]{background:#1c7a45;border-color:#1c7a45}
+#who .voted{opacity:1;text-decoration:none}
+#out.win .sheet{border-color:var(--ink);color:var(--ink)}.pro #out.win .sheet{border-color:#ffc83d;box-shadow:0 0 0 100vmax rgb(0 0 0/.5),0 0 34px rgb(255 200 60/.55)}.pro #out.win h2{color:#ffe9b0}.pro #out.win p{color:#e6ece8}
+.pro.red #again[aria-pressed=true]{background:#3b0f0a;border-color:#ff8d7a;color:#ffb9ab}.pro.red .cols svg{background:rgb(12 2 1/.88)}
+/* jaśniej i ciemniej tuż przy skali, czerwony osobno */
+.pro #lamp{gap:8px}#lamp div{flex:none}.pro #redm{margin-left:auto}
+/* skala jasności razem z przełącznikiem koloru radaru */
+.pro #lamp{justify-content:center}.pro #redm{margin-left:0}
+/* pulsowanie przycisku samą przezroczystością, bez malowania cienia co klatkę */
+.long.pro #fire.pick{animation:none;box-shadow:0 2px 5px #000}@media(prefers-reduced-motion:no-preference){.long.pro #fire.pick::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--red);will-change:opacity;animation:ring 1s ease-in-out infinite}@keyframes ring{50%{opacity:.1}}}
 </style></head><body>
 <header><b id="top">Statki</b><button id="mode" aria-pressed="false"><i></i>Pro</button><button id="snd" aria-pressed="true" aria-label="Dźwięk"></button><button id="exit" hidden>Wyjdź</button></header>
 <main>
@@ -147,78 +190,54 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
   <path fill="#1d2f96" d="M0 152q12-10 25 0t25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0 25 0V190H0z"/>
  </svg>
  <div class="scr pro-only"><canvas id="cHero"></canvas></div>
- <h1>Statki</h1><p>Zatop całą flotę rywala, zanim on zatopi Twoją.</p>
+ <h1>Statki</h1><p>Zatop flotę rywala albo dwóch rywali naraz.</p>
  <div class="pick2" role="group" aria-label="Wygląd i dźwięki gry"><button data-mode="0">Klasyczna</button><button data-mode="1">Pro</button></div>
  <button id="resume" class="wide" hidden></button>
  <label for="name">Twoje imię</label><input id="name" maxlength="14" autocomplete="off">
- <p></p><button id="solo" class="main wide">Zagraj z komputerem</button><p></p><button id="new" class="main wide">Załóż grę na dwa telefony</button>
- <label for="code">Masz kod od drugiego gracza?</label>
+ <p></p><button id="solo" class="main wide">Zagraj z komputerem</button><p></p><button id="new" class="main wide">Załóż grę na telefony</button>
+ <label for="code">Masz kod od gospodarza?</label>
  <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div>
+ <details><summary>Zasady</summary><ul class="rules"><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej.</li><li>Statki się nie stykają, także rogami.</li></ul></details>
 </section>
-<section id="full" hidden><h2>W tej grze jest już dwóch graczy</h2><p>Jeśli to Twoja gra, wybierz, kim jesteś.</p><div class="row"><button id="asA"></button><button id="asB"></button></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
-<section id="lobby" hidden class="center"><h2>Zaproś drugiego gracza</h2>
+<section id="full" hidden><h2 id="fullT"></h2><p>Jeśli to Twoja gra, wybierz, kim jesteś.</p><div id="fullB"></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
+<section id="lobby" hidden class="center"><h2>Zaproś graczy</h2>
  <div class="sheet"><p>Zeskanuj aparatem drugiego telefonu</p><div id="qr"></div><p>albo wpisz tam kod gry</p><div id="bigcode"></div></div>
- <button id="copy" class="wide">Skopiuj link do gry</button><p></p><p role="status">Czekam, aż ktoś dołączy…</p><p id="servers" style="font-size:16px">Łączę z serwerem gry…</p></section>
-<section id="setup" hidden><h2>Ustaw flotę</h2><p id="hint">Przeciągnij statek, żeby go przesunąć. Dotknij, żeby obrócić. Statki nie mogą się stykać.</p>
- <div class="scr"><canvas id="cPlace"></canvas><div id="place" class="board"></div></div><p></p><div class="row"><button id="shuffle">Losuj</button><button id="ready" class="main">Gotowe</button></div></section>
+ <ul id="people" aria-live="polite" aria-label="Gracze"></ul>
+ <button id="start" class="main wide">Rozpocznij grę</button><p id="lobbyP" role="status"></p><p id="servers" style="font-size:16px">Łączę z serwerem gry…</p>
+ <button id="copy" class="wide">Skopiuj link do gry</button></section>
+<section id="setup" hidden><h2>Ustaw flotę</h2><p id="hint" role="status"></p>
+ <div class="scr"><div id="proll" class="roll"><div class="cols" aria-hidden="true"></div><div class="in"><canvas id="cPlace"></canvas><div id="place" class="board"></div><div id="grabs"></div></div></div></div><div class="row"><button id="shuffle">Losuj</button><button id="ready" class="main">Gotowe</button></div></section>
 <section id="game" hidden>
+ <div id="who"></div>
  <div id="banner" role="status"><strong id="b1"></strong><span id="b2"></span></div>
- <div class="scr" id="sEnemy"><canvas id="cEnemy"></canvas><div id="enemy" class="board"></div></div>
+ <div class="scr" id="sEnemy"><div id="roll" class="roll"><div class="cols" aria-hidden="true"></div><div class="in"><canvas id="cEnemy"></canvas><div id="enemy" class="board"></div></div></div></div>
  <div class="battery"><div id="gun" aria-hidden="true"><svg viewBox="0 0 92 78"><g stroke="#1d2f96" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M6 72H88" /><path d="M40 46L10 70H22L48 54z" fill="#a3b4de"/><path d="M28 60L34 34H50L62 60z" fill="#cfdcfa"/></g></svg>
   <div id="barrel"><svg viewBox="-16 -12 68 24"><g stroke="#1d2f96" stroke-width="2.5" stroke-linejoin="round"><path d="M-14 -9H10L44 -5V5L10 9H-14Q-18 0 -14 -9Z" fill="#fff"/><path d="M40 -7.500H50V7.500H40Z" fill="#1d2f96"/><path d="M-2 -9.500V9.500M10 -9V9" fill="none"/></g></svg></div>
   <svg viewBox="0 0 92 78"><g stroke="#1d2f96" stroke-width="2.500"><circle cx="44" cy="58" r="15" fill="#fff"/><path d="M44 43V73M29 58H59M33.400 47.400L54.600 68.600M54.600 47.400L33.400 68.600"/><circle cx="44" cy="58" r="4" fill="#d3222c"/></g></svg></div>
-  <button id="fire" class="fire">Wybierz pole</button><button id="again" class="main" hidden>Rewanż</button></div>
- <div class="low"><div><h3>Twoja flota</h3><div class="scr" id="sOwn"><canvas id="cOwn"></canvas><div id="own" class="board"></div></div></div><div><h3 id="lh"></h3><div id="left"></div><div id="lamp" class="pro-only" role="group" aria-label="Jasność podświetlenia"><button id="dim" aria-label="Ciemniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.500"/><path d="M12 5v.01M12 19v.01M5 12h.01M19 12h.01M7 7h.01M17 17h.01M7 17h.01M17 7h.01"/></svg></button><div></div><button id="lit" aria-label="Jaśniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button><button id="redm" aria-pressed="false" aria-label="Tryb czerwony"><b></b></button></div><button id="restart" class="wide" hidden>Zacznij od nowa</button><button id="menu" class="wide" hidden>Wyjdź do menu</button></div></div>
+  <button id="fire" class="fire">Wybierz pole</button><button id="again" class="main" hidden>Gramy jeszcze raz</button></div>
+ <div class="low"><div><h3>Twoja flota</h3><div class="scr" id="sOwn"><canvas id="cOwn"></canvas><div id="own" class="board"></div></div></div><div><h3>Do zatopienia</h3><div id="left"></div><div id="lamp" class="pro-only" role="group" aria-label="Jasność podświetlenia"><button id="dim" aria-label="Ciemniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.500"/><path d="M12 5v.01M12 19v.01M5 12h.01M19 12h.01M7 7h.01M17 17h.01M7 17h.01M17 7h.01"/></svg></button><div></div><button id="lit" aria-label="Jaśniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button><button id="redm" aria-pressed="false" aria-label="Tryb czerwony"><b></b></button></div></div></div>
 </section>
 </main>
 <div id="fx" aria-hidden="true"></div>
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
+<div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=21" async></script>
-<script src="mqtt.min.js?v=21"></script>
-<script src="net.js?v=21"></script>
-<script src="sound.js?v=21"></script>
-<script src="pro-sound.js"></script>
-<script src="pro.js?v=21"></script>
-<script src="desk.js?v=21"></script>
+<script src="qrcode.js?v=26" async></script>
+<script src="mqtt.min.js?v=26"></script>
+<script src="net.js?v=26"></script>
+<script src="sound.js?v=26"></script>
+<script src="pro-sound.js?v=26"></script>
+<script src="pro.js?v=26"></script>
+<script src="desk.js?v=26"></script>
+<script src="rules.js?v=26"></script>
 <script>
 {
 const LINK=location.origin+location.pathname;   // adres tej strony, używany w QR i linku
-const SIZES=[4,3,3,2,2,2,1,1,1,1], COL='ABCDEFGHIJ';
-const $=id=>document.getElementById(id);
+const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
-const rnd=n=>Math.floor(Math.random()*n);
 const dev=store.get('dev')||Array.from({length:16},()=>rnd(36).toString(36)).join('');store.set('dev',dev);
 const spot=i=>COL[i%10]+(Math.floor(i/10)+1);
-
-/* --- zasady gry --- */
-const cells=s=>Array.from({length:s.n},(_,k)=>s.v?[s.x,s.y+k]:[s.x+k,s.y]);
-const inside=s=>cells(s).every(([x,y])=>x>=0&&y>=0&&x<10&&y<10);
-const touch=(a,b)=>cells(a).some(([x,y])=>cells(b).some(([p,q])=>Math.abs(x-p)<2&&Math.abs(y-q)<2));
-const fits=(s,others)=>inside(s)&&!others.some(o=>touch(s,o));
-function randomFleet(){
-  for(;;){const f=[];
-    for(const n of SIZES){let s,t=0;do s={n,x:rnd(10),y:rnd(10),v:rnd(2)};while(!fits(s,f)&&++t<300);if(t>=300)break;f.push(s)}
-    if(f.length===SIZES.length)return f}
-}
-const goodFleet=f=>Array.isArray(f)&&f.length===10&&f.every((s,i)=>s&&s.n===SIZES[i]&&Number.isInteger(s.x)&&Number.isInteger(s.y)&&inside(s))&&f.every((s,i)=>fits(s,f.slice(0,i)));
-const goodShots=a=>(Array.isArray(a)?a:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<100);
-// Kolej i wynik wynikają wprost z list strzałów: trafienie daje kolejny strzał, pudło oddaje kolej.
-function replay(fleets,shots,first,lim=1e9){
-  const maps=fleets.map(f=>{const m={};f.forEach((s,k)=>cells(s).forEach(([x,y])=>m[y*10+x]=k));return m});
-  const res=[{},{}],hits=[SIZES.map(()=>0),SIZES.map(()=>0)],at=[0,0];let turn=first,winner=-1,last=null,n=0;
-  while(winner<0&&n<lim&&at[turn]<shots[turn].length){
-    const p=turn,i=shots[p][at[p]++],k=maps[1-p][i];
-    if(i in res[p])continue;
-    n++;const hit=k!==undefined;res[p][i]=hit?'x':'o';
-    if(hit)hits[p][k]++;
-    const sunk=hit&&hits[p][k]===SIZES[k];last={p,i,hit,sunk,k};
-    if(hits[p].every((h,j)=>h===SIZES[j]))winner=p;else if(!hit)turn=1-p;
-  }
-  // pola wokół zatopionych są na pewno puste
-  [0,1].forEach(p=>fleets[1-p].forEach((s,k)=>{if(hits[p][k]===s.n)cells(s).forEach(([x,y])=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<10&&Y<10&&!((Y*10+X) in res[p]))res[p][Y*10+X]='n'}})}));
-  return{res,hits,turn,winner,last,n}
-}
 
 /* --- rysowanie --- */
 function hull(n){const w=n,d=Array.from({length:n},(_,k)=>`<circle class="deck" cx="${k+.5-(k===n-1&&n>1?.08:0)}" cy=".5" r="${n===1?.13:.17}"/>`).join('');
@@ -227,64 +246,73 @@ const ship=(s,c='',at=0)=>`<g class="${c}"${c.includes('sinking')?` style="--d:$
 // lekki dym i mały płomień na trafionym, jeszcze pływającym statku; opóźnienie z zegara, żeby odświeżenie planszy nie zrywało ruchu
 const phase=(d,i)=>`animation-delay:${(-((performance.now()/1000+i*.37)%d)).toFixed(2)}s`;
 const fire=i=>{const x=i%10+.5,y=Math.floor(i/10)+.5;return `<g transform="translate(${x} ${y+.08}) scale(1.45)">${[0,.8,1.6].map((p,k)=>`<circle class="smoke" cx="${[-.04,.06,0][k]}" cy="-.18" r=".15" style="${phase(2.4,i+p/.37)}"/>`).join('')}<g class="flame" style="${phase(1,i)}"><path d="M0 -.34Q.2 -.1 .15 .06Q.1 .2 0 .2Q-.1 .2 -.15 .06Q-.17 -.05 -.07 -.14Q-.04 -.2 0 -.34Z" fill="#f0862a"/><path d="M0 -.12Q.09 0 .06 .09Q.03 .15 0 .15Q-.04 .15 -.07 .08Q-.07 0 0 -.12Z" fill="#ffe45c"/></g></g>`};
-const cellSet=ss=>new Set(ss.flatMap(s=>cells(s).map(([x,y])=>y*10+x)));
 // Klasyczna rysuje planszę w SVG; w Pro zostają z niej tylko litery, celownik i pola do dotykania, resztę rysuje ekran.
 let pro=store.get('pro')!==false;const screens={};
-function paint(id,o={}){
-  if(screens[id])screens[id].set({ships:(o.fleet||[]).map(q=>({...q,c:(q.c||'').split(' ')[0]})),marks:o.marks||{},dead:o.dead||new Set(),last:o.last??-1});
+function paint(id,o={}){   // w Pro zatopiony własny statek wygląda już jak każdy inny wrak
+  if(screens[id])screens[id].set({ships:(o.fleet||[]).map(q=>{const c=(q.c||'').split(' ')[0];return{...q,c,own:q.own&&c!=='sunk'}}),marks:Object.fromEntries(Object.entries(o.marks||{}).map(([i,m])=>[i,m.c?'x':m.n?'n':'o'])),dead:o.dead||new Set(),last:o.last??-1});
   $(id).innerHTML=board({...o,ships:pro?'':(o.fleet||[]).map(q=>ship(q.s,q.c,q.at)).join('')})
 }
-function board({ships='',marks={},last=-1,aim=-1,tap=false,dead=new Set()}){
-  let g='',m='';if(pro)last=-1;
-  if(!pro)for(let i=0;i<=10;i++)g+=`<path class="g" d="M${i} 0V10M0 ${i}H10"/>`;
-  for(let i=0;i<10;i++)g+=`<text x="${i+.5}" y="-.22">${COL[i]}</text><text x="-.45" y="${i+.72}">${i+1}</text>`;
-  if(last>=0)g+=`<rect class="last" x="${last%10}" y="${Math.floor(last/10)}" width="1" height="1"/>`;
-  if(!pro)for(const i in marks){const x=i%10,y=Math.floor(i/10),t=marks[i];
-    m+=t==='x'?`<path class="x${dead.has(+i)?' dead':''}" d="M${x+.22} ${y+.22}l.56 .56m0-.56l-.56 .56"/>`:`<circle class="${t}" cx="${x+.5}" cy="${y+.5}" r="${t==='o'?.14:.08}"/>`}
-  if(!pro)for(const i in marks)if(marks[i]==='x'&&!dead.has(+i))m+=fire(+i);
-  if(aim>=0){const x=aim%10+.5,y=Math.floor(aim/10)+.5;m+=`<circle class="aim" cx="${x}" cy="${y}" r=".34"/><path class="aim" d="M${x-.5} ${y}h.34m.32 0h.34M${x} ${y-.5}v.34m0 .32v.34"/>`}
-  let c='';
-  if(tap!==false)for(let i=0;i<100;i++){const t=marks[i];c+=`<rect class="cell" data-i="${i}" x="${i%10}" y="${Math.floor(i/10)}" width="1" height="1" ${t||!tap?'':'role="button" tabindex="0" '}aria-label="${spot(i)}${t==='x'?', trafione':t?', puste':''}"/>`}
-  return `<svg viewBox="-.9 -.9 10.95 10.95">${g}${ships}${pro?'':'<rect class="fr" width="10" height="10"/>'}${m}${c}</svg>`
+function board({ships='',marks={},last=-1,aim=-1,tap=false,dead=new Set(),rows=ROWS()}){
+  let g='',m='',d='';
+  if(!pro){for(let i=0;i<=10;i++)g+=`<path class="g" d="M${i} 0V${rows}"/>`;for(let i=0;i<=rows;i++)g+=`<path class="g" d="M0 ${i}H10"/>`}
+  for(let i=0;i<rows;i++)g+=`<text x="-.45" y="${i+.72}">${i+1}</text>`;
+  if(last>=0&&!pro)g+=`<rect class="last" x="${last%10}" y="${Math.floor(last/10)}" width="1" height="1"/>`;
+  for(const k in marks){const i=+k,x=i%10,y=Math.floor(i/10),c=marks[k].c;
+    if(!pro)m+=c?`<path class="x${dead.has(i)?' dead':''}" d="M${x+.22} ${y+.22}l.56 .56m0-.56l-.56 .56"/>`:`<circle class="${marks[k].n?'n':'o'}" cx="${x+.5}" cy="${y+.5}" r="${marks[k].n?.08:.14}"/>`;
+    if(!pro&&c&&!dead.has(i))m+=fire(i)}
+  if(aim>=0){const x=aim%10+.5,y=Math.floor(aim/10)+.5;d+=`<circle class="aim" cx="${x}" cy="${y}" r=".34"/><path class="aim" d="M${x-.5} ${y}h.34m.32 0h.34M${x} ${y-.5}v.34m0 .32v.34"/>`}
+  let c='';if(tap)for(let i=0;i<rows*10;i++){const t=marks[i];c+=`<rect class="cell" data-i="${i}" x="${i%10}" y="${Math.floor(i/10)}" width="1" height="1" ${t?'':'role="button" tabindex="0" '}aria-label="${spot(i)}${t?t.c?', trafione':', puste':''}"/>`}
+  return `<svg viewBox="-.9 -.9 10.95 ${rows+.95}">${g}${ships}${pro?'':`<rect class="fr" width="10" height="${rows}"/>`}${m}${d}${c}</svg>`
 }
+document.querySelectorAll('.cols').forEach(e=>e.innerHTML=`<svg viewBox="-.9 -.9 10.95 .86">${[...COL].map((c,i)=>`<text x="${i+.5}" y="-.22">${c}</text>`).join('')}</svg>`);
 
-/* --- stan --- */
-let db=null,code='',seat='',docs={},stale=true,unsub=null,busy=false,aim=-1,laying=0,draft=null,drag=null,note='',lastTurn=null;
-const other=()=>seat==='a'?'b':'a';
-// Gra z komputerem działa tylko na tym telefonie: te same dokumenty, ale w pamięci urządzenia.
+/* --- stan ---
+   Każdy gracz zapisuje tylko swój dokument: {dev,name,round,fleet,shots,again,quit}; dokument gospodarza (a) ma też size: na ile osób jest gra, i start: miejsca graczy, np. "abc" */
+let db=null,code='',seat='',docs={},stale=true,unsub=null,busy=false,aim=-1,laying=0,draft=null,drag=null,lastTurn=null;
 const BOT='KOMP',solo=()=>code===BOT;   // kody gier nie zawierają litery O, więc nie ma kolizji
-const localRef=s=>({update:async d=>{docs[s]={...docs[s],...d};store.set('solo',docs);botTurn()}});
+// skład i losowanie danej rundy; pierwsza runda trzyma je wprost w dokumencie gospodarza
+// (kto zapisał skład, trzyma go u siebie; gdyby zapisały dwie osoby naraz, liczy się pierwsza po kolei)
+const line=r=>SEATS.map(s=>docs[s]?.lines?.['r'+r]).find(Boolean),now=()=>line(docs[seat]?.round)||docs.a||{};
+const inGame=()=>solo()?SEATS.filter(s=>docs[s]):SEATS.filter(s=>typeof now().start==='string'&&now().start.includes(s));
+// trzy osoby: 10 x 20, floty losuje gra i trzyma je dokument gospodarza (deal); dwie osoby: 10 x 10, każdy ustawia sam
+const dealt=()=>inGame().length===3,ROWS=()=>dealt()?20:10,fleetOf=s=>dealt()?now().deal?.[s]:docs[s].fleet,newDeal=()=>{const f=dealFleets();return{a:plain(f[0]),b:plain(f[1]),c:plain(f[2])}};
+const setRows=r=>{for(const k of ['enemy','own']){const s=screens[k];if(s&&s.rows!==r){s.rows=r;s.w=0;s.dirty=true}}};
+const myIdx=()=>inGame().indexOf(seat);
+const localRef=s=>({update:async d=>{docs[s]={...docs[s],...d};store.set('solo5',docs);botTurn()}});
 const ref=s=>solo()?localRef(s):db.doc(`games/${code}/p/${s}`);
-const nameOf=(d,s)=>String(d&&d.name||(s==='a'?'Gracz 1':'Gracz 2')).slice(0,14);
-const fresh=(round=0)=>({dev,name:$('name').value.trim(),round,fleet:null,shots:[],ask:0,yes:0,no:0});
+const nameOf=s=>String(docs[s]&&docs[s].name||'Gracz '+(SEATS.indexOf(s)+1)).slice(0,14);
+const fresh=(round=0)=>({dev,name:$('name').value.trim(),round,fleet:null,shots:[],again:0,quit:null});
+const places=d=>SEATS.slice(0,d&&d.size===2?2:3);   // ile osób wybrał gospodarz
+const plain=f=>f.map(({n,x,y,v})=>({n,x,y,v:v?1:0}));
 let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)}
-function show(id){if(id!=='game')askBox('',1);for(const s of ['home','full','lobby','setup','game'])$(s).hidden=s!==id;$('exit').hidden=id==='home'||id==='full'}
+function show(id){for(const s of ['home','full','lobby','setup','game'])$(s).hidden=s!==id;document.body.classList.toggle('play',id==='setup');$('exit').hidden=id==='home'||id==='full'}
 function explain(e){const c=e&&e.code;
   toast(c==='invalid_argument'?'Nie udało się zapisać ruchu. Odśwież stronę.':c==='quota_exceeded'?'Brak miejsca na nowe gry.':'Nie mogę połączyć się z serwerem gry. Sprawdź internet i spróbuj jeszcze raz.')}
 async function tryTwice(f){try{return await f()}catch(e){if(!e||e.code!=='unavailable')throw e;await new Promise(r=>setTimeout(r,400+rnd(600)));return f()}}
-async function act(f){if(busy)return;if(!db&&!solo())return toast('Ta przeglądarka nie pozwala połączyć dwóch telefonów.');
+async function act(f){if(busy)return;if(!db&&!solo())return toast('Ta przeglądarka nie pozwala połączyć telefonów.');
   busy=true;render();try{await f()}catch(e){explain(e)}finally{busy=false;render()}}
 async function getDb(){return db||(db=window.mqtt&&window.crypto?.subtle?StatkiNet:null)}
 
-async function create(){
+async function create(size){
   let c;do{c=Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUWXYZ'[rnd(22)]).join('')}while((await tryTwice(()=>db.doc(`games/${c}/p/a`).get())).exists);
-  code=c;seat='a';draft=null;await tryTwice(()=>ref('a').set(fresh()));listen()
+  code=c;seat='a';draft=null;await tryTwice(()=>ref('a').set({...fresh(),start:'',size}));listen()
 }
 async function enter(c,quiet){
   if(quiet&&!db.knows(c))return;
   const d={};(await tryTwice(()=>db.collection(`games/${c}/p`).get())).docs.forEach(s=>d[s.id]=s.data());
-  const mine=['a','b'].find(s=>d[s]&&d[s].dev===dev);
+  const mine=SEATS.find(s=>d[s]&&d[s].dev===dev);
   if(mine){code=c;seat=mine;listen();return}
   if(quiet)return;
   if(!d.a||!d.a.dev)return toast(`Nie widzę gry o kodzie ${c}. Sprawdź, czy kod się zgadza.`);
-  if(!d.b||!d.b.dev){
-    const slot=db.doc(`games/${c}/p/b`),l=await slot.acquire({holder:dev,ttlMs:5000});
-    const now=l.acquired&&await slot.get();
-    if(!l.acquired||(now.exists&&now.data().dev))return toast('Ktoś właśnie dołącza do tej gry. Spróbuj za chwilę.');
-    await tryTwice(()=>slot.set(fresh(d.a.round||0)));code=c;seat='b';draft=null;listen();return
+  if(!d.a.start)for(const s of places(d.a).slice(1)){
+    if(d[s]&&d[s].dev)continue;
+    const slot=db.doc(`games/${c}/p/${s}`),l=await slot.acquire({holder:dev,ttlMs:5000}),now=l.acquired&&await slot.get();
+    if(!l.acquired||(now.exists&&now.data().dev))continue;   // ktoś był szybszy, próbuję następne miejsce
+    await tryTwice(()=>slot.set(fresh()));code=c;seat=s;draft=null;listen();return
   }
-  $('asA').textContent=nameOf(d.a,'a');$('asB').textContent=nameOf(d.b,'b');
-  for(const s of ['a','b'])$(s==='a'?'asA':'asB').onclick=()=>act(async()=>{await db.doc(`games/${c}/p/${s}`).update({dev});code=c;seat=s;listen()});
+  $('fullT').textContent=d.a.start?'Ta gra już się zaczęła':'W tej grze nie ma już wolnych miejsc';
+  $('fullB').replaceChildren(...SEATS.filter(s=>d[s]&&d[s].dev&&(!d.a.start||d.a.start.includes(s))).map(s=>{const b=document.createElement('button');b.textContent=String(d[s].name||'Gracz '+(SEATS.indexOf(s)+1)).slice(0,14);
+    b.onclick=()=>act(async()=>{await db.doc(`games/${c}/p/${s}`).update({dev});code=c;seat=s;listen()});return b}));
   show('full')
 }
 function listen(){
@@ -292,54 +320,61 @@ function listen(){
   const slow=setTimeout(()=>toast('Połączenie trwa dłużej niż zwykle…'),10000);
   unsub=db.collection(`games/${code}/p`).onSnapshot(q=>{
     stale=q.metadata.fromCache;if(!stale)clearTimeout(slow);
-    docs={};q.docs.forEach(s=>{const d=s.data();if(d&&d.dev)docs[s.id]=d});
+    docs={};q.docs.forEach(s=>{const d=s.data();if(SEATS.includes(s.id)&&d&&d.dev)docs[s.id]=d});
+    if(docs[seat]&&docs[seat].dev!==dev&&!inGame().length&&!busy){const c=code;leave();act(()=>enter(c));return}
     advance();render()
   },()=>{clearTimeout(slow);unsub=null;stale=true;toast('Utracono połączenie z grą. Otwórz stronę ponownie, partia jest zapisana.');render()})
 }
-let moving=-1;
-// rewanż: gdy oboje chcą (albo rywal już przeszedł dalej), zeruję tylko swoją planszę
+// Rewanż: każdy zapisuje u siebie again: r+1 (chce) albo -(r+1) (nie chce). Gdy wszyscy zdecydują, pierwszy chętny zapisuje
+// u siebie skład następnej partii (lines), a każdy ze składu zeruje swój dokument. Kto został poza składem, wraca do menu.
+const vote=s=>{const r=docs[seat].round+1,v=docs[s]?.again;return solo()&&s!==seat||v===r||docs[s]?.round>=r?1:v===-r?-1:0};
+const votes=()=>{const ss=inGame();return{yes:ss.filter(s=>vote(s)>0),no:ss.filter(s=>vote(s)<0),wait:ss.filter(s=>!vote(s))}};
+let moving=-1,calling='';
 function advance(){
-  const m=docs[seat],o=docs[other()];if(stale||!m||!o)return;
-  if((agreed(m,o)||o.round>m.round)&&moving!==m.round+1){
-    moving=m.round+1;draft=null;aim=-1;lastTurn=null;
-    tryTwice(()=>ref(seat).update({round:moving,fleet:null,shots:[],ask:0,yes:0,no:0})).catch(e=>{moving=-1;explain(e)})}
+  const m=docs[seat];if(stale||!m||solo()||!inGame().includes(seat))return;
+  const r=m.round+1,nx=line(r);
+  if(nx){if(nx.start.includes(seat)&&moving!==r){moving=r;draft=null;aim=-1;lastTurn=null;tryTwice(()=>ref(seat).update({round:r,fleet:null,shots:[],again:0,quit:null})).catch(e=>{moving=-1;explain(e)})}return}
+  const v=votes();if(v.yes[0]===seat&&v.yes.length>1&&!v.wait.length&&battle()?.winner>=0)nextGame(v.yes).catch(explain)
 }
-function leave(){if(!solo()&&code)store.set('left',true);clearTimeout(botTimer);resetView();seenKey='';if(solo())store.set('game',null);if(unsub)unsub();unsub=null;code='';seat='';docs={};moving=-1;try{history.replaceState(null,'',location.pathname+location.search)}catch{}render()}
+async function nextGame(list){
+  const r=docs[seat].round,key=code+r+list;if(calling===key)return;calling=key;
+  try{await tryTwice(()=>ref(seat).update({lines:{['r'+r]:line(r)||{start:docs.a.start,deal:docs.a.deal||null},['r'+(r+1)]:{start:list.join(''),deal:list.length===3?newDeal():null}}}))}catch(e){calling='';throw e}
+}
+function leave(){if(!solo()&&code)store.set('left',true);clearTimeout(botTimer);resetView();seenKey='';if(solo())store.set('game',null);if(unsub)unsub();unsub=null;code='';seat='';docs={};draft=null;aim=-1;moving=-1;askBox('',1);try{history.replaceState(null,'',location.pathname+location.search)}catch{}render()}
+const ready=s=>docs[s]&&docs[s].round===docs[seat].round&&goodFleet(fleetOf(s),ROWS());
 function battle(lim){
-  const m=docs[seat],o=docs[other()];if(!m||!o||m.round!==o.round||!goodFleet(m.fleet)||!goodFleet(o.fleet))return null;
-  const order=seat==='a'?[m,o]:[o,m],first=(code.charCodeAt(0)+m.round)%2;
-  return replay(order.map(d=>d.fleet),order.map(d=>goodShots(d.shots)),first,lim)
+  const ss=inGame();if(ss.length<2||!ss.every(ready))return null;const r=ROWS();
+  return (dealt()?replay:duel)(ss.map(fleetOf),ss.map(s=>goodShots(docs[s].shots,r)),(code.charCodeAt(0)+code.charCodeAt(1)+docs[seat].round)%ss.length,ss.map(s=>docs[s].quit),lim)
 }
 
-/* --- komputer --- */
-const botDoc=round=>({dev:'komputer',name:'Komputer',round,fleet:randomFleet(),shots:[],ask:0,yes:0,no:0});
-const battle0=d=>replay([d.a.fleet,d.b.fleet],[goodShots(d.a.shots),goodShots(d.b.shots)],(BOT.charCodeAt(0)+d.a.round)%2);
-function startSolo(){
-  $('toast').hidden=true;
-  if(unsub)unsub();unsub=null;code=BOT;seat='a';stale=false;draft=null;aim=-1;lastTurn=null;
-  const d=store.get('solo'),keep=d&&d.a&&d.b&&goodFleet(d.b.fleet)&&!(goodFleet(d.a.fleet)&&battle0(d).winner>=0);
-  if(keep)docs=d;else{const n=rnd(2);docs={a:fresh(n),b:botDoc(n)}}
-  docs.a.name=$('name').value.trim();store.set('solo',docs);store.set('game',BOT);botTurn();render()
+// strzały widoczne na dużej planszy: na trzech wszystkie, na dwóch tylko moje
+const sea=b=>dealt()?b.marks:b.res[myIdx()];
+// kropki wokół zatopionych; w te pola nie ma po co strzelać
+function around(b){
+  const out=new Set(),marks=sea(b),me=myIdx();
+  inGame().forEach((s,p)=>(dealt()||p!==me)&&fleetOf(s).forEach((q,k)=>{if(isSunk(b,p,k))cells(q).forEach(([x,y])=>{for(let a=-1;a<2;a++)for(let c=-1;c<2;c++){const X=x+a,Y=y+c,i=Y*10+X;if(X>=0&&X<10&&Y>=0&&Y<ROWS()&&!marks[i])out.add(i)}})}));
+  return out
 }
-// Komputer widzi tylko wyniki swoich strzałów, nigdy ustawienia Twojej floty.
-function botAim(res,hits){
-  const on=(x,y)=>x>=0&&y>=0&&x<10&&y<10,free=(x,y)=>on(x,y)&&!((y*10+x) in res),X=(x,y)=>on(x,y)&&res[y*10+x]==='x';
-  const open=[];
-  for(const k in res)if(res[k]==='x'){const x=k%10,y=Math.floor(k/10),row=X(x-1,y)||X(x+1,y),col=X(x,y-1)||X(x,y+1);
-    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(free(x+a,y+b)&&!(a&&col)&&!(b&&row))open.push((y+b)*10+x+a)}
-  if(open.length)return open[rnd(open.length)];
-  const big=Math.max(...SIZES.filter((n,k)=>hits[k]<n)),w=Array(100).fill(0);
-  for(let v=0;v<2;v++)for(let y=0;y<10;y++)for(let x=0;x<10;x++){const c=cells({n:big,x,y,v});if(c.every(([a,b])=>free(a,b)))c.forEach(([a,b])=>w[b*10+a]++)}
-  const top=Math.max(...w),best=w.flatMap((n,i)=>n>0&&n>=top*.7?[i]:[]);return best[rnd(best.length)]
+
+/* --- komputery --- */
+const botDoc=(round,n)=>({dev:'komputer',name:n?'Komputer '+n:'Komputer',round,fleet:n?null:randomFleet(10),shots:[],again:0,quit:null});
+const deal=(round,n)=>n===1?{a:fresh(round),b:botDoc(round)}:{a:{...fresh(round),deal:newDeal()},b:botDoc(round,1),c:botDoc(round,2)};   // n: ile komputerów
+const bots=()=>docs.c?2:1,saved=()=>{const d=store.get('solo5');return d&&d.a&&d.b?d:null};
+function startSolo(n){
+  $('toast').hidden=true;if(unsub)unsub();unsub=null;code=BOT;seat='a';stale=false;draft=null;aim=-1;lastTurn=null;
+  docs=n?deal(rnd(6),n):saved()||deal(rnd(6),1);const b=battle();if(b&&b.winner!==-1)docs=deal(docs.a.round+1,bots());
+  docs.a.name=$('name').value.trim();store.set('solo5',docs);store.set('game',BOT);botTurn();render()
 }
 let botTimer;
-function newSolo(){clearTimeout(botTimer);const n=docs.a.round+1;draft=null;aim=-1;lastTurn=null;docs={a:fresh(n),b:botDoc(n)};store.set('solo',docs)}
+function newSolo(){clearTimeout(botTimer);draft=null;aim=-1;lastTurn=null;docs=deal(docs.a.round+1,bots());store.set('solo5',docs)}
 function botTurn(){
   clearTimeout(botTimer);if(!solo())return;
-  if(docs.a.ask)return newSolo();
-  const b=battle();if(!b||b.winner>=0||b.turn!==1)return;
-  botTimer=setTimeout(()=>{if(!solo())return;if(flying)return botTurn();const g=battle();if(!g||g.winner>=0||g.turn!==1)return;
-    docs.b={...docs.b,shots:[...docs.b.shots,botAim(g.res[1],g.hits[1])]};store.set('solo',docs);botTurn();render()},b.last&&b.last.sunk?4200:2400)
+  const b=battle();
+  if(docs.a.again>0&&b&&b.winner!==-1){botTimer=setTimeout(()=>{if(solo()&&docs.a.again>0){newSolo();render()}},asked===code+docs.a.round?0:10500);return}
+  if(!b||b.winner!==-1||b.turn===0)return;
+  botTimer=setTimeout(()=>{if(!solo())return;if(flying)return botTurn();const g=battle();if(!g||g.winner!==-1||g.turn===0)return;
+    const s=SEATS[g.turn];docs[s]={...docs[s],shots:[...docs[s].shots,dealt()?botAim(g,g.marks,inGame().map(fleetOf),g.turn,20):botAim(g,g.res[g.turn],inGame().map((q,p)=>p===g.turn?[]:fleetOf(q)),g.turn,10)]};store.set('solo5',docs);botTurn();render()},
+    b.last&&b.last.out.length?7800:b.last&&b.last.sunk.length?4200:2400)
 }
 
 /* --- działo --- */
@@ -354,21 +389,64 @@ function recoil(){
   d.style.cssText='width:50px;height:50px;margin:-25px 0 0 0;transform-origin:0 25px';const F=`translate(${m.x}px,${m.y}px) rotate(${angle}deg) `;
   d.animate([{transform:F+'scale(.4)',opacity:1},{transform:F+'scale(1.2)',opacity:1,offset:.4},{transform:F+'scale(1)',opacity:0}],{duration:280,fill:'forwards'});setTimeout(()=>d.remove(),300)
 }
-
 /* --- lot pocisku i wybuch --- */
-const sfx=()=>pro?SfxPro:Sfx,FLIGHT=1000,calm=matchMedia('(prefers-reduced-motion:reduce)');
-let sunkAt=-1e9,seen=-1,seenKey='',flying=false,flightTimer,finale='';   // finale: partia, w której jeszcze brzmi ostatni wybuch
-const resetView=()=>{finale='';clearTimeout(flightTimer);flying=false;seen=-1;$('fx').replaceChildren()};
+// plansza 10 x 20 ma pełną wysokość i przewija się tylko strona; komunikat i przycisk trzymają się krawędzi ekranu.
+// Cudzy strzał: strona podjeżdża tak, żeby cel był na środku widocznej części planszy; w czasie lotu stoi. Na moją kolej wraca
+// tam, gdzie patrzyłem, ale dopiero gdy obejrzę skutek strzału, i tylko jeśli sam nie dotknę ekranu.
+const roll=$('roll');let myTop=null,glideId=0,backTimer;
+function glide(to,ms=480){   // własna animacja, bo wbudowane przewijanie trwa nieprzewidywalnie długo i urywa się przy blokadzie strony
+  const from=scrollY,t0=performance.now(),id=++glideId;if(calm.matches)return scrollTo(0,to);
+  const step=t=>{if(id!==glideId)return;const p=Math.max(0,Math.min(1,(t-t0)/ms));scrollTo(0,from+(to-from)*p*p*(3-2*p));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)
+}
+function reveal(i,mine){
+  if(!dealt())return 0;clearTimeout(backTimer);const u=roll.clientWidth/10.95,y=roll.getBoundingClientRect().top+(Math.floor(i/10)+.9)*u,hi=$('banner').offsetHeight+u*.9,lo=innerHeight-document.querySelector('.battery').offsetHeight;
+  if(mine&&y>hi-2&&y+u<lo+2)return 0;
+  const to=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,scrollY+y+u/2-(hi+lo)/2));if(Math.abs(to-scrollY)<u*.7)return 0;
+  if(!mine&&myTop===null)myTop=scrollY;glide(to);return calm.matches?0:560
+}
+function goBack(){clearTimeout(backTimer);if(myTop===null)return;const to=myTop,k=seenKey;backTimer=setTimeout(()=>{if(!flying&&k===seenKey&&myTop===to){myTop=null;glide(to)}},1900)}
+addEventListener('pointerdown',()=>{if(flying)return;clearTimeout(backTimer);glideId++;myTop=null},{passive:true,capture:true});
+let held=false;const hold=v=>{held=v&&dealt()};addEventListener('touchmove',e=>{if(held&&e.cancelable)e.preventDefault()},{passive:false});
+new ResizeObserver(()=>document.body.style.setProperty('--bh',$('banner').offsetHeight+'px')).observe($('banner'));
+const sfx=()=>pro?SfxPro:Sfx,FLIGHT=1000,ECHO=3600,calm=matchMedia('(prefers-reduced-motion:reduce)');
+let sunkAt=-1e9,seen=-1,seenKey='',flying=false,flightTimer,finale='',told=new Set();   // finale: partia, w której jeszcze brzmi ostatni wybuch
+const resetView=()=>{finale='';clearTimeout(flightTimer);flying=false;hold(false);seen=-1;myTop=null;clearTimeout(backTimer);$('fx').replaceChildren();$('out').hidden=true;clearTimeout(winTimer);wonKey='';if(boxFor==='again')askBox('',1)};
+// monit „Asia odpada z gry” razem z tyfonem, w obu wersjach
+let outTimer;function announce(who,win){
+  $('out').classList.remove('win');  SfxPro.play('horn');if(!who.length||!dealt())return;const ss=inGame(),me=who.includes(myIdx()),names=who.filter(p=>ss[p]!==seat).map(p=>nameOf(ss[p]));
+  $('outT').textContent=(names.length?names.join(' i ')+(names.length>1?' odpadają z gry':' odpada z gry'):'')+(me?(names.length?'. Ty też':'Odpadasz z gry'):'');
+  $('outP').textContent=win?'':me?'Możesz oglądać dalej i już teraz zaznaczyć rewanż.':'Gra toczy się dalej.';
+  $('out').hidden=false;clearTimeout(outTimer);outTimer=setTimeout(()=>$('out').hidden=true,4200)
+}
+// koniec partii: najpierw kto odpadł, potem kto wygrał, na końcu pytanie o rewanż
+let wonKey='',asked='',winTimer;
+function victory(b,late){
+  const key=seenKey;if(wonKey===key||asked===key)return;wonKey=key;clearTimeout(winTimer);const ok=()=>key===seenKey&&!$('game').hidden;
+  winTimer=setTimeout(()=>{if(!ok())return;const me=b.winner===myIdx();
+    $('outT').textContent=me?'Wygrywasz!':`Wygrywa ${nameOf(inGame()[b.winner])}`;$('outP').textContent=!dealt()?(b.gone.some(Boolean)?(me?'Rywal się poddał.':''):me?'Cała flota rywala na dnie.':'Twoja flota na dnie.'):me?'Twoja flota została na wodzie jako ostatnia.':'Ta flota została na wodzie jako ostatnia.';
+    $('out').classList.add('win');$('out').hidden=false;clearTimeout(outTimer);
+    winTimer=setTimeout(()=>{$('out').hidden=true;if(!ok())return;asked=key;if(!vote(seat))askAgain();render()},3800)},late&&dealt()?3600:300)
+}
+// kto już zdecydował; odświeża się, dopóki okienko jest otwarte
+const voteText=()=>{const v=votes(),o=l=>l.filter(s=>s!==seat).map(nameOf),y=o(v.yes),n=o(v.no),w=o(v.wait);
+  return solo()?'':[y.length&&`Rewanżu chce: ${y.join(', ')}.`,n.length&&`Nie chce: ${n.join(', ')}.`,w.length&&`Jeszcze nie wiadomo: ${w.join(', ')}.`,inGame().length===3&&(n.length?'We dwoje zagracie na 10 na 10 i każdy ustawi statki po swojemu.':'Jeśli ktoś zrezygnuje, pozostali zagrają na 10 na 10 i sami ustawią statki.')].filter(Boolean).join(' ')};
+const setVote=v=>act(()=>tryTwice(()=>ref(seat).update({again:v*(docs[seat].round+1)})));
+function askAgain(){askBox('again','Chcesz rewanż?',voteText(),[['Tak, gramy',()=>{askBox('',1);setVote(1)},true],['Nie, wychodzę',()=>{askBox('',1);quitGame()}],['Najpierw obejrzę planszę',()=>askBox('',1)]])}
+const lastWord=d=>act(async()=>{try{await tryTwice(()=>ref(seat).update(d));await db.flush?.()}catch{}leave()});   // ostatni zapis musi zdążyć wyjść, zanim telefon się rozłączy
+const quitGame=()=>solo()?leave():lastWord({again:-(docs[seat].round+1)});
 // Zwraca liczbę strzałów, które wolno już pokazać; nowy strzał najpierw leci.
 function visible(b,me){
-  const key=code+docs[seat].round;if(key!==seenKey){resetView();seenKey=key;seen=b.n>1?b.n:0;if(!b.n)sfx().play('siren')}
+  const key=code+docs[seat].round;
+  if(key!==seenKey){resetView();seenKey=key;seen=b.n>1?b.n:0;told=new Set(b.gone.flatMap((g,p)=>g?[p]:[]));if(!b.n)sfx().play('siren')}
   if(b.n<seen)seen=b.n;
-  if(b.n-seen>4)seen=b.n-1;
+  if(b.n-seen>6)seen=b.n-1;
   if(!flying&&b.n>seen){
     flying=true;const L=battle(seen+1).last,mine=L.p===me;
-    sfx().play('launch',!mine);sfx().play(mine?'out':'in');fly(L.i,mine);
-    flightTimer=setTimeout(()=>{flying=false;seen++;if(L.sunk)sunkAt=performance.now();const end=battle(seen)?.winner>=0;if(end)finale=key;sfx().play(L.sunk?'sink':L.hit?'hit':'miss');render();boom(L,mine);
-      if(end)setTimeout(()=>{if(finale!==key)return;finale='';if(key===seenKey&&!$('game').hidden){sfx().play('horn');render()}},5200)},FLIGHT)   // wybuch wybrzmiewa do końca, potem tyfon i razem z nim odkryte statki
+    const land=()=>{flying=false;hold(false);seen++;const v=battle(seen);if(!v)return;const now=performance.now(),end=v.winner!==-1;if(L.sunk.length)sunkAt=now;if(end)finale=key;
+      sfx().play(L.sunk.length?'sink':L.hit?'hit':'miss');render();boom(L,me);
+      if(end||L.out.length)setTimeout(()=>{if(key!==seenKey||$('game').hidden)return;announce(L.out,end);if(end&&finale===key){finale='';render()}},dealt()?ECHO:5200)};
+    const go=()=>{hold(true);sfx().play('launch',!mine);sfx().play(mine?'out':'in');fly(L.i,mine);flightTimer=setTimeout(land,FLIGHT)};
+    const lead=reveal(L.i,mine);if(lead)flightTimer=setTimeout(go,lead);else go()
   }
   return seen
 }
@@ -377,7 +455,7 @@ const sprite=(h,vb)=>{const d=document.createElement('div');d.innerHTML=`<svg vi
 function fly(i,mine){
   if(mine)turnGun(i);
   if(calm.matches||!$('enemy').animate)return;if(mine)recoil();
-  const to=place(mine?'enemy':'own',i),from=mine?muzzle():{x:place('enemy',4).x,y:place('enemy',4).y-40};
+  const to=place(spotOf(mine),i),from=mine?muzzle():{x:innerWidth/2,y:-30};
   const mid=mine?{x:(from.x+to.x)/2,y:(from.y+to.y)/2}:{x:(from.x+to.x)/2-90,y:from.y};   // własny pocisk leci prosto z lufy
   const at=t=>({x:(1-t)**2*from.x+2*t*(1-t)*mid.x+t*t*to.x,y:(1-t)**2*from.y+2*t*(1-t)*mid.y+t*t*to.y});
   if(pro)return Desk.follow(Pro.shot({host:$('fx'),ms:FLIGHT,at,size:t=>mine?.75+Math.sin(Math.PI*t)*.75:.72+Math.sin(Math.PI*t)*.4,muzzle:mine&&{...from,angle:angle*Math.PI/180}}),[1,.6,.26],FLIGHT,2.8);
@@ -401,44 +479,40 @@ function quake(power,ms,delay=0){
     for(const e of [document.querySelector('header'),document.querySelector('main'),$('light')])e?.animate(K,{duration:ms});setTimeout(()=>Desk.change(),ms+30)
   },delay)
 }
-function boom(L,mine){
-  if(pro){   // wszystko dzieje się na ekranie: łupnięcie, wielki wybuch, wtórne wybuchy, odłamki
-    const id=mine?'enemy':'own',S=screens[id],box=$(mine?'sEnemy':'sOwn'),shake=(a,ms,w=0)=>{if(!calm.matches)box.animate([0,1,-1,.7,-.6,.4,-.2,0].map(k=>({transform:`translate(${k*a}px,${-k*a/2}px)`})),{duration:ms,delay:w})};
+const spotOf=mine=>dealt()||mine?'enemy':'own';   // na której planszy to się dzieje; mine: strzał nie w moją flotę
+function boom(L,me){
+  const mine=dealt()?!L.on.some(([p])=>p===me):L.p===me,fleets=inGame().map(fleetOf),sunk=L.sunk.map(([p,k])=>fleets[p][k]),k=seenKey;   // mine: to nie mój statek oberwał
+  const later=(f,ms)=>setTimeout(()=>{if(k===seenKey&&!$('game').hidden)f()},ms);
+  if(pro){
+    const id=spotOf(mine),S=screens[id],box=$(mine||dealt()?'sEnemy':'sOwn'),shake=(a,ms,w=0)=>{if(!calm.matches)box.animate([0,1,-1,.7,-.6,.4,-.2,0].map(k=>({transform:`translate(${k*a}px,${-k*a/2}px)`})),{duration:ms,delay:w})};
     const shine=(i,p,ms,w=0,z)=>{const q=place(id,i),c=store.get('red')?[1,.34,.24]:[.42,1,.58];if(!calm.matches)Desk.flash(q.x,q.y,c,p,ms,w,z)};
-    if(L.hit)shine(L.i,L.sunk?3:5,900);
-    if(!L.sunk){S.blast(L.i,L.hit?'hit':'miss');if(L.hit)mine?shake(4,350):quake(8,600);else if(!mine)buzz(30);return}
-    const c=cells(docs[mine?other():seat].fleet[L.k]).map(([x,y])=>y*10+x),B=SfxPro.BANG*1000;
-    S.blast(L.i,'small');S.blast(c[Math.floor(c.length/2)],'big',B);shine(c[Math.floor(c.length/2)],17,2300,B,130);c.forEach((i,j)=>{S.blast(i,'hit',B+260+j*210);shine(i,4,650,B+260+j*210)});if(mine){shake(3,250);shake(9,900,B)}else{quake(5,B);quake(20,1500,B)}return}
-  // zatopienie: najpierw łupnięcie, a po chwili wielki wybuch, równo z dźwiękiem
-  if(L.sunk){flash(L,mine,2.2,4,false);const k=seenKey;const s=docs[mine?other():seat].fleet[L.k],later=(f,ms)=>setTimeout(()=>{if(k===seenKey&&!$('game').hidden)f()},ms);
-    const mid=cells(s)[Math.floor(s.n/2)],at=c=>({...L,i:c[1]*10+c[0]});
-    later(()=>flash(at(mid),mine,5.5,9,true),sfx().BANG*1000);
-    cells(s).forEach((c,j)=>later(()=>flash(at(c),mine,2.6,3,false),sfx().BANG*1000+170+j*130));
-    later(()=>ripples(at(mid),mine,s),1500)}
-  else flash(L,mine,L.hit?2.4:1.7,4,false)
+    if(L.hit)shine(L.i,sunk.length?3:5,900);
+    if(!sunk.length){S.blast(L.i,L.hit?'hit':'miss');if(L.hit)mine?shake(4,350):quake(8,600);else if(!mine)buzz(30);return}
+    const B=SfxPro.BANG*1000;S.blast(L.i,'small');
+    for(const s of sunk){const c=idx(s),m=c[c.length>>1];S.blast(m,'big',B);shine(m,17,2300,B,130);c.forEach((i,j)=>{S.blast(i,'hit',B+260+j*210);shine(i,4,650,B+260+j*210)})}
+    if(mine){shake(3,250);shake(9,900,B)}else{quake(5,B);quake(20,1500,B)}return}
+  if(!mine&&dealt())quake(sunk.length?10:5,sunk.length?900:450,sunk.length?sfx().BANG*1000:0);
+  if(!sunk.length)return flash(L,mine,L.hit?2.4:1.7,4,false);
+  flash(L,mine,2.2,4,false);
+  for(const s of sunk){const c=idx(s),at=i=>({...L,i});later(()=>flash(at(c[c.length>>1]),mine,5.5,9,true),sfx().BANG*1000);
+    c.forEach((i,j)=>later(()=>flash(at(i),mine,2.6,3,false),sfx().BANG*1000+170+j*130));later(()=>ripples(at(c[c.length>>1]),mine,s),1500)}
 }
 // kręgi i bąble tam, gdzie statek schodzi pod wodę
 function ripples(L,mine,s){
   if(calm.matches||!$('enemy').animate)return;
-  const p=place(mine?'enemy':'own',L.i),W=p.u*(s.v?2:s.n+1.4),H=p.u*(s.v?s.n+1.4:2);
+  const p=place(spotOf(mine),L.i),W=p.u*(s.v?2:s.n+1.4),H=p.u*(s.v?s.n+1.4:2);
   [0,350,700].forEach(w=>{const d=sprite('<ellipse rx="46" ry="46" fill="none" stroke="#1d2f96" stroke-width="3" vector-effect="non-scaling-stroke"/>','-50 -50 100 100');d.firstChild.setAttribute('preserveAspectRatio','none');
     d.style.cssText=`width:${W}px;height:${H}px;margin:${-H/2}px 0 0 ${-W/2}px;opacity:0`;const T=`translate(${p.x}px,${p.y}px) `;
     d.animate([{transform:T+'scale(.35)',opacity:.7},{transform:T+'scale(1.15)',opacity:0}],{duration:1200,delay:w,easing:'ease-out'});setTimeout(()=>d.remove(),1300+w)})
 }
 function flash(L,mine,size,shake,big){
   if(calm.matches||!$('enemy').animate||!code)return;
-  const id=mine?'enemy':'own',p=place(id,L.i),R=p.u*size,star=(r1,r2,n)=>'M'+Array.from({length:n*2},(_,k)=>{const r=k%2?r1:r2*(.8+Math.random()*.3),a=k*Math.PI/n;return(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('L')+'Z';
+  const id=spotOf(mine),p=place(id,L.i),R=p.u*size,star=(r1,r2,n)=>'M'+Array.from({length:n*2},(_,k)=>{const r=k%2?r1:r2*(.8+Math.random()*.3),a=k*Math.PI/n;return(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('L')+'Z';
   const d=sprite(L.hit?`<path d="${star(28,48,11)}" fill="#d3222c"/><path d="${star(18,33,9)}" fill="#ffe45c"/><circle r="11" fill="#fff"/>`:'<g fill="none" stroke="#1d2f96" stroke-width="5"><circle r="22"/><circle r="42" stroke-width="3"/></g><path d="M-14 0Q-24 -30 -32 -20M14 0Q24 -30 32 -20M0 -4V-40" fill="none" stroke="#1d2f96" stroke-width="5" stroke-linecap="round"/>','-50 -50 100 100');
   d.style.cssText=`width:${R}px;height:${R}px;margin:${-R/2}px 0 0 ${-R/2}px`;const T=`translate(${p.x}px,${p.y}px) `;
   d.animate([{transform:T+'scale(.2)',opacity:1},{transform:T+'scale(1.1)',opacity:1,offset:.3},{transform:T+'scale(1.3)',opacity:0}],{duration:big?1400:750,easing:'ease-out',fill:'forwards'});setTimeout(()=>d.remove(),1450);
   if(L.hit){const a=shake;$(id).animate([0,1,-1,.7,-.6,.3,0].map(k=>({transform:`translate(${k*a}px,${-k*a/2}px)`})),{duration:big?800:350})}
 }
-
-/* --- jeszcze jedna partia ---
-   ask: numer mojej propozycji, yes/no: numer propozycji rywala, na którą odpowiadam */
-const num=(d,k)=>Number.isInteger(d&&d[k])?d[k]:0;
-const pending=(x,y)=>num(x,'ask')>0&&num(y,'no')!==num(x,'ask');
-const agreed=(x,y)=>x.round===y.round&&((pending(x,y)&&pending(y,x))||(num(x,'ask')>0&&num(y,'yes')===num(x,'ask'))||(num(y,'ask')>0&&num(x,'yes')===num(y,'ask')));
 let boxFor='';
 function askBox(key,title,text,buttons){
   if(boxFor===key||(boxFor==='restart'&&key===''&&title!==1))return;boxFor=key;$('box').hidden=!key;if(!key)return;
@@ -446,113 +520,142 @@ function askBox(key,title,text,buttons){
   $('boxB').replaceChildren(...buttons.map(([label,run,main])=>{const b=document.createElement('button');b.textContent=label;b.className=main?'main wide':'wide';b.onclick=run;return b}));
   $('boxB').firstChild.focus()
 }
-const reply=k=>()=>act(()=>tryTwice(()=>ref(seat).update({[k]:num(docs[other()],'ask')})));
-function rematch(m,o,on,won){
-  const key=code+m.round+'-',theirs=num(o,'ask'),mineAsk=num(m,'ask');
-  if(mineAsk&&num(o,'no')===mineAsk&&store.get('heard')!==key+mineAsk)
-    return askBox('no'+key+mineAsk,'Niestety teraz nie mogę',`${on} odpowiada: może później.`,[['Rozumiem',()=>{store.set('heard',key+mineAsk);render()},true]]);
-  if(pending(o,m)&&!pending(m,o)&&!busy)
-    return askBox('ask'+key+theirs,won?'To jak, rewanż?':'Gramy jeszcze raz?',won?`${on} chce się odegrać.`:`${on} zaprasza na kolejną partię.`,[['Jasne',reply('yes'),true],['Niestety teraz nie mogę, może później',reply('no')]]);
-  askBox('')
-}
 
 /* --- widok --- */
-let net={online:false,linked:false,servers:[]},netSince=Date.now();
-function drawLink(){const quietly=!code||solo()||(docs[other()]?net.linked:net.online);$('link').hidden=quietly||Date.now()-netSince<4000;
-  $('link').firstChild.textContent=!net.online?'Brak połączenia z internetem albo serwerem gry. Próbuję ponownie…':'Drugi gracz jest chwilowo poza grą. Możesz poczekać albo wyjść, a do tej partii wrócić później.'}
+const what=L=>{const n=L.sunk.length;
+  return (L.hit?'trafiony':'pudło')+(n?', zatopiony':'')+'.'};
+let net={online:false,away:[],servers:[]},netSince=Date.now();
+// kogo brakuje: tylko gracze, na których partia naprawdę czeka
+const missing=()=>{const b=battle(),ss=inGame();return b&&b.winner!==-1?[]:ss.filter((s,p)=>s!==seat&&net.away.includes(s)&&(!b||b.alive[p])).map(nameOf)};
+function drawLink(){const who=code&&!solo()&&docs[seat]?missing():[];$('link').hidden=!code||solo()||net.online&&!who.length||Date.now()-netSince<4000;
+  $('link').firstChild.textContent=!net.online?'Brak połączenia z internetem albo serwerem gry. Próbuję ponownie…':`${who.length>1?'Chwilowo poza grą są':'Chwilowo poza grą jest'}: ${who.join(', ')}. Możesz poczekać albo wyjść, a do tej partii wrócić później.`}
 const drawServers=()=>$('servers').textContent=net.servers.length?'Serwery gry: '+net.servers.map(s=>s.name+(s.ok?' ✓':' ✗')).join(', '):'Łączę z serwerem gry…';
 setInterval(drawLink,1000);$('link').lastChild.onclick=()=>{leave();drawLink()};
 function render(){
-  for(const b of ['new','join','shuffle','asA','asB'])$(b).disabled=busy;
+  for(const b of ['new','join','shuffle','start'])$(b).disabled=busy;
   if(!code){$('top').textContent='Statki';if($('full').hidden)show('home');
     const g=store.get('game');$('resume').hidden=!g||g===BOT;$('resume').textContent=`Wróć do gry ${g}`;return}
-  const m=docs[seat],o=docs[other()],on=nameOf(o,other());
-  $('top').textContent=o?`${nameOf(m,seat)} kontra ${on}`:`Gra ${code}`;
+  const m=docs[seat],ss=inGame(),me=myIdx();$('top').textContent=solo()?'Statki':`Gra ${code}`;
   if(!m)return;
-  if(!o){show('lobby');$('bigcode').textContent=code;qr();return}
-  if(!goodFleet(m.fleet)){
-    if(!draft){const d=store.get('draft');draft=d&&d.k===code+m.round&&goodFleet(d.f)?d.f:randomFleet()}
-    show('setup');$('ready').disabled=busy||stale;drawPlace();return}
-  show('game');$('restart').hidden=!solo();$('menu').hidden=solo();
-  const me=seat==='a'?0:1,full=battle(),b=full&&battle(visible(full,me));
-  $('lh').textContent=`Do zatopienia`;
-  if(!b){$('banner').className='';$('b1').textContent=`${on} ustawia statki`;$('b2').textContent='Gra ruszy sama, gdy skończy. Możesz też wyjść i wrócić później.';
-    paint('enemy');paint('own',{fleet:m.fleet.map(s=>({s,c:''}))});$('left').innerHTML=fleetLeft(SIZES.map(()=>0));
-    $('fire').hidden=false;$('fire').disabled=true;$('fire').textContent='Czekamy na rywala';$('fire').classList.remove('pick');$('again').hidden=true;return}
-  const sunkClass=p=>(s,k)=>b.hits[p][k]!==s.n?'':L&&L.sunk&&L.p===p&&L.k===k&&performance.now()-sunkAt<2600?'sunk sinking':'sunk';
-  const over=b.winner>=0,done=over&&finale!==seenKey,mine=!over&&!flying&&b.turn===me,L=b.last,sunkBy=p=>(s,k)=>b.hits[p][k]===s.n;
-  if(!mine||b.res[me][aim])aim=-1;
-  if(mine&&lastTurn===false)try{navigator.vibrate?.(120)}catch{}
+  if(!ss.length)return lobby();
+  if(!solo()&&line(m.round+1)&&!line(m.round+1).start.includes(seat)){leave();return toast('Pozostali grają dalej bez Ciebie.')}
+  if(me<0){const t='Gra ruszyła bez Ciebie.';leave();return toast(t)}
+  const rows=ROWS(),mineF=fleetOf(seat);setRows(rows);document.body.classList.toggle('long',rows>10);
+  if(!dealt()&&!goodFleet(m.fleet,rows)){
+    if(!draft){const d=store.get('draft');draft=d&&d.k===code+m.round&&goodFleet(d.f,rows)?d.f:randomFleet(rows)}
+    show('setup');$('ready').disabled=busy||stale;$('hint').textContent=hintText||`Przeciągnij statek albo dotknij, żeby go obrócić.`;drawPlace();return}
+  show('game');
+  const full=battle(),b=full&&battle(visible(full,me)),end=b&&b.winner!==-1,done=end&&finale!==seenKey,over=end||(b&&!b.alive[me]);
+  $('who').innerHTML=ss.map((s,p)=>`<span class="${!b?ready(s)?'ok':'':!b.alive[p]?'gone':!end&&b.turn===p?'now':''}${end&&asked===seenKey?' voted':''}">${esc(s===seat?(m.name||'Ty'):nameOf(s))}${!b&&ready(s)||b&&!solo()&&vote(s)>0&&(end||s===seat)?' ✓':b&&vote(s)<0?' ✗':''}</span>`).join('');
+  const mineShips=c=>(mineF||[]).map((s,k)=>({s,c:c?c(s,k):''}));
+  if(!b){$('banner').className='';$('b1').textContent=dealt()?'Zaraz zaczynamy':'Czekamy na floty';$('b2').textContent=`${dealt()?'Czekamy na graczy:':'Statki ustawia jeszcze'} ${ss.filter(s=>!ready(s)).map(nameOf).join(', ')}.`;
+    paint('enemy',{fleet:dealt()?mineShips(()=>'mine').map(q=>({...q,own:true})):[]});paint('own',{fleet:mineShips()});$('left').innerHTML=fleetLeft([0,0,0,0].map((_,k)=>(k+1)*(ss.length-1)));
+    $('fire').hidden=false;$('fire').disabled=true;$('fire').textContent='Czekamy na graczy';$('fire').classList.remove('pick');$('again').hidden=true;return}
+  const L=b.last,mine=!over&&!flying&&b.turn===me;
+  let late=!$('out').hidden;b.gone.forEach((g,p)=>{if(g&&!told.has(p)){told.add(p);late=true;setTimeout(()=>announce([p],end))}});
+  if(done)victory(b,late);if(boxFor==='again')$('boxP').textContent=voteText();
+  if(!mine||sea(b)[aim]||around(b).has(aim))aim=-1;
+  if(mine&&lastTurn===false){try{navigator.vibrate?.(120)}catch{}goBack()}
   lastTurn=mine;
-  $('banner').className=mine||(over&&b.winner===me)?'mine':'';
-  $('b1').textContent=flying&&!over?(b.turn===me?'Pocisk leci…':`${on} strzela!`):over?(b.winner===me?'Wygrana! Cała flota na dnie':`${on} wygrywa`):mine?'Twoja kolej':`Strzela ${on}`;
-  const what=L&&(L.sunk?'trafiony, zatopiony':L.hit?'trafiony':'pudło');
-  $('b2').textContent=over&&pending(m,o)?`Czekamy, co odpowie ${on}.`
-    :!L?'Pierwszy strzał w tej partii.':`${L.p===me?'Twój strzał':on} ${spot(L.i)}: ${what}.${L.hit&&!over?(L.p===me?' Strzelasz dalej.':' Strzela dalej.'):''}`;
-  if(done&&b.winner!==me&&!pending(m,o))$('b2').textContent=`${pro?'W jasnej obwódce':'Na czerwono'} widać statki, których nie udało Ci się zatopić.`;
+  const turnName=nameOf(ss[b.turn]);
+  $('banner').className=mine||(end&&b.winner===me)?'mine':'';
+  const sore=L&&L.p!==me&&!flying&&!mine&&!end&&L.on.some(([p])=>p===me)&&(L.sunk.some(([p])=>p===me)?'Twój statek tonie!':'Twój statek trafiony!');
+  $('b1').textContent=sore||(flying&&!end?(b.turn===me?'Pocisk leci…':`${turnName} strzela!`):end?(b.winner===me?dealt()?'Wygrywasz! Reszta flot na dnie':'Wygrana! Cała flota na dnie':`${nameOf(ss[b.winner])} wygrywa`):mine?'Twoja kolej':`Strzela ${turnName}`);
+  $('b2').textContent=!L?'Pierwszy strzał w tej partii.':`${L.p===me?'Twój strzał':nameOf(ss[L.p])} ${spot(L.i)}: ${what(L)}`;
+  if(done&&b.winner!==me)$('b2').textContent=`${pro?'W jasnej obwódce':'Na czerwono'} widać statki, które przetrwały.`;
+  // cudzy statek widać dopiero po zatopieniu, bez nazwy właściciela
+  const down=[],ghosts=[],dead=new Set(),alive=new Set();
+  const hit=sea(b);
+  ss.forEach((s,p)=>(dealt()||p!==me)&&fleetOf(s).forEach((q,k)=>{const sunk=isSunk(b,p,k),off=sunk||b.gone[p];idx(q).forEach(i=>{if(hit[i])(off?dead:alive).add(i)});
+    if(sunk){const now=L&&L.sunk.some(([a,c])=>a===p&&c===k);down.push({s:q,own:dealt()&&p===me,c:(now&&performance.now()-sunkAt<2600?'sunk sinking':'sunk')+(dealt()&&p===me?' mine':''),at:now?sunkAt:0})}
+    else if(dealt()&&p===me)down.push({s:q,own:true,c:'mine'});
+    else if(done&&p!==me)ghosts.push({s:q,c:'ghost'})}));
+  alive.forEach(i=>dead.delete(i));
+  const dots=Object.fromEntries([...around(b)].map(i=>[i,{c:0,n:true}])),marks={...dots,...hit};
   const focus=document.activeElement?.dataset?.i;
   $('enemy').className='board'+(mine&&!laying?' can':'');
-  const sinkAt=(p,k)=>L&&L.sunk&&L.p===p&&L.k===k?sunkAt:0;
-  paint('enemy',{fleet:o.fleet.flatMap((s,k)=>sunkBy(me)(s,k)?[{s,c:sunkClass(me)(s,k),at:sinkAt(me,k)}]:done?[{s,c:'ghost'}]:[]),marks:b.res[me],dead:cellSet(o.fleet.filter(sunkBy(me))),last:L&&L.p===me?L.i:-1,aim,tap:mine});
-  if(focus)$('enemy').querySelector(`[data-i="${focus}"]`)?.focus();
-  paint('own',{fleet:m.fleet.map((s,k)=>({s,c:sunkClass(1-me)(s,k),at:sinkAt(1-me,k)})),dead:cellSet(m.fleet.filter(sunkBy(1-me))),marks:Object.fromEntries(Object.entries(b.res[1-me]).filter(e=>e[1]!=='n')),last:L&&L.p!==me?L.i:-1});
-  $('left').innerHTML=fleetLeft(b.hits[me]);
-  $('fire').hidden=over;$('fire').disabled=!mine||aim<0||busy||stale||!!laying;
-  $('fire').textContent=!mine?'Czekaj na swoją kolej':stale?'Łączenie…':aim<0?'Wybierz pole':`Ognia! ${spot(aim)}`;
+  paint('enemy',{fleet:[...down,...ghosts],marks,dead,last:L&&(dealt()||L.p===me)?L.i:-1,aim,tap:mine});
+  // dwie osoby: własna plansza to mała mapka ze strzałami rywala; trzy: własne statki są na dużej planszy, na niebiesko
+  if(!dealt()){const ownDead=new Set(mineF.filter((s,k)=>isSunk(b,me,k)).flatMap(idx)),now=(k)=>L&&L.sunk.some(([a,c])=>a===me&&c===k)&&performance.now()-sunkAt<2600;
+    paint('own',{fleet:mineF.map((s,k)=>({s,c:isSunk(b,me,k)?now(k)?'sunk sinking':'sunk':'',at:now(k)?sunkAt:0})),marks:b.res[1-me],dead:ownDead,last:L&&L.p!==me?L.i:-1})}
+  if(focus)$('enemy').querySelector(`[data-i="${focus}"]`)?.focus({preventScroll:true});
+  $('left').innerHTML=fleetLeft([4,3,2,1].map(n=>ss.reduce((t,_,p)=>t+(p===me||b.gone[p]?0:SIZES.filter((z,k)=>z===n&&!isSunk(b,p,k)).length),0)));
+  $('fire').hidden=end||!b.alive[me];$('fire').disabled=!mine||aim<0||busy||stale||!!laying;
+  $('fire').innerHTML=!b.alive[me]?'Oglądasz grę':!mine?'Czekaj na swoją kolej':stale?'Łączenie…':aim<0?'Wybierz pole':`Ognia! ${spot(aim)}`;
   $('fire').classList.toggle('pick',mine&&aim<0&&!stale);
-  $('again').hidden=!done;$('again').disabled=busy||stale||pending(m,o);
-  $('again').textContent=over&&pending(m,o)?'Czekamy na odpowiedź':b.winner===me?'Gramy jeszcze raz?':'Rewanż';
-  if(done)rematch(m,o,on,b.winner===me);else askBox('')
+  // ten sam przycisk: w czasie oglądania zaznacza rewanż, po partii pyta o niego, potem pokazuje, na kogo czekamy
+  const v=votes(),my=vote(seat),few=v.yes.length+v.wait.length<2,list=v.wait.map(nameOf).join(', ');
+  againDo=!end?()=>setVote(my>0?0:1):few?quitGame:my<=0?askAgain:v.yes.length>1&&v.wait.length?()=>act(()=>nextGame(v.yes)):null;
+  $('again').hidden=end?!done:b.alive[me];$('again').disabled=busy||stale||!againDo;$('again').setAttribute('aria-pressed',!end&&my>0);
+  $('again').innerHTML=!end?(my>0?'Rewanż zaznaczony ✓<small>Oglądasz dalej</small>':'Chcę rewanżu<small>Oglądasz dalej</small>'):few?'Wyjdź do menu<small>Nikt więcej nie chce rewanżu</small>':my<=0?'Rewanż?':solo()||!v.wait.length?'Zaczynamy…':againDo?`Gramy bez czekania<small>Nie wiadomo: ${esc(list)}</small>`:`Czekamy: ${esc(list)}`;
+}
+function lobby(){
+  show('lobby');$('bigcode').textContent=code;qr();
+  const all=places(docs.a),here=all.filter(s=>docs[s]),host=seat==='a',miss=all.length-here.length;
+  $('people').innerHTML=all.map((s,k)=>docs[s]?`<li class="in"><b>${esc(nameOf(s))}</b><span>${s==='a'?'gospodarz':'w grze'}${s===seat?' (Ty)':''}</span></li>`:`<li><i>Czekamy na gracza…</i></li>`).join('');
+  $('start').hidden=!host;$('start').disabled=busy||stale||here.length<2;$('start').textContent=here.length<2?'Czekamy na graczy':miss?'Zacznij w dwie osoby':'Rozpocznij grę';
+  $('lobbyP').textContent=host?(!miss?'Wszyscy są. Można zaczynać.':here.length<2?`To gra na ${all.length} osoby.`:'Czekamy na trzecią osobę. Możesz też zacząć bez niej.'):`Grę rozpocznie ${nameOf('a')}.`
 }
 new MutationObserver(()=>{if(pro)Desk.change()}).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true,characterData:true});
 let icons={};const icon=n=>icons[n]||=Pro.icon(n,'nv');
-const fleetLeft=h=>pro?[4,3,2,1].map(n=>'<div>'+SIZES.map((z,k)=>z===n?`<span class="${h[k]===n?'gone':''}"><img src="${icon(n)}" alt="${TYPE[n]}${h[k]===n?', zatopiony':''}"></span>`:'').join('')+'</div>').join(''):[4,3,2,1].map(n=>'<div>'+SIZES.map((z,k)=>z===n?`<svg viewBox="0 0 ${n} 1" class="${h[k]===n?'sunk':''}" role="img" aria-label="${n}-masztowiec${h[k]===n?', zatopiony':''}">${hull(n)}${h[k]===n?`<path class="x" d="M.1 .5H${n-.1}"/>`:''}</svg>`:'').join('')+'</div>').join('');
-const TYPE={4:'Lotniskowiec',3:'Krążownik',2:'Niszczyciel',1:'Kuter patrolowy'};
+const TYPE=pro=>pro?{4:'Lotniskowce',3:'Krążowniki',2:'Niszczyciele',1:'Kutry'}:{4:'Czteromasztowce',3:'Trójmasztowce',2:'Dwumasztowce',1:'Jednomasztowce'};
+// lista do zatopienia: wszystkie statki rywali razem, bez informacji, czyje są; zatopione przechodzą na koniec swojego rodzaju
+const fleetLeft=c=>[4,3,2,1].map((n,j)=>{const all=(5-n)*(inGame().length-1);
+  return `<div class="k${n}" role="img" aria-label="${TYPE(pro)[n]}: zostało ${c[j]} z ${all}">`+Array.from({length:all},(_,k)=>{const off=k>=c[j];
+    return `<span class="${off?'gone':''}">${pro?`<img src="${icon(n)}" alt="">`:`<svg viewBox="0 0 ${n} 1" class="${off?'sunk':''}">${hull(n)}${off?`<path class="x" d="M.1 .5H${n-.1}"/>`:''}</svg>`}</span>`}).join('')+'</div>'}).join('');
 let qrFor='';
-function qr(){if(qrFor===code)return;$('copy').hidden=!LINK;if(!LINK)return;
+function qr(){if(qrFor===code)return;
   if(!window.qrcode){setTimeout(()=>{if(code&&!$('lobby').hidden)qr()},500);return}
   const q=qrcode(0,'M');q.addData(LINK+'#'+code);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true});qrFor=code}
 
 /* --- ustawianie floty --- */
+let hintText='',hintTimer;const tell=t=>{hintText=t;$('hint').textContent=t;clearTimeout(hintTimer);hintTimer=setTimeout(()=>{hintText='';render()},2600)};
 function drawPlace(){
-  const others=drag?draft.filter((_,k)=>k!==drag.k):draft;
-  paint('place',{fleet:[...others.map(s=>({s,c:''})),...(drag?[{s:drag.s,c:fits(drag.s,others)?'':'bad'}]:[])]})
+  const rows=ROWS(),others=drag?draft.filter((_,k)=>k!==drag.k):draft;
+  paint('place',{rows,fleet:[...others.map(s=>({s,c:''})),...(drag?[{s:drag.s,c:fits(drag.s,others,rows)?'':'bad'}]:[])]});
+  // uchwyty nad statkami: tylko one łapią palec, reszta akwenu się przewija
+  if(!drag)$('grabs').innerHTML=draft.map((s,k)=>{const W=10.95/100,H=(rows+.95)/100;return `<i data-k="${k}" style="left:${(s.x+.8)/W}%;top:${(s.y+.8)/H}%;width:${((s.v?1:s.n)+.2)/W}%;height:${((s.v?s.n:1)+.2)/H}%"></i>`}).join('')
 }
-function cellAt(e){const r=$('place').getBoundingClientRect(),u=r.width/10.95;return[Math.floor((e.clientX-r.left)/u-.9),Math.floor((e.clientY-r.top)/u-.9)]}
-$('place').addEventListener('pointerdown',e=>{if(busy||drag)return;const[x,y]=cellAt(e),k=draft.findIndex(s=>cells(s).some(([a,b])=>a===x&&b===y));if(k<0)return;
-  $('place').setPointerCapture(e.pointerId);drag={k,id:e.pointerId,s:{...draft[k]},from:[x,y],moved:false}});
-$('place').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const[x,y]=cellAt(e),o=draft[drag.k],w=o.v?1:o.n,h=o.v?o.n:1;
-  const X=Math.max(0,Math.min(10-w,o.x+x-drag.from[0])),Y=Math.max(0,Math.min(10-h,o.y+y-drag.from[1]));
+function cellAt(x,y){const r=$('grabs').getBoundingClientRect(),u=r.width/10.95;return[Math.floor((x-r.left)/u-.9),Math.floor((y-r.top)/u-.9)]}
+const grabs=$('grabs'),proll=$('proll');
+function dragTo(){const[x,y]=cellAt(drag.px,drag.py),o=draft[drag.k],w=o.v?1:o.n,h=o.v?o.n:1;
+  const X=Math.max(0,Math.min(10-w,o.x+x-drag.from[0])),Y=Math.max(0,Math.min(ROWS()-h,o.y+y-drag.from[1]));
   if(x!==drag.from[0]||y!==drag.from[1])drag.moved=true;
-  if(X!==drag.s.x||Y!==drag.s.y){drag.s={...o,x:X,y:Y};drawPlace()}});
-$('place').addEventListener('pointercancel',()=>{drag=null;if(draft)drawPlace()});
-$('place').addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const{k,s,moved,from}=drag,others=draft.filter((_,j)=>j!==k);drag=null;
-  if(moved){if(fits(s,others))draft[k]=s;else toast('Tu statek styka się z innym.')}
-  else if(s.n===1)draft[k]={...s,v:s.v?0:1};
-  else{const t=s.v?from[1]-s.y:from[0]-s.x,base={n:s.n,v:s.v?0:1,x:s.v?from[0]-t:from[0],y:s.v?from[1]:from[1]-t},c=[];
+  if(X!==drag.s.x||Y!==drag.s.y){drag.s={...o,x:X,y:Y};drawPlace()}}
+grabs.addEventListener('pointerdown',e=>{const k=e.target.dataset?.k;if(busy||drag||k===undefined)return;grabs.setPointerCapture(e.pointerId);
+  drag={k:+k,id:e.pointerId,s:{...draft[k]},from:cellAt(e.clientX,e.clientY),moved:false,px:e.clientX,py:e.clientY};
+  drag.timer=setInterval(()=>{if(!drag)return;const r=proll.getBoundingClientRect(),d=drag.py<r.top+44?-7:drag.py>r.bottom-44?7:0,t=proll.scrollTop;if(d&&drag.moved){proll.scrollTop+=d;if(proll.scrollTop!==t)dragTo()}},25)});
+grabs.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.px=e.clientX;drag.py=e.clientY;dragTo()});
+const drop=()=>{clearInterval(drag.timer);const d=drag;drag=null;return d};
+grabs.addEventListener('pointercancel',()=>{if(drag){drop();drawPlace()}});
+grabs.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const{k,s,moved,from}=drop(),others=draft.filter((_,j)=>j!==k),rows=ROWS();
+  if(moved){if(fits(s,others,rows))draft[k]=s;else tell('Tu statek styka się z innym Twoim statkiem.')}
+  else if(s.n>1){const t=s.v?from[1]-s.y:from[0]-s.x,base={n:s.n,v:s.v?0:1,x:s.v?s.x-t:s.x+t,y:s.v?s.y+t:s.y-t},c=[];
     for(let a=-3;a<4;a++)for(let b=-3;b<4;b++)c.push([Math.abs(a)+Math.abs(b),{...base,x:base.x+a,y:base.y+b}]);
-    const hit=c.sort((p,q)=>p[0]-q[0]).find(p=>fits(p[1],others));if(hit)draft[k]=hit[1];else toast('Brak miejsca na obrót.')}
+    const hit=c.sort((p,q)=>p[0]-q[0]).find(p=>fits(p[1],others,rows));if(hit)draft[k]=hit[1];else tell('Brak miejsca na obrót. Najpierw przesuń statek.')}
   saveDraft();drawPlace()});
 const saveDraft=()=>store.set('draft',{k:code+docs[seat].round,f:draft});
-$('shuffle').onclick=()=>{draft=randomFleet();saveDraft();drawPlace()};
-$('ready').onclick=()=>act(()=>tryTwice(()=>ref(seat).update({fleet:draft.map(({n,x,y,v})=>({n,x,y,v:v?1:0})),shots:[],ask:0,yes:0,no:0})));
+$('shuffle').onclick=()=>{draft=randomFleet(ROWS());saveDraft();drawPlace()};
+$('ready').onclick=()=>act(()=>tryTwice(()=>ref(seat).update({fleet:plain(draft),shots:[],again:0,quit:null})));
 
 /* --- bitwa --- */
-function shoot(){if(flying||laying)return;const b=battle(),me=seat==='a'?0:1;if(!b||stale||busy||b.winner>=0||b.turn!==me||aim<0||b.res[me][aim])return;
+const canFire=i=>{const b=battle();return b&&!stale&&!busy&&b.winner===-1&&b.turn===myIdx()&&!sea(b)[i]&&!around(b).has(i)};
+function shoot(){if(flying||laying||aim<0||!canFire(aim))return;
   if(!pro)return launchShot(aim);
   // Pro: najpierw obrót wieży i zatrzask, ułamek sekundy ciszy i dopiero ogień
-  const i=aim,k=seenKey,was=angle;turnGun(i);const ms=Math.round(Math.min(560,240+Math.abs(angle-was)*5));if(!calm.matches)$('barrel').style.transitionDuration=ms+'ms';
-  setTimeout(()=>sfx().play('aim'),Math.max(0,ms-250));render(laying=1);
-  setTimeout(()=>{laying=0;const b=battle();if(k===seenKey&&!$('game').hidden&&b&&!stale&&!busy&&b.winner<0&&b.turn===me&&!b.res[me][i])launchShot(i);else render()},ms+200)}
-function launchShot(i){const shots=[...goodShots(docs[seat].shots),i];act(()=>tryTwice(()=>ref(seat).update({shots})))}
-function pick(i){if(flying||laying)return;const b=battle(),me=seat==='a'?0:1;if(!b||busy||b.winner>=0||b.turn!==me||b.res[me][i])return;if(aim===i)return shoot();aim=i;if(pro)sfx().play('lock');else{turnGun(i);sfx().play('aim')}render()}
+  const i=aim,k=seenKey,was=angle;if(reveal(i,true))return setTimeout(shoot,650);turnGun(i);const ms=Math.round(Math.min(560,240+Math.abs(angle-was)*5));if(!calm.matches)$('barrel').style.transitionDuration=ms+'ms';
+    setTimeout(()=>sfx().play('aim'),Math.max(0,ms-250));
+    setTimeout(()=>{laying=0;if(k===seenKey&&!$('game').hidden&&canFire(i))launchShot(i);else render()},ms+200);render(laying=1)}
+function launchShot(i){const shots=[...goodShots(docs[seat].shots,ROWS()),i];act(()=>tryTwice(()=>ref(seat).update({shots})))}
+function pick(i){if(flying||laying||!canFire(i)||aim===i)return;if(dealt()&&fleetOf(seat).some(s=>idx(s).includes(i)))return toast('Tu stoi Twój statek.');aim=i;   // strzela tylko przycisk, żeby dotknięcie przy przewijaniu nie odpaliło pocisku
+  if(pro)sfx().play('lock');else{turnGun(i);sfx().play('aim')}render()}
 $('enemy').addEventListener('click',e=>{const i=e.target.dataset?.i;if(i!==undefined)pick(+i)});
 $('enemy').addEventListener('keydown',e=>{const i=e.target.dataset?.i;if(i!==undefined&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+i)}});
 $('fire').onclick=shoot;
-$('again').onclick=()=>act(()=>tryTwice(()=>ref(seat).update({ask:num(docs[seat],'ask')+1})));
+let againDo=null;$('again').onclick=()=>againDo&&againDo();
 
 /* --- dźwięk --- */
-function sound(v){Sfx.enable(v&&!pro);SfxPro.enable(v&&pro);store.set('snd',v);$('snd').setAttribute('aria-pressed',v);
+function sound(v){Sfx.enable(v&&!pro);SfxPro.enable(v,!pro);store.set('snd',v);$('snd').setAttribute('aria-pressed',v);
   $('snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h4l5 4.5V5L8 9.5z" fill="#fff"/>${v?'<path d="M16.5 9q2 3 0 6M19.5 6.5q4 5.500 0 11"/>':'<path d="M17 9.500l5 5m0-5l-5 5"/>'}</svg>`}
 $('snd').onclick=()=>sound($('snd').getAttribute('aria-pressed')!=='true');sound(store.get('snd')!==false);
 
@@ -576,20 +679,34 @@ $('mode').onclick=()=>version(!pro);document.querySelectorAll('[data-mode]').for
 
 /* --- start --- */
 $('name').value=store.get('name')||'';$('name').oninput=()=>store.set('name',$('name').value);
-$('new').onclick=()=>act(create);$('solo').onclick=startSolo;
+// menu startowe jest stałe, wybór liczby graczy pojawia się w okienku
+const choose=(title,text,list)=>askBox('pick',title,text,[...list.map(([t,f])=>[t,()=>{askBox('',1);f()},true]),['Anuluj',()=>askBox('',1)]]);
+$('new').onclick=()=>db?choose('Na ile osób?','Na trzy osoby plansza ma 10 na 20, a statki rozstawia gra.',[['2 osoby',()=>act(()=>create(2))],['3 osoby',()=>act(()=>create(3))]]):act(create);
+$('solo').onclick=()=>{
+  const d=saved(),open=d&&(d.c||goodFleet(d.a.fleet,10));
+  let going=false;if(open){const k=code,o=docs;code=BOT;docs=d;seat='a';going=battle()?.winner===-1;code=k;docs=o;seat=''}
+  choose('Z iloma komputerami?',(going?'Masz też niedokończoną partię. ':'')+'Z dwoma plansza ma 10 na 20, a statki rozstawia gra.',[...(going?[['Wróć do zaczętej partii',()=>startSolo()]]:[]),['Z jednym',()=>startSolo(1)],['Z dwoma',()=>startSolo(2)]])
+};
 const join=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return toast('Kod gry ma cztery litery.');act(()=>enter(c))};
 $('join').onclick=join;$('code').onkeydown=e=>{if(e.key==='Enter')join()};
 $('resume').onclick=()=>act(()=>enter(store.get('game')));
-$('restart').onclick=()=>askBox('restart','Zacząć od nowa?','Ta partia z komputerem przepadnie.',[['Tak, od nowa',()=>{askBox('',1);newSolo();render()},true],['Gram dalej',()=>askBox('',1)]]);
-$('exit').onclick=$('menu').onclick=leave;$('back').onclick=()=>{db?.leave();show('home');leave()};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(LINK+'#'+code);$('copy').textContent='Link skopiowany'}catch{toast('Nie udało się skopiować. Podaj drugiej osobie kod '+code+'.')}setTimeout(()=>$('copy').textContent='Skopiuj link do gry',2500)};
+$('start').onclick=()=>act(()=>tryTwice(()=>ref('a').update({start:SEATS.filter(s=>docs[s]).join(''),...(SEATS.every(s=>docs[s])?{deal:newDeal()}:{})})));
+$('exit').onclick=()=>{
+  const back=['Gram dalej',()=>askBox('',1)],b=battle();
+  if(!$('lobby').hidden){if(seat!=='a'){lastWord({dev:''}).then(()=>{store.set('game',null);render()});return}return leave()}
+  if(solo())return askBox('exit','Przerwać grę?','Partia z komputerami zostanie zapisana, chyba że zaczniesz od nowa.',[['Wyjdź do menu',leave,true],['Zacznij od nowa',()=>{askBox('',1);newSolo();render()}],back]);
+  const over=b&&(b.winner!==-1||!b.alive[myIdx()]);
+  askBox('exit','Wyjść z gry?',over?'':'Jeśli wrócisz później, reszta zaczeka na Twoją kolej. Jeśli się poddasz, zagra bez Ciebie.',[[over?'Wyjdź do menu':'Wrócę później',over?quitGame:leave,true],...(b&&!over?[['Poddaję się',()=>{askBox('',1);act(()=>tryTwice(()=>ref(seat).update({quit:battle().n})))}]]:[]),back])
+};
+$('back').onclick=()=>{db?.leave();show('home');leave()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(LINK+'#'+code);$('copy').textContent='Link skopiowany'}catch{toast('Nie udało się skopiować. Podaj innym kod '+code+'.')}setTimeout(()=>$('copy').textContent='Skopiuj link do gry',2500)};
 const fromHash=()=>{const c=location.hash.slice(1).toUpperCase();return /^[A-Z]{4}$/.test(c)?c:''};
 addEventListener('hashchange',()=>{const c=fromHash();if(c&&c!==code){leave();$('code').value=c;if(db)act(()=>enter(c,true))}});
 version(pro);$('code').value=fromHash();if(!fromHash()&&store.get('game')===BOT)startSolo();render();
 (async()=>{
   const w=setTimeout(()=>toast('Łączenie z grą trwa dłużej niż zwykle…'),10000);
-  await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.linked!==net.linked)netSince=Date.now();net=s;drawLink();drawServers()});
-  if(!db)return solo()||toast('Ta przeglądarka nie pozwala połączyć dwóch telefonów. Możesz zagrać z komputerem.');
+  await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.away.join()!==net.away.join())netSince=Date.now();net=s;drawLink();drawServers()});
+  if(!db)return solo()||toast('Ta przeglądarka nie pozwala połączyć telefonów. Możesz zagrać z komputerem.');
   const c=fromHash()||!store.get('left')&&store.get('game');if(c&&c!==BOT&&!code)act(()=>enter(c,true))
 })();
 }
