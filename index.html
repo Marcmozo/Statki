@@ -4,6 +4,9 @@
 <meta name="description" content="Gra w statki na dwa albo trzy telefony, albo z komputerem.">
 <link rel="icon" href="icon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+fetch('wersja.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(async v => { v = v.trim(); if (!/^\d+$/.test(v) || +v <= 27 || sessionStorage.getItem('statki.nowa') === v) return; sessionStorage.setItem('statki.nowa', v); await fetch(location.pathname + location.search, { cache: 'reload' }); location.reload(); }).catch(() => { });
+</script>
 <style>
 @font-face{font-family:"Patrick Hand";src:url(font-latin.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Patrick Hand";src:url(font-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
@@ -199,9 +202,9 @@ body.play{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction
  <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div>
  <details><summary>Zasady</summary><ul class="rules"><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej.</li><li>Statki się nie stykają, także rogami.</li></ul></details>
 </section>
-<section id="full" hidden><h2 id="fullT"></h2><p>Jeśli to Twoja gra, wybierz, kim jesteś.</p><div id="fullB"></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
+<section id="full" hidden><h2 id="fullT"></h2><p>Nowa osoba już nie dołączy. Poproś o założenie nowej gry na trzy osoby.</p><p>Grasz już w tej partii, ale na innym telefonie albo w innej przeglądarce? Wybierz swoje imię.</p><div id="fullB"></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
 <section id="lobby" hidden class="center"><h2>Zaproś graczy</h2>
- <div class="sheet"><p>Zeskanuj aparatem drugiego telefonu</p><div id="qr"></div><p>albo wpisz tam kod gry</p><div id="bigcode"></div></div>
+ <div class="sheet"><p>Zeskanuj aparatem kolejnego telefonu</p><div id="qr"></div><p>albo wpisz tam kod gry</p><div id="bigcode"></div></div>
  <ul id="people" aria-live="polite" aria-label="Gracze"></ul>
  <button id="start" class="main wide">Rozpocznij grę</button><p id="lobbyP" role="status"></p><p id="servers" style="font-size:16px">Łączę z serwerem gry…</p>
  <button id="copy" class="wide">Skopiuj link do gry</button></section>
@@ -222,17 +225,17 @@ body.play{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=26" async></script>
-<script src="mqtt.min.js?v=26"></script>
-<script src="net.js?v=26"></script>
-<script src="sound.js?v=26"></script>
-<script src="pro-sound.js?v=26"></script>
-<script src="pro.js?v=26"></script>
-<script src="desk.js?v=26"></script>
-<script src="rules.js?v=26"></script>
+<script src="qrcode.js?v=27" async></script>
+<script src="mqtt.min.js?v=27"></script>
+<script src="net.js?v=27"></script>
+<script src="sound.js?v=27"></script>
+<script src="pro-sound.js?v=27"></script>
+<script src="pro.js?v=27"></script>
+<script src="desk.js?v=27"></script>
+<script src="rules.js?v=27"></script>
 <script>
 {
-const LINK=location.origin+location.pathname;   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=27';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -310,7 +313,7 @@ async function enter(c,quiet){
     if(!l.acquired||(now.exists&&now.data().dev))continue;   // ktoś był szybszy, próbuję następne miejsce
     await tryTwice(()=>slot.set(fresh()));code=c;seat=s;draft=null;listen();return
   }
-  $('fullT').textContent=d.a.start?'Ta gra już się zaczęła':'W tej grze nie ma już wolnych miejsc';
+  $('fullT').textContent=d.a.start?`Ta gra już się zaczęła${d.a.start.length===2?' w dwie osoby':''}`:`W tej grze są już ${places(d.a).length===2?'dwie':'trzy'} osoby`;
   $('fullB').replaceChildren(...SEATS.filter(s=>d[s]&&d[s].dev&&(!d.a.start||d.a.start.includes(s))).map(s=>{const b=document.createElement('button');b.textContent=String(d[s].name||'Gracz '+(SEATS.indexOf(s)+1)).slice(0,14);
     b.onclick=()=>act(async()=>{await db.doc(`games/${c}/p/${s}`).update({dev});code=c;seat=s;listen()});return b}));
   show('full')
@@ -690,7 +693,9 @@ $('solo').onclick=()=>{
 const join=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return toast('Kod gry ma cztery litery.');act(()=>enter(c))};
 $('join').onclick=join;$('code').onkeydown=e=>{if(e.key==='Enter')join()};
 $('resume').onclick=()=>act(()=>enter(store.get('game')));
-$('start').onclick=()=>act(()=>tryTwice(()=>ref('a').update({start:SEATS.filter(s=>docs[s]).join(''),...(SEATS.every(s=>docs[s])?{deal:newDeal()}:{})})));
+const begin=()=>act(()=>tryTwice(()=>ref('a').update({start:SEATS.filter(s=>docs[s]).join(''),...(SEATS.every(s=>docs[s])?{deal:newDeal()}:{})})));
+// start bez trzeciej osoby zamyka jej drogę do gry, więc najpierw pytanie
+$('start').onclick=()=>places(docs.a).every(s=>docs[s])?begin():askBox('early','Zacząć w dwie osoby?','Trzecia osoba nie dołączy już do tej gry.',[['Poczekam',()=>askBox('',1),true],['Zaczynamy we dwoje',()=>{askBox('',1);begin()}]]);
 $('exit').onclick=()=>{
   const back=['Gram dalej',()=>askBox('',1)],b=battle();
   if(!$('lobby').hidden){if(seat!=='a'){lastWord({dev:''}).then(()=>{store.set('game',null);render()});return}return leave()}

@@ -44,6 +44,7 @@ Wszystkie telefony łączą się z tymi samymi publicznymi serwerami MQTT, a te 
 | Plik | Co zawiera |
 | --- | --- |
 | `index.html` | wygląd i przebieg gry |
+| `wersja.txt` | numer wersji, po nim telefony poznają, że trzeba pobrać nową stronę |
 | `rules.js` | zasady i ruchy komputera |
 | `net.js` | połączenie telefonów |
 | `pro.js`, `desk.js` | radar, mapa i światło na pulpicie w wersji Pro |
