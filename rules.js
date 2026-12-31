@@ -23,12 +23,13 @@ const goodFleet=(f,rows)=>Array.isArray(f)&&f.length===10&&f.every((s,i)=>s&&s.n
 const goodShots=(a,rows)=>(Array.isArray(a)?a:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<rows*10);
 // Cały stan wynika z list strzałów. Trafienie daje kolejny strzał.
 // quits[p]: po ilu strzałach partii gracz p się poddał. winner: -1 gra trwa.
+// max: ile statków można zatopić w jednej kolejce (0: bez ograniczeń); po ostatnim dozwolonym kolej przechodzi dalej.
 // Gdy ostatnie floty toną od jednego strzału, wygrywa ten, kto strzelił.
-function replay(fleets,shots,first,quits=[],lim=1e9){
+function replay(fleets,shots,first,quits=[],lim=1e9,max=0){
   const N=fleets.length,map={},marks={},hits=fleets.map(()=>SIZES.map(()=>0)),alive=fleets.map(()=>true),gone=fleets.map(()=>false),at=fleets.map(()=>0);
   fleets.forEach((f,p)=>f.forEach((s,k)=>idx(s).forEach(i=>(map[i]||=[]).push([p,k]))));
-  let turn=first,winner=-1,last=null,n=0;
-  const step=()=>{do turn=(turn+1)%N;while(!alive[turn])};
+  let turn=first,winner=-1,last=null,n=0,down=0;
+  const step=()=>{down=0;do turn=(turn+1)%N;while(!alive[turn])};
   const settle=by=>{const a=alive.flatMap((v,p)=>v?[p]:[]);if(a.length<2)winner=a.length?a[0]:by;else if(!alive[turn])step()};
   const quit=()=>{let any=false;for(let p=0;p<N;p++)if(alive[p]&&Number.isInteger(quits[p])&&n>=quits[p]){alive[p]=false;gone[p]=any=true}if(any)settle(turn)};
   quit();
@@ -38,7 +39,8 @@ function replay(fleets,shots,first,quits=[],lim=1e9){
     for(const[q,k]of on)if(++hits[q][k]===SIZES[k])sunk.push([q,k]);
     for(const[q]of sunk)if(alive[q]&&hits[q].every((h,j)=>h===SIZES[j])){alive[q]=false;out.push(q)}
     marks[i]={c:on.length,p};last={p,i,c:on.length,hit:on.length>0,on,sunk,out};
-    if(out.length)settle(p);if(!on.length&&winner===-1)step();quit()
+    down+=sunk.length;const full=max>0&&down>=max;if(out.length)settle(p);
+    if(winner===-1&&turn===p&&(!on.length||full)){last.full=full;step()}quit()
   }
   return{marks,hits,alive,gone,turn,winner,last,n}
 }

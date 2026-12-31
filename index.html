@@ -5,7 +5,7 @@
 <link rel="icon" href="icon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
-fetch('wersja.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(async v => { v = v.trim(); if (!/^\d+$/.test(v) || +v <= 27 || sessionStorage.getItem('statki.nowa') === v) return; sessionStorage.setItem('statki.nowa', v); await fetch(location.pathname + location.search, { cache: 'reload' }); location.reload(); }).catch(() => { });
+fetch('wersja.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(async v => { v = v.trim(); if (!/^\d+$/.test(v) || +v <= 29 || sessionStorage.getItem('statki.nowa') === v) return; sessionStorage.setItem('statki.nowa', v); await fetch(location.pathname + location.search, { cache: 'reload' }); location.reload(); }).catch(() => { });
 </script>
 <style>
 @font-face{font-family:"Patrick Hand";src:url(font-latin.woff2) format("woff2");font-display:swap}
@@ -180,6 +180,9 @@ body.play{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction
 .pro #lamp{justify-content:center}.pro #redm{margin-left:0}
 /* pulsowanie przycisku samą przezroczystością, bez malowania cienia co klatkę */
 .long.pro #fire.pick{animation:none;box-shadow:0 2px 5px #000}@media(prefers-reduced-motion:no-preference){.long.pro #fire.pick::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--red);will-change:opacity;animation:ring 1s ease-in-out infinite}@keyframes ring{50%{opacity:.1}}}
+/* litera Z, Ź, Ż bez kreski w środku (krój Patrick Hand ma ją w wielkim Z i myli się z polskim Ż); składa ją zfont.py */
+@font-face{font-family:"Statki Hand";src:url(data:font/woff2;base64,d09GMgABAAAAAALcAAoAAAAABiAAAAKSAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAARAqEPINlATYCJAMKCwoABCAFg0IHPBsKBSCOwrad8yBJkmYdwqgO66pK0gs4S6gXdz1k7xH+GeQf8vb+bUAz2YRjDTDGBIP+53L89ewEpuDZmZ7tSWOB3IuzMKISafMa1EswoDUIE9aG6QVguKRzBNLvpoEJhmCagNzHAADbQAb+nQDMQmkAEGoyBkAAOCNQdj9GHABz5jAAtv5o4P//nAssa/+N/zcOEIRhm88I7G3/3DgMAMHwtkm1ihqaJkyYg66Hn4Zb69z9Xodjr1lOQMM3bp/YfNVn9rCwTU2znJuuRF2Ia56YWjp3ostqn/lBq65YtkwYuHDi+mHOi65M2DDc7Xy/0ZQTNw/bIzqBhpdOpP8Lns4l2OGeo01VItspP59bFZT9KG9pH4/zAX5Wdx6FwmaB00jsYqcqaJlYnFmZV3bYrmYc8ROIdA7bptelnfyVDw4XsgT7t7MuVGrn/KeiNizR6w2LZkaO+tvfWY4fg4ND3nvEJSKcmCWOBgAABAABcuTLe9llfTUn5AUAeN7x9XR2SvD/pxdDDQAENuBjmPXvBECfYE69gAQdNSYAwVqwCaNocBsydCjMSUaSlYMihlgpxzAzTdNteOhAoGkBADPwAENcM8Uw27y7bCQU8eedgTB8tzWu4/gtD6N18dJsEMt5sSGTqnJ1f8rSAV+aa8v/XbFScVRaLX9af6SUK+H93/ITx+LG8qr7+4WDnvK+/WnGx8RDIS2d/gzkpGR4VBihcFSCOPESUHU4PAM5ISWqFUdKzMhATI4nZpCJUlVA/8NZ1ABqcmIacloaYpSICoeSdk0a8RMBZUsRpcomaYg0EJPqGZRq0KhcVVJLN/KEKuHAm1UzKjSYxsn1IF6MeFhYlQGQHUbElOWEPbzYkhVpeU64qgMA) format("woff2");unicode-range:U+5A,U+179,U+17B}
+body:not(.pro){font-family:"Statki Hand","Patrick Hand","Comic Sans MS","Segoe Print",cursive}
 </style></head><body>
 <header><b id="top">Statki</b><button id="mode" aria-pressed="false"><i></i>Pro</button><button id="snd" aria-pressed="true" aria-label="Dźwięk"></button><button id="exit" hidden>Wyjdź</button></header>
 <main>
@@ -200,7 +203,7 @@ body.play{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction
  <p></p><button id="solo" class="main wide">Zagraj z komputerem</button><p></p><button id="new" class="main wide">Załóż grę na telefony</button>
  <label for="code">Masz kod od gospodarza?</label>
  <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div>
- <details><summary>Zasady</summary><ul class="rules"><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej.</li><li>Statki się nie stykają, także rogami.</li></ul></details>
+ <details><summary>Zasady</summary><ul class="rules"><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. W grze na trzech w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li>Statki się nie stykają, także rogami.</li></ul></details>
 </section>
 <section id="full" hidden><h2 id="fullT"></h2><p>Nowa osoba już nie dołączy. Poproś o założenie nowej gry na trzy osoby.</p><p>Grasz już w tej partii, ale na innym telefonie albo w innej przeglądarce? Wybierz swoje imię.</p><div id="fullB"></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
 <section id="lobby" hidden class="center"><h2>Zaproś graczy</h2>
@@ -225,17 +228,17 @@ body.play{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=27" async></script>
-<script src="mqtt.min.js?v=27"></script>
-<script src="net.js?v=27"></script>
-<script src="sound.js?v=27"></script>
-<script src="pro-sound.js?v=27"></script>
-<script src="pro.js?v=27"></script>
-<script src="desk.js?v=27"></script>
-<script src="rules.js?v=27"></script>
+<script src="qrcode.js?v=29" async></script>
+<script src="mqtt.min.js?v=29"></script>
+<script src="net.js?v=29"></script>
+<script src="sound.js?v=29"></script>
+<script src="pro-sound.js?v=29"></script>
+<script src="pro.js?v=29"></script>
+<script src="desk.js?v=29"></script>
+<script src="rules.js?v=29"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=27';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=29';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -277,8 +280,9 @@ const BOT='KOMP',solo=()=>code===BOT;   // kody gier nie zawierają litery O, wi
 // (kto zapisał skład, trzyma go u siebie; gdyby zapisały dwie osoby naraz, liczy się pierwsza po kolei)
 const line=r=>SEATS.map(s=>docs[s]?.lines?.['r'+r]).find(Boolean),now=()=>line(docs[seat]?.round)||docs.a||{};
 const inGame=()=>solo()?SEATS.filter(s=>docs[s]):SEATS.filter(s=>typeof now().start==='string'&&now().start.includes(s));
+// max: ile statków wolno zatopić w jednej kolejce; zapisane przy flotach, więc zaczęte wcześniej partie toczą się po staremu
 // trzy osoby: 10 x 20, floty losuje gra i trzyma je dokument gospodarza (deal); dwie osoby: 10 x 10, każdy ustawia sam
-const dealt=()=>inGame().length===3,ROWS=()=>dealt()?20:10,fleetOf=s=>dealt()?now().deal?.[s]:docs[s].fleet,newDeal=()=>{const f=dealFleets();return{a:plain(f[0]),b:plain(f[1]),c:plain(f[2])}};
+const dealt=()=>inGame().length===3,ROWS=()=>dealt()?20:10,fleetOf=s=>dealt()?now().deal?.[s]:docs[s].fleet,newDeal=()=>{const f=dealFleets();return{a:plain(f[0]),b:plain(f[1]),c:plain(f[2]),max:2}};
 const setRows=r=>{for(const k of ['enemy','own']){const s=screens[k];if(s&&s.rows!==r){s.rows=r;s.w=0;s.dirty=true}}};
 const myIdx=()=>inGame().indexOf(seat);
 const localRef=s=>({update:async d=>{docs[s]={...docs[s],...d};store.set('solo5',docs);botTurn()}});
@@ -347,7 +351,7 @@ function leave(){if(!solo()&&code)store.set('left',true);clearTimeout(botTimer);
 const ready=s=>docs[s]&&docs[s].round===docs[seat].round&&goodFleet(fleetOf(s),ROWS());
 function battle(lim){
   const ss=inGame();if(ss.length<2||!ss.every(ready))return null;const r=ROWS();
-  return (dealt()?replay:duel)(ss.map(fleetOf),ss.map(s=>goodShots(docs[s].shots,r)),(code.charCodeAt(0)+code.charCodeAt(1)+docs[seat].round)%ss.length,ss.map(s=>docs[s].quit),lim)
+  return (dealt()?replay:duel)(ss.map(fleetOf),ss.map(s=>goodShots(docs[s].shots,r)),(code.charCodeAt(0)+code.charCodeAt(1)+docs[seat].round)%ss.length,ss.map(s=>docs[s].quit),lim,dealt()?now().deal?.max||0:0)
 }
 
 // strzały widoczne na dużej planszy: na trzech wszystkie, na dwóch tylko moje
@@ -525,7 +529,7 @@ function askBox(key,title,text,buttons){
 }
 
 /* --- widok --- */
-const what=L=>{const n=L.sunk.length;
+const what=L=>{const n=L.sunk.length;if(L.full)return'drugi zatopiony, kolej dalej.';
   return (L.hit?'trafiony':'pudło')+(n?', zatopiony':'')+'.'};
 let net={online:false,away:[],servers:[]},netSince=Date.now();
 // kogo brakuje: tylko gracze, na których partia naprawdę czeka

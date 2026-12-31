@@ -20,7 +20,7 @@ Otwieranie `index.html` prosto z dysku wystarczy najwyżej do gry z komputerem. 
 
 **Dwie osoby:** każda ma swoją planszę 10 na 10 i sama ustawia statki.
 
-**Trzy osoby:** wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Własne są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek. Wygrywa ostatnia flota na wodzie.
+**Trzy osoby:** wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Własne są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek. W jednej kolejce można zatopić najwyżej dwa statki, potem strzela następna osoba. Wygrywa ostatnia flota na wodzie.
 
 Po partii każdy odpowiada, czy chce rewanż. Gdy z trzech osób jedna zrezygnuje, pozostałe grają dalej we dwoje.
 

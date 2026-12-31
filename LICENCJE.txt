@@ -21,6 +21,8 @@ QR Code Generator (qrcode.js): Copyright (c) 2009 Kazuhiko Arase, licencja MIT
 
 Patrick Hand (font-*.woff2)
 
+Litery Z, Ź i Ż w index.html to zmieniona wersja tego kroju pod nazwą Statki Hand, na tej samej licencji.
+
 Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
