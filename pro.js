@@ -167,13 +167,13 @@ const Pro = (() => {
       if (A) {   // mapa morska: głębie i warstwice
         const f = .5 + .2 * Math.sin(X * .55 + 1.3 * Math.sin(Y * .42)) + .17 * Math.sin(Y * .73 - X * .31 + 2) + .07 * Math.sin(X * 1.7 + Y * 1.1), b = f * 6, q = Math.abs(b - Math.round(b)), t = Math.floor(b) / 6, e = clamp(1 - q * u / 6 / .9) * .42;
         p = [0, 1, 2].map(k => A[0][k] + (A[1][k] - A[0][k]) * t + (A[2][k] - A[0][k]) * e + n * 9);
-      } else { const d = Math.hypot(X - .9 - cols / 2, Y - .9 - rows / 2) / (cols * .72), l = 1 - clamp(d) * .6, k = n * 4; p = [1 + 2 * l + k * .4, 5 + 11 * l + k, 3 + 6 * l + k * .6]; }
+      } else { const d = Math.hypot(X - .9 - cols / 2, Y - .9 - rows / 2) / (Math.min(cols, 10) * .72), l = 1 - clamp(d) * .6, k = n * 4; p = [1 + 2 * l + k * .4, 5 + 11 * l + k, 3 + 6 * l + k * .6]; }
       if (kind !== 'day') p = tone(...p);
       D[i] = p[0]; D[i + 1] = p[1]; D[i + 2] = p[2]; D[i + 3] = 255;
     }
     g.putImageData(im, 0, 0); g.setTransform(u, 0, 0, u, .9 * u, .9 * u);
     if (kind === 'day') { g.fillStyle = 'rgba(170,214,214,.5)'; g.font = '.2px sans-serif'; for (let i = 0; i < 26; i++) g.fillText(4 + Math.floor(hash(i, 1) * 60), hash(i, 2) * (cols - .4) + .1, hash(i, 3) * (rows - .3) + .25); }
-    else if (!A && rows > 5) { g.strokeStyle = C('rgba(120,255,170,.19)'); g.lineWidth = .024; for (const r of [2.5, 4.97]) { g.beginPath(); g.arc(cols / 2, rows / 2, r, 0, 7); g.stroke(); } }
+    else if (!A && rows > 5) { g.strokeStyle = C('rgba(120,255,170,.19)'); g.lineWidth = .024; g.beginPath(); rings(g, cols, rows); g.stroke(); }
     g.lineWidth = .024; g.strokeStyle = { day: 'rgba(205,232,232,.4)', map: C('rgba(110,220,150,.17)') }[kind] || C('rgba(100,235,150,.19)');
     for (let i = 0; i <= cols; i++) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, rows); g.stroke(); } for (let i = 0; i <= rows; i++) { g.beginPath(); g.moveTo(0, i); g.lineTo(cols, i); g.stroke(); }
     return c;
@@ -215,8 +215,11 @@ const Pro = (() => {
     if (radar && glare) { const b = halo(cv); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; for (let k = top ? glare * .55 : glare; k > .01; k--) { g.globalAlpha = Math.min(1, k); g.drawImage(b, 0, 0, cv.width, cv.height); } }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }
+  let still = false; const hold = v => { still = v; if (!v) scopes.forEach(s => s.dirty = true); };   // w czasie gestu dwoma palcami obraz tylko się skaluje, a ostry rysuje się po nim
   function light(v, h) { gain = v; glare = h; scopes.forEach(s => s.dirty = true); }
   /* ---------- ekran ---------- */
+  // okręgi radaru co 2,5 pola; na wysokiej planszy dochodzą większe, przycięte do jej boków, żeby wypełniały całą
+  function rings(g, C, R) { const wide = C > R, S = Math.min(C, R); for (const r of Math.max(C, R) > 10 ? [2.5, 4.97, 7.5, 9.97] : [2.5, 4.97]) { const a = (r * 2 > S ? Math.acos(S / 2 / r) : 0) + (wide ? Math.PI / 2 : 0), e = (wide ? 2 : 1) * Math.PI - a + (wide ? Math.PI / 2 * 0 : 0); for (const b of [0, Math.PI]) { g.moveTo(C / 2 + r * Math.cos(a + b), R / 2 + r * Math.sin(a + b)); g.arc(C / 2, R / 2, r, a + b, e + b); } } }
   const scopes = [], SWEEP = 9;
   // gęstość pikseli dużych ekranów: gdy telefon nie nadąża z klatkami, schodzi o stopień
   const DENSE = [2, 1.6, 1.3]; let grade = 0, beats = [], prev = 0;
@@ -232,7 +235,7 @@ const Pro = (() => {
     get radar() { return this.kind === 'radar'; }
     get look() { return red && this.kind === 'day' ? 'map' : this.kind; }
     live() { if (this.fx.length) return true; if (calm.matches) return false; if (this.radar || (this.kind === 'map' && this.d.ships.some(q => q.c !== 'sunk'))) return true; const m = this.d.marks; for (const i in m) if (m[i] === 'x' && !this.d.dead.has(+i)) return true; return this.d.ships.some(q => performance.now() - q.at < 7000); }
-    size() { const w = Math.round(this.cv.clientWidth * Math.min(this.rows > 10 ? DENSE[grade] : 2, devicePixelRatio || 1)); if (!w) return false; if (w !== this.w) { this.w = w; this.cv.width = w; this.cv.height = Math.round(w * (this.rows + .95) / (this.cols + .95)); this.bg = backdrop(w, this.look, this.cols, this.rows); this.u = w / (this.cols + .95); this.dirty = true; } return true; }
+    size() { if (still && this.w) return true; const w = Math.round(Math.min(this.rows > 10 ? 1000 : 1500, this.cv.clientWidth * Math.min(Math.max(this.rows, this.cols) > 10 ? DENSE[grade] : 2, devicePixelRatio || 1))); if (!w) return false; if (w !== this.w) { this.w = w; this.cv.width = w; this.cv.height = Math.round(w * (this.rows + .95) / (this.cols + .95)); this.bg = backdrop(w, this.look, this.cols, this.rows); this.u = w / (this.cols + .95); this.dirty = true; } return true; }
     // blask po przejściu promienia radaru
     boost(x, y, T) { if (!this.radar || calm.matches) return 0; const a = (Math.atan2(y - this.rows / 2, x - this.cols / 2) / 6.2832 + 1.25) % 1, d = ((T / SWEEP - a) % 1 + 1) % 1; return Scope.wake(d); }
     // wrak pod wiązką: d to część obrotu od przejścia wiązki; jaśnieje razem z miękkim czołem poświaty, trzyma pełną jasność i powoli gaśnie
@@ -317,7 +320,7 @@ const Pro = (() => {
       this.g = main;
       if (gain || glare && this.radar) lift(this.cv, main, top, a => {
         main.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); main.globalAlpha = a; main.strokeStyle = tint('#6bff9e'); main.lineWidth = .024; main.beginPath();
-        for (let i = 0; i <= C; i++) { main.moveTo(i, 0); main.lineTo(i, R); } for (let i = 0; i <= R; i++) { main.moveTo(0, i); main.lineTo(C, i); } if (this.radar && R > 5) for (const r of [2.5, 4.97]) { main.moveTo(C / 2 + r, R / 2); main.arc(C / 2, R / 2, r, 0, 7); } main.stroke();
+        for (let i = 0; i <= C; i++) { main.moveTo(i, 0); main.lineTo(i, R); } for (let i = 0; i <= R; i++) { main.moveTo(0, i); main.lineTo(C, i); } if (this.radar && R > 5) rings(main, C, R); main.stroke();
       }, this.radar);
       if (top) { main.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); frames(main); main.globalAlpha = 1; }   // obwódki po rozjaśnieniu, żeby nie zalały statków
       if (ours.size) {   // własne statki na samym końcu, bo rozjaśnianie barwi wszystko na zielono albo czerwono
@@ -393,7 +396,7 @@ const Pro = (() => {
   let scorch; const blob0 = () => scorch ??= blob([[0, 'rgba(4,14,8,.95)'], [.45, 'rgba(6,18,10,.7)'], [1, 'rgba(6,18,10,0)']]);
 
   let on = false, raf = 0;
-  function loop(now) { raf = on ? requestAnimationFrame(loop) : 0; for (const s of scopes) if (s.dirty || (now - s.last > (s.radar ? 30 : 45) && s.live())) { if (s.radar && s.rows > 10 && s.cv.clientWidth) pace(now); s.draw(now); } }
+  function loop(now) { raf = on ? requestAnimationFrame(loop) : 0; for (const s of scopes) if (s.dirty || (now - s.last > (s.radar ? 30 : 45) && s.live())) { if (s.radar && Math.max(s.rows, s.cols) > 10 && s.cv.clientWidth) pace(now); s.draw(now); } }
   function enable(v) { on = v; if (v) { scopes.forEach(s => s.dirty = true); if (!raf) raf = requestAnimationFrame(loop); } }
   function hue(v) { red = v; for (const k in sprites) if (!k.endsWith('day')) delete sprites[k]; for (const k in echoes) delete echoes[k]; puff = scorch = null; scopes.forEach(q => { q.w = 0; q.dirty = true; }); }
   addEventListener('resize', () => scopes.forEach(s => s.dirty = true));
@@ -497,5 +500,5 @@ const Pro = (() => {
     return { get isConnected() { return cv.isConnected; }, getBoundingClientRect() { const t = clamp((performance.now() - t0) / o.ms), p = pos(t), h = head(t), z = 15 * o.size(t); return { left: p.x - Math.cos(h) * z, top: p.y - Math.sin(h) * z, width: 0, height: 0 }; } };
   }
   const icon = (n, mode) => sprite(n, 0, mode).toDataURL();
-  return { Scope, enable, hue, light, metal, gun, shot, icon, get on() { return on; }, get calm() { return calm.matches; } };
+  return { Scope, enable, hue, hold, light, metal, gun, shot, icon, get on() { return on; }, get calm() { return calm.matches; } };
 })();
