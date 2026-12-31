@@ -51,7 +51,7 @@ label{display:block;margin:10px 0 4px}
 .sunk .hull{fill:#c3c7cf;stroke:#777d89}.sunk .deck{fill:#dfe1e6;stroke:#777d89}.sunk .x,.x.dead{stroke:#6a707c}.x.dead{stroke-width:.09}
 .sunk>g{transform-box:fill-box;transform-origin:center;transform:scale(.93);opacity:.8}
 .smoke{fill:#6f7685;opacity:.3}.flame{transform-box:fill-box;transform-origin:50% 100%}
-.ghost .hull{fill:#e3f7e6;stroke:#1f9d4d;stroke-width:.13}.ghost .deck{stroke:#1f9d4d}@media(prefers-reduced-motion:no-preference){.ghost{animation:blink 1.2s ease-in-out infinite}@keyframes blink{0%,45%{opacity:1}65%,85%{opacity:.25}}}
+.ghost .hull{fill:#fbd3d3;stroke:#d3222c;stroke-width:.13}.ghost .deck{stroke:#d3222c}@media(prefers-reduced-motion:no-preference){.ghost{animation:blink 1.2s ease-in-out infinite}@keyframes blink{0%,45%{opacity:1}65%,85%{opacity:.25}}}
 .x{stroke:var(--red);stroke-width:.13;stroke-linecap:round;fill:none}.o{fill:var(--ink)}.n{fill:#a3b4de}
 .last{fill:#ffe45c;fill-opacity:.75}.aim{fill:none;stroke:var(--red);stroke-width:.09}
 .board svg *{outline:none!important}.cell{fill:transparent}.can .cell{cursor:crosshair}.cell:focus-visible{outline:none;stroke:var(--red);stroke-width:.1}
@@ -174,13 +174,13 @@ background:var(--metal),linear-gradient(97deg,#23292c,#434b50 17%,#2d3337 31%,#5
 <div id="fx" aria-hidden="true"></div>
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=20" async></script>
-<script src="mqtt.min.js?v=20"></script>
-<script src="net.js?v=20"></script>
-<script src="sound.js?v=20"></script>
+<script src="qrcode.js?v=21" async></script>
+<script src="mqtt.min.js?v=21"></script>
+<script src="net.js?v=21"></script>
+<script src="sound.js?v=21"></script>
 <script src="pro-sound.js"></script>
-<script src="pro.js?v=20"></script>
-<script src="desk.js?v=20"></script>
+<script src="pro.js?v=21"></script>
+<script src="desk.js?v=21"></script>
 <script>
 {
 const LINK=location.origin+location.pathname;   // adres tej strony, używany w QR i linku
@@ -489,7 +489,7 @@ function render(){
   const what=L&&(L.sunk?'trafiony, zatopiony':L.hit?'trafiony':'pudło');
   $('b2').textContent=over&&pending(m,o)?`Czekamy, co odpowie ${on}.`
     :!L?'Pierwszy strzał w tej partii.':`${L.p===me?'Twój strzał':on} ${spot(L.i)}: ${what}.${L.hit&&!over?(L.p===me?' Strzelasz dalej.':' Strzela dalej.'):''}`;
-  if(done&&b.winner!==me&&!pending(m,o))$('b2').textContent='W jasnej obwódce widać statki, których nie udało Ci się zatopić.';
+  if(done&&b.winner!==me&&!pending(m,o))$('b2').textContent=`${pro?'W jasnej obwódce':'Na czerwono'} widać statki, których nie udało Ci się zatopić.`;
   const focus=document.activeElement?.dataset?.i;
   $('enemy').className='board'+(mine&&!laying?' can':'');
   const sinkAt=(p,k)=>L&&L.sunk&&L.p===p&&L.k===k?sunkAt:0;
