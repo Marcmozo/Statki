@@ -13,7 +13,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.instal
 window.nowsza = async before => {
   try {
     const r = await fetch('wersja.txt?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(3000) }), v = r.ok ? (await r.text()).trim() : '';
-    if (!/^\d+$/.test(v) || +v <= 51) return false;
+    if (!/^\d+$/.test(v) || +v <= 52) return false;
     const [w, t] = (sessionStorage.getItem('statki.nowa') || '').split('/'); if (w === v && Date.now() - t < 120000) return false;
     if (before && !before()) return false;
     sessionStorage.setItem('statki.nowa', v + '/' + Date.now());
@@ -301,9 +301,12 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
 .waska,.waska *{font-family:"Statki Waska","Patrick Hand",cursive}.pro .waska,.pro .waska *{font-family:"Saira Condensed","Saira Semi Condensed",sans-serif}
 /* ogonki liter j, p, ę w napisach pod planszą nie mogą chować się pod polem niżej */
 .mini .low h3,.pro.mini .low h3{position:relative;z-index:2;padding-bottom:4px;margin-bottom:-4px}.mini:not(.tall) .low>div:first-child h3,.pro.mini:not(.tall) .low>div:first-child h3{margin-bottom:-2px}
-/* „Gram dalej” w pytaniu do nieaktywnego gracza: obramówka miga raz na sekundę, także przy wyłączonych animacjach w telefonie, bo ma zwrócić uwagę */
-#box button.blink{position:relative;outline:none;margin:6px 0 4px;--ring:var(--red)}.pro #box button.blink{--ring:#ffc83d}.pro.red #box button.blink{--ring:#ff6a55}
-#box button.blink::after{content:"";position:absolute;inset:-9px;border:4px solid var(--ring);border-radius:16px;pointer-events:none;animation:blink 1s linear infinite}@keyframes blink{0%,50%{opacity:1}60%,90%{opacity:.08}100%{opacity:1}}
+/* Gdy został tylko jeden sensowny przycisk („Gram dalej”, „Wyjdź do menu” po odmowie rewanżu), czerwona obramówka miga raz na sekundę,
+   także przy wyłączonych animacjach w telefonie, bo ma zwrócić uwagę. Obrys nie zmienia układu i zmienia się tylko dwa razy na sekundę. */
+button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--ring);outline-offset:3px;animation:wskaz 1s step-end infinite!important}.pro button.blink{--ring:#ff4a38}.pro.red button.blink{--ring:#ff6a55}
+/* telefon poziomo: wąski przycisk, więc napis w dwóch wierszach zamiast wielokropka */
+@media(orientation:landscape){.mini.long #again.blink{white-space:normal;text-overflow:clip}.mini.long #again.blink small{display:none}}
+#box button.blink{margin:6px 0 4px;outline-offset:5px}@keyframes wskaz{0%{outline-color:var(--ring)}60%{outline-color:transparent}}
 /* ekran dla gościa z linku: imię i jeden przycisk */
 #guest,#allmenu{display:none}.guest #guest{display:block;text-align:center;margin:14px 0 4px}#guest h2{margin:0;font-size:30px;line-height:1.15}#guest p{margin:4px 0 0;font-size:19px}
 .guest #home .pick2,.guest #resume,.guest #solo,.guest #new,.guest #home label[for=code],.guest #code,.guest #pulpit,.guest #home details,.guest #home p:empty{display:none}.guest:not(.play):not(.mini) #mode{display:none}
@@ -357,17 +360,17 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 <div id="wait" role="alert" hidden><div class="sheet"><h2 id="waitT"></h2><p id="waitP"></p></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=51" async></script>
-<script src="mqtt.min.js?v=51"></script>
-<script src="net.js?v=51"></script>
-<script src="sound.js?v=51"></script>
-<script src="pro-sound.js?v=51"></script>
-<script src="pro.js?v=51"></script>
-<script src="desk.js?v=51"></script>
-<script src="rules.js?v=51"></script>
+<script src="qrcode.js?v=52" async></script>
+<script src="mqtt.min.js?v=52"></script>
+<script src="net.js?v=52"></script>
+<script src="sound.js?v=52"></script>
+<script src="pro-sound.js?v=52"></script>
+<script src="pro.js?v=52"></script>
+<script src="desk.js?v=52"></script>
+<script src="rules.js?v=52"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=51';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=52';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -458,7 +461,7 @@ async function enter(c,quiet){
   $('fullT').textContent=d.a.start?`Ta gra już się zaczęła${d.a.start.length===2?' w dwie osoby':''}`:`W tej grze są już ${places(d.a).length===2?'dwie':'trzy'} osoby`;
   $('fullB').replaceChildren(...SEATS.filter(s=>d[s]&&d[s].dev&&(!d.a.start||d.a.start.includes(s))).map(s=>{const b=document.createElement('button');b.textContent=String(d[s].name||'Gracz '+(SEATS.indexOf(s)+1)).slice(0,14);
     b.onclick=()=>act(async()=>{await db.doc(`games/${c}/p/${s}`).update({dev});code=c;seat=s;listen()});return b}));
-  show('full')
+  $('back').classList.toggle('blink',!$('fullB').firstChild);show('full')
 }
 function listen(){
   if(unsub)unsub();docs={};stale=true;aim=-1;lastTurn=null;store.set('game',code);store.set('left',false);fromLink('');try{location.hash=code}catch{}
@@ -634,10 +637,21 @@ function victory(b,late){
     winTimer=setTimeout(()=>{$('out').hidden=true;if(!ok())return;asked=key;if(!vote(seat))askAgain();render()},3800)},late&&dealt()?3600:300)
 }
 // kto już zdecydował; odświeża się, dopóki okienko jest otwarte
+// do rewanżu potrzeba dwóch chętnych; gdy już ich nie będzie, zostaje tylko wyjście
+const few=()=>{const v=votes();return v.yes.length+v.wait.length<2};
 const voteText=()=>{const v=votes(),o=l=>l.filter(s=>s!==seat).map(nameOf),y=o(v.yes),n=o(v.no),w=o(v.wait);
-  return solo()?'':[y.length&&`Rewanżu chce: ${y.join(', ')}.`,n.length&&`Nie chce: ${n.join(', ')}.`,w.length&&`Jeszcze nie wiadomo: ${w.join(', ')}.`,inGame().length===3&&(n.length?'We dwoje zagracie na 10 na 10 i każdy ustawi statki po swojemu.':'Jeśli ktoś zrezygnuje, pozostali zagrają na 10 na 10 i sami ustawią statki.')].filter(Boolean).join(' ')};
+  return solo()?'':[y.length&&`Rewanżu chce: ${y.join(', ')}.`,n.length&&`Nie chce: ${n.join(', ')}.`,w.length&&`Jeszcze nie wiadomo: ${w.join(', ')}.`,inGame().length===3&&!few()&&(n.length?'We dwoje zagracie na 10 na 10 i każdy ustawi statki po swojemu.':'Jeśli ktoś zrezygnuje, pozostali zagrają na 10 na 10 i sami ustawią statki.')].filter(Boolean).join(' ')};
 const setVote=v=>act(()=>tryTwice(()=>ref(seat).update({again:v*(docs[seat].round+1)})));
-function askAgain(){askBox('again','Chcesz rewanż?',voteText(),[['Tak, gramy',()=>{askBox('',1);setVote(1)},true],['Nie, wychodzę',()=>{askBox('',1);quitGame()}],['Najpierw obejrzę planszę',()=>askBox('',1)]])}
+// Kto chce rewanżu, a nie ma już z kim grać, dostaje okienko z jednym wyjściem. Gdy na trzy osoby odmówi jedna, pozostali widzą, kto to.
+let askedFew=false,toldNo='';
+const refused=()=>{const n=votes().no.filter(s=>s!==seat).map(nameOf);return n.join(' i ')+(n.length>1?' nie chcą rewanżu.':' nie chce rewanżu.')};
+function refusals(){if(solo()||!votes().no.some(s=>s!==seat))return;
+  if(few()){if(vote(seat)>0&&boxFor!=='again')askAgain();return}
+  if(toldNo!==seenKey){toldNo=seenKey;if(boxFor!=='again')toast(refused()+(!votes().wait.length?' Zagracie we dwoje.':' Możecie zagrać we dwoje.'))}}
+function askAgain(){askedFew=few();
+  if(askedFew)$('toast').hidden=true;
+  if(askedFew)return askBox('again','Rewanżu nie będzie',refused(),[['Wyjdź z gry',()=>{askBox('',1);quitGame()},true]]);
+  askBox('again','Chcesz rewanż?',voteText(),[['Tak, gramy',()=>{askBox('',1);setVote(1)},true],['Nie, wychodzę',()=>{askBox('',1);quitGame()}],['Najpierw obejrzę planszę',()=>askBox('',1)]])}
 const lastWord=d=>act(async()=>{try{await tryTwice(()=>ref(seat).update(d));await db.flush?.()}catch{}leave()});   // ostatni zapis musi zdążyć wyjść, zanim telefon się rozłączy
 const quitGame=()=>solo()?leave():lastWord({again:-(docs[seat].round+1)});
 // Zwraca liczbę strzałów, które wolno już pokazać; nowy strzał najpierw leci.
@@ -724,7 +738,7 @@ let boxFor='';
 function askBox(key,title,text,buttons){
   if(boxFor===key||(boxFor==='restart'&&key===''&&title!==1))return;boxFor=key;$('box').hidden=!key;if(!key)return;
   $('boxT').textContent=title;$('boxP').textContent=text;
-  $('boxB').replaceChildren(...buttons.map(([label,run,main])=>{const b=document.createElement('button');b.textContent=label;b.className=main?'main wide':'wide';b.onclick=run;return b}));
+  $('boxB').replaceChildren(...buttons.map(([label,run,main],_,all)=>{const b=document.createElement('button');b.textContent=label;b.className=(main?'main wide':'wide')+(all.length<2?' blink':'');b.onclick=run;return b}));
   $('boxB').firstChild.focus()
 }
 
@@ -741,7 +755,7 @@ function panel(kind,name,second,left,lost){
   $('wait').hidden=kind!=='away';if(kind!=='mine'&&boxFor==='idle')askBox('',1);if(!kind)return;
   const t=`<b class="count">${left}</b>`+(kind==='mine'?second?'Gdy czas minie, odpadniesz z gry.':'Gdy czas minie, stracisz kolejkę.':lost?'Brak połączenia z tym graczem.':'');
   if(kind==='away'){const h=`${name} ${second?'odpadnie z gry':'straci kolejkę'} za`;if($('waitT').textContent!==h)$('waitT').textContent=h;if($('waitP').innerHTML!==t)$('waitP').innerHTML=t;return}
-  if(boxFor!=='idle'){askBox('idle',name?`${name}, grasz dalej?`:'Grasz dalej?','',[['Gram dalej',still,true]]);$('boxB').firstChild.classList.add('blink');try{navigator.vibrate?.([200,120,200])}catch{}}
+  if(boxFor!=='idle'){askBox('idle',name?`${name}, grasz dalej?`:'Grasz dalej?','',[['Gram dalej',still,true]]);try{navigator.vibrate?.([200,120,200])}catch{}}
   if($('boxP').innerHTML!==t)$('boxP').innerHTML=t
 }
 const note=(k,d)=>{if(sentFor===k)return;sentFor=k;tryTwice(()=>ref(seat).update(d)).catch(()=>sentFor='')};
@@ -806,7 +820,7 @@ function render(){
     $('fire').hidden=false;$('fire').disabled=true;$('fire').textContent='Czekamy na graczy';$('fire').classList.remove('pick');$('again').hidden=true;return}
   const L=b.last,mine=!over&&!flying&&b.turn===me;
   let late=!$('out').hidden;b.gone.forEach((g,p)=>{if(g&&!told.has(p)){told.add(p);late=true;setTimeout(()=>announce([p],end))}});
-  if(done)victory(b,late);if(boxFor==='again')$('boxP').textContent=voteText();
+  if(done)victory(b,late);if(boxFor==='again'){if(few()!==askedFew){askBox('',1);askAgain()}$('boxP').textContent=askedFew?refused():voteText()}if(done&&asked===seenKey)refusals();
   if(!mine||sea(b)[aim]||around(b).has(aim))aim=-1;
   if(mine&&lastTurn===false){try{navigator.vibrate?.(120)}catch{}}
   lastTurn=mine;
@@ -840,17 +854,17 @@ function render(){
   $('fire').innerHTML=!b.alive[me]?'Oglądasz grę':!mine?'Czekaj na swoją kolej':stale?'Łączenie…':aim<0?'Wybierz pole':`Ognia! ${spot(aim)}`;
   $('fire').classList.toggle('pick',mine&&aim<0&&!stale);
   // ten sam przycisk: w czasie oglądania zaznacza rewanż, po partii pyta o niego, potem pokazuje, na kogo czekamy
-  const v=votes(),my=vote(seat),few=v.yes.length+v.wait.length<2,list=v.wait.map(nameOf).join(', ');
-  againDo=!end?()=>setVote(my>0?0:1):few?quitGame:my<=0?askAgain:v.yes.length>1&&v.wait.length?()=>act(()=>nextGame(v.yes)):null;
-  $('again').hidden=end?!done:b.alive[me];$('again').disabled=busy||stale||!againDo;$('again').setAttribute('aria-pressed',!end&&my>0);
-  $('again').innerHTML=!end?(my>0?'Rewanż zaznaczony ✓<small>Oglądasz dalej</small>':'Chcę rewanżu<small>Oglądasz dalej</small>'):few?'Wyjdź do menu<small>Nikt więcej nie chce rewanżu</small>':my<=0?'Rewanż?':solo()||!v.wait.length?'Zaczynamy…':againDo?`Gramy bez czekania<small>Nie wiadomo: ${esc(list)}</small>`:`Czekamy: ${esc(list)}`;
+  const v=votes(),my=vote(seat),none=few(),list=v.wait.map(nameOf).join(', ');
+  againDo=!end?()=>setVote(my>0?0:1):none?quitGame:my<=0?askAgain:v.yes.length>1&&v.wait.length?()=>act(()=>nextGame(v.yes)):null;
+  $('again').hidden=end?!done:b.alive[me];$('again').disabled=busy||stale||!againDo;$('again').setAttribute('aria-pressed',!end&&my>0);$('again').classList.toggle('blink',!!end&&none);
+  $('again').innerHTML=!end?(my>0?'Rewanż zaznaczony ✓<small>Oglądasz dalej</small>':'Chcę rewanżu<small>Oglądasz dalej</small>'):none?'Wyjdź do menu<small>Nikt więcej nie chce rewanżu</small>':my<=0?'Rewanż?':solo()||!v.wait.length?'Zaczynamy…':againDo?`Gramy bez czekania<small>Nie wiadomo: ${esc(list)}</small>`:`Czekamy: ${esc(list)}`;
 }
 function lobby(){
   show('lobby');$('bigcode').textContent=code;qr();
   const all=places(docs.a),here=all.filter(s=>docs[s]),host=seat==='a',miss=all.length-here.length;
   $('people').innerHTML=all.map((s,k)=>docs[s]?`<li class="in"><b>${esc(nameOf(s))}</b><span>${s==='a'?'gospodarz':'w grze'}${s===seat?' (Ty)':''}</span></li>`:`<li><i>Czekamy na gracza…</i></li>`).join('');
   $('start').hidden=!host;$('start').disabled=busy||stale||here.length<2;$('start').textContent=here.length<2?'Czekamy na graczy':miss?'Zacznij w dwie osoby':'Rozpocznij grę';
-  $('invite').hidden=!navigator.share||!miss;
+  $('start').classList.toggle('blink',!miss&&!$('start').disabled);$('invite').hidden=!navigator.share||!miss;
   $('lobbyP').textContent=host?(!miss?'Wszyscy są. Można zaczynać.':here.length<2?`To gra na ${all.length} osoby.`:'Czekamy na trzecią osobę. Możesz też zacząć bez niej.'):`Grę rozpocznie ${nameOf('a')}.`
 }
 new MutationObserver(()=>{if(pro)Desk.change()}).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true,characterData:true});
