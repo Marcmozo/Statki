@@ -29,11 +29,12 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
     cv.addEventListener('webglcontextlost', () => { gl = null; });
   }
   // mapa załamań: ramki ekranów, przyciski, pierścień działa
-  const PARTS = [['.scr', 9, 0], ['#banner', 7, 0], ['#left', 5, 0], ['header', 0, 1], ['.low h3', 2, .5], ['button', 5, .5]];
-  function rects() { const y = scrollY, out = []; for (const [q, w, m] of PARTS) document.querySelectorAll('body.pro ' + q).forEach(e => { const r = Lupa.flat(e); if (r.width && !e.closest('#box,.mini #banner,.long #banner,.long .battery')) out.push([Math.round(r.left), Math.round(r.top + y), Math.round(r.width), Math.round(r.height), w, m]); }); return out; }
+  const PARTS = [['.scr', 9, 0], ['#banner', 7, 0], ['#left', 5, 0], ['header', 0, 1], ['.low h3', 2, .5], ['button', 5, .5], ['#who span', 3, -1], ['#banner', 3, -1]];   // -1: ciemna tabliczka wpuszczona w metal
+  // na jasnej ramce listy błysk by zginął, więc w zielonej zachodzi na ciemne tło tuż za nią, tak jak przy mapce; w czerwonej zostaje na metalu
+  function rects() { const y = scrollY, out = []; for (const [q, w, m] of PARTS) document.querySelectorAll('body.pro ' + q).forEach(e => { const r = Lupa.flat(e); if (r.width && !e.closest('#box') && (q !== '#banner' || e.matches('.mini #banner') === (m < 0))) out.push([Math.round(r.left), Math.round(r.top + y), Math.round(r.width), Math.round(r.height), q === '#left' && !dark ? 9 : w, m]); }); return out; }
   const clampTex = () => { for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
   function relief() {
-    const g = mount && Lupa.flat(mount); spot = g?.width && !mount.closest('.long') ? [Math.round(g.left) + 42, Math.round(g.top + scrollY) + 42] : null;
+    const g = mount && Lupa.flat(mount); spot = g?.width ? [Math.round(g.left) + 42, Math.round(g.top + scrollY) + 42] : null;
     const R = rects(), W = document.documentElement.clientWidth, H = Math.max(innerHeight, Lupa.k > 1 ? document.body.offsetHeight : document.documentElement.scrollHeight), s = JSON.stringify([R, W, H, spot]); if (s === sig) return; sig = s; size = [W, H];
     const D = new Uint8Array(W * H * 4); for (let i = 0; i < D.length; i += 4) { D[i] = D[i + 1] = 128; D[i + 2] = 255; D[i + 3] = 255; }
     const set = (x, y, nx, ny, m) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; D[i] = 128 + nx * 120; D[i + 1] = 128 + ny * 120; D[i + 2] = m; };
@@ -45,7 +46,7 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
         const cx = Math.max(rad - x - .5, x + .5 - (w - rad), 0), cy = Math.max(rad - y - .5, y + .5 - (h - rad), 0), corner = cx > 0 && cy > 0;
         const dx = Math.min(x + .5, w - x - .5), dy = Math.min(y + .5, h - y - .5), d = corner ? rad - Math.hypot(cx, cy) : Math.min(dx, dy); if (d < 0) continue;
         let nx = 0, ny = 0; const sx = x < w / 2 ? -1 : 1, sy = y < h / 2 ? -1 : 1; if (corner) { const l = Math.hypot(cx, cy) || 1; nx = sx * cx / l; ny = sy * cy / l; } else if (dx < dy) nx = sx; else ny = sy;
-        let k = 0, m = 255; if (inner) { k = d < b ? .95 * (1 - d / b) : 0; m = 128; if (h > 30) { set(X + x, Y + y, nx * k + .1 * (2 * x / w - 1), ny * k + .16 * (2 * y / h - 1), m); continue; } } else if (d < 2.5) k = .85; else if (d < b - 3) k = .16 * (1 - 2 * (d - 2.5) / (b - 5.5)); else if (d < b) k = -.8; else { m = 0; }
+        let k = 0, m = 255; if (inner < 0) { k = d < b ? -.85 : 0; m = d < b ? 255 : 0; } else if (inner) { k = d < b ? .95 * (1 - d / b) : 0; m = 128; if (h > 30) { set(X + x, Y + y, nx * k + .1 * (2 * x / w - 1), ny * k + .16 * (2 * y / h - 1), m); continue; } } else if (d < 2.5) k = .85; else if (d < b - 3) k = .16 * (1 - 2 * (d - 2.5) / (b - 5.5)); else if (d < b) k = -.8; else { m = 0; }
         set(X + x, Y + y, nx * k, ny * k, m);
       }
       if (!inner) for (let y = b; y < h - b; y++) for (let x = b + 2; x < w - b - 2; x++) { const i = ((Y + y) * W + X + x) * 4; if (i >= 0 && i < D.length) { D[i] = D[i + 1] = 128; D[i + 2] = 0; } }
@@ -60,7 +61,7 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
   // Długa plansza zasłania prawie cały pulpit, więc w czasie strzałów i przewijania wystarcza mniej punktów i co druga klatka; pełna ostrość wraca, gdy nic się nie rusza.
   let drawn = 0, rest = 0, moved = false; const long = () => document.body.classList.contains('long');
   function draw(now, quick) {
-    const W = document.documentElement.clientWidth, H = innerHeight, dpr = quick ? .6 : Math.min(1.5, devicePixelRatio || 1), w = Math.round(W * dpr), h = Math.round(H * dpr);
+    const W = document.documentElement.clientWidth, H = innerHeight, dpr = quick ? 1 : Math.min(1.5, devicePixelRatio || 1), w = Math.round(W * dpr), h = Math.round(H * dpr);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
     // stałe światło: lampa nad pulpitem z lewej u góry
     const L = [W * .3, -70, 230, 1.5], K = (dark ? [.022, .014, .012] : [.4, .44, .47]).map(v => v * lamp), y0 = scrollY;
@@ -78,7 +79,7 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
   function follow(el, c, ms, power = 2.4) { const t = performance.now(); lights.push({ c, end: t + ms, at: n => { const r = Lupa.flat(el), p = Math.min(1, (n - t) / ms); return el.isConnected ? [r.left + r.width / 2, r.top + r.height / 2, 26 + 62 * Math.sin(Math.PI * p), power * (.85 + .15 * Math.sin(n * .09))] : null; } }); wake(); }
   function flash(x, y, c, power, ms, delay = 0, z = 45) { const t = performance.now() + delay; lights.push({ c, end: t + ms, at: n => n < t ? null : [x, y, z, power * Math.min(1, (n - t) / 40) * Math.pow(1 - (n - t) / ms, 1.6)] }); wake(); }
   function level(v) { lamp = v; wake(); }
-  function night(v) { dark = v; wake(); }   // zaciemnienie: gaśnie lampa nad pulpitem, zostaje światło strzałów
+  function night(v) { dark = v; change(); }   // zaciemnienie: gaśnie lampa nad pulpitem, zostaje światło strzałów
   addEventListener('resize', change); addEventListener('scroll', () => { moved = true; wake(); }, { passive: true }); document.fonts?.ready.then(change);
   return { gun, spin, level, enable, night, change, follow, flash };
 })();
