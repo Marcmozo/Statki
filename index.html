@@ -3,7 +3,7 @@
 <title>Statki</title>
 <meta name="description" content="Gra w statki na dwa albo trzy telefony, albo z komputerem.">
 <link rel="icon" href="icon.svg">
-<link rel="manifest" href="manifest.webmanifest?v=69">
+<link rel="manifest" href="manifest.webmanifest?v=70">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
 <meta name="theme-color" content="#000000">
 <script>try{if(localStorage["statki.pro"]==="false")document.querySelector("meta[name=theme-color]").content="#1d2f96"}catch{}</script>
@@ -18,7 +18,7 @@ window.nowsza = async (before, known, wait) => {
   try {
     const r = await fetch('wersja.txt?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(wait ? 10000 : 5000) }), v = r.ok ? (await r.text()).trim() : '';
     if (!/^\d+$/.test(v)) return miss();
-    if (+v <= 69) return false;
+    if (+v <= 70) return false;
     n = +v;
     const [w, t] = (sessionStorage.getItem('statki.nowa') || '').split('/'); if (w === v && Date.now() - t < 120000) return miss();
     if (before && !before()) return false;
@@ -230,7 +230,7 @@ body.mini{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;f
 .mini #banner strong{display:none;font-size:calc(17px*var(--sq,1));line-height:22px}.mini #banner.loud strong{display:inline;color:var(--red)}.mini #banner.loud.mine strong{color:inherit}.mini #banner.loud strong::after{content:" "}.mini #banner span{display:inline;font-size:calc(16px*var(--sq,1))}
 .pro.red.mini #banner{color:#c98275}
 .mini #sEnemy{flex:none;width:var(--fw)}.mini #roll{aspect-ratio:10.95/var(--rows,10.95);overflow:hidden}.mini.long{--rows:20.95}.mini .cols{top:0}
-.mini #game>.battery{order:2;position:relative;margin:auto -8px 0;padding:3px 12px 4px;left:auto;bottom:auto}
+.mini #game>.battery{order:2;position:relative;margin:4px -8px 0;padding:3px 12px 4px;left:auto;bottom:auto}
 .mini .low{order:1;margin:0;flex:none}.mini .low h3,.pro.mini .low h3{display:block;margin:0;padding:0;font-size:15px;font-weight:400;line-height:16px;text-align:center;background:none;box-shadow:none}
 .pro.mini:not(.red) .low h3{color:#e6ece8}
 .mini #left div{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:0}.mini #left span{display:none}.mini #left span:first-child{display:block;flex:none}.mini .cnt{display:block;font-size:21px;line-height:1;font-weight:400}.pro.mini .cnt{font-size:18px;font-weight:600;color:#cfe9d8}.pro.red.mini .cnt{color:#ff9d8c}
@@ -243,7 +243,7 @@ body.mini{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;f
 /* trzy osoby: liczniki i jasność w wolnym pasku z boku wysokiej planszy */
 .mini.tall #game{display:grid;grid-template-columns:var(--fw) 66px;grid-template-rows:auto 22px auto 1fr;gap:5px 8px;justify-content:center}
 .mini.tall #who,.mini.tall #banner{grid-column:1/-1;justify-self:center;width:calc(var(--cwk) - 16px)}
-.mini.tall #game>.battery{grid-column:1/-1;grid-row:4;justify-self:center;align-self:end;width:var(--cwk);margin:0}
+.mini.tall #game>.battery{grid-column:1/-1;grid-row:4;justify-self:center;align-self:start;width:var(--cwk);margin:0}.mini.tall #game>.battery,.pro.mini.tall #game>.battery,.pro.red.mini.tall #game>.battery{background:none;box-shadow:none}
 .mini.tall .low{grid-column:2;grid-row:3;display:block}.mini.tall #sEnemy{grid-column:1;grid-row:3;align-self:start}
 .mini.tall .low>div:last-child{height:100%;display:flex;flex-direction:column;align-items:center;padding:6px 0 0}
 .mini.tall .low h3{white-space:normal;font-size:14px;line-height:1.05}.pro.mini.tall .low h3{font-size:12.500px}
@@ -334,6 +334,9 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
 /* Gra wygląda tak samo w jasnym i ciemnym trybie telefonu. Strona mówi przeglądarce, że sama obsługuje tryb ciemny (tu i w <meta name="color-scheme">),
    bo wtedy przeglądarki nie przyciemniają jej po swojemu. Wszystkie kolory gra i tak ustawia sama, także w klasycznej. */
 :root,body,body.pro{color-scheme:dark}@media(prefers-color-scheme:dark){:root{color-scheme:dark}}
+
+/* armata i przycisk stoją zaraz pod flotą, a dół ekranu z zaokrąglonymi rogami zostaje pusty */
+.corner main,.corner.mini main,.corner.snug main{padding-bottom:18px}
 </style></head><body>
 <header><b id="top">Statki</b><button id="mode" aria-pressed="false"><i></i>Pro</button><button id="snd" aria-pressed="true" aria-label="Dźwięk"></button><button id="exit" hidden>Wyjdź</button></header>
 <main>
@@ -356,7 +359,7 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
  <label for="code">Masz kod od gospodarza?</label>
  <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div><button id="allmenu">Pokaż całe menu</button>
  <button id="pulpit" class="wide" style="margin-top:14px">Dodaj skrót na pulpicie</button>
- <div class="stopka"><details><summary>Zasady</summary><ul class="rules"><li>Cała gra mieści się na jednym ekranie, także gdy telefon leży poziomo. Dwa palce powiększają cały ekran jak lupa.</li><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. W grze na trzech w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li><b>Gra na telefony:</b> kto w swojej kolejce przez 15 sekund nic nie robi, dostaje przypomnienie, że teraz jego ruch. Limitu czasu nie ma, gra czeka na każdego.</li><li><b>Bez internetu:</b> gra z komputerem działa też w trybie samolotowym, jeśli wcześniej choć raz otworzysz grę z internetem. Gra na telefony potrzebuje internetu.</li><li>Statki się nie stykają, także rogami.</li></ul></details><span id="wersja">wersja: 2701012104</span></div>
+ <div class="stopka"><details><summary>Zasady</summary><ul class="rules"><li>Cała gra mieści się na jednym ekranie, także gdy telefon leży poziomo. Dwa palce powiększają cały ekran jak lupa.</li><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. W grze na trzech w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li><b>Gra na telefony:</b> kto w swojej kolejce przez 15 sekund nic nie robi, dostaje przypomnienie, że teraz jego ruch. Limitu czasu nie ma, gra czeka na każdego.</li><li><b>Bez internetu:</b> gra z komputerem działa też w trybie samolotowym, jeśli wcześniej choć raz otworzysz grę z internetem. Gra na telefony potrzebuje internetu.</li><li>Statki się nie stykają, także rogami.</li></ul></details><span id="wersja">wersja: 2701012119</span></div>
 </div></section>
 <section id="full" hidden><h2 id="fullT"></h2><p>Nowa osoba już nie dołączy. Poproś o założenie nowej gry na trzy osoby.</p><p>Grasz już w tej partii, ale na innym telefonie albo w innej przeglądarce? Wybierz swoje imię.</p><div id="fullB"></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
 <section id="lobby" hidden class="center"><h2>Zaproś graczy</h2>
@@ -382,17 +385,17 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=69" async></script>
-<script src="mqtt.min.js?v=69"></script>
-<script src="net.js?v=69"></script>
-<script src="sound.js?v=69"></script>
-<script src="pro-sound.js?v=69"></script>
-<script src="pro.js?v=69"></script>
-<script src="desk.js?v=69"></script>
-<script src="rules.js?v=69"></script>
+<script src="qrcode.js?v=70" async></script>
+<script src="mqtt.min.js?v=70"></script>
+<script src="net.js?v=70"></script>
+<script src="sound.js?v=70"></script>
+<script src="pro-sound.js?v=70"></script>
+<script src="pro.js?v=70"></script>
+<script src="desk.js?v=70"></script>
+<script src="rules.js?v=70"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=69';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=70';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -450,7 +453,7 @@ const localRef=s=>({update:async d=>{docs[s]={...docs[s],...d};store.set('solo5'
 const ref=s=>solo()?localRef(s):db.doc(`games/${code}/p/${s}`);
 const nameOf=s=>String(docs[s]&&docs[s].name||'Gracz '+(SEATS.indexOf(s)+1)).slice(0,14);
 const clear=()=>({shots:[],moves:[],skip:[],want:0}),timed=()=>!solo()&&!!now().tlim;
-const VER=69;   // numer paczki wpisuje github/build.py; gracze porównują go w poczekalni
+const VER=70;   // numer paczki wpisuje github/build.py; gracze porównują go w poczekalni
 let newer=()=>{};
 const fresh=(round=0)=>({...(VER&&{ver:VER}),dev,name:$('name').value.trim(),round,fleet:null,...clear(),again:0,quit:null});
 const places=d=>SEATS.slice(0,d&&d.size===2?2:3);   // ile osób wybrał gospodarz
@@ -611,7 +614,9 @@ window.Lupa=(()=>{
 let lastView='';
 const viewId=()=>{const s=['home','full','lobby','setup','game'].find(s=>!$(s).hidden);return s==='game'&&dealt()?'long':s};
 function setGame(on){const C=document.body.classList;if(C.contains('mini')===on)return;C.toggle('mini',on);C.remove('side','tall');setFlip(false);fitted='';scrollTo(0,0)}
-function fit(){const v=viewId();if(!v)return;tighten();if(v!==lastView){lastView=v;Lupa.reset()}document.body.classList.toggle('snug',v==='home');if(v==='game'||v==='long')fitMini(v);else if(v==='setup')fitSetup();else fitPage($(v))}
+// na pełnym ekranie zaokrąglone rogi telefonu ucinają to, co stoi przy samym dole: zostaje tam odstęp
+const CORNER=18,corner=()=>matchMedia('(display-mode:fullscreen)').matches?CORNER:0;
+function fit(){const v=viewId();if(!v)return;document.body.classList.toggle('corner',!!corner());tighten();if(v!==lastView){lastView=v;Lupa.reset()}document.body.classList.toggle('snug',v==='home');if(v==='game'||v==='long')fitMini(v);else if(v==='setup')fitSetup();else fitPage($(v))}
 // start i poczekalnia: całość maleje, żeby nie trzeba było przewijać; rozwinięte zasady i pisanie na klawiaturze niczego nie zmniejszają
 function fitPage(h){
   if(!h.offsetHeight||h.querySelector('details[open]')||document.activeElement?.tagName==='INPUT')return;
@@ -631,7 +636,7 @@ let tiny=1;
 function fitMini(v){
   const long=v==='long',C=document.body.classList,B=document.body.style,box=$('sEnemy'),bat=document.querySelector('.battery'),cw=document.documentElement.clientWidth,H=document.body.clientHeight,side=cw>H;
   tiny=Math.min(1,side?Math.min(H/400,cw/660):Math.min(H/620,cw/340));C.toggle('side',side);C.toggle('tall',long&&!side);setFlip(long&&side);B.setProperty('--k',tiny);B.setProperty('--cwk',cw/tiny+'px');
-  const W=cw/tiny,room=(H-Lupa.flat(box).top-scrollY)/tiny-6-(side?0:bat.offsetHeight),key=[v,cw,H,Math.round(room),bat.offsetHeight,$('who').offsetHeight,pro].join();
+  const W=cw/tiny,room=(H-Lupa.flat(box).top-scrollY)/tiny-6-corner()-(side?0:bat.offsetHeight+4),key=[v,cw,H,Math.round(room),bat.offsetHeight,$('who').offsetHeight,pro].join();
   if(key===fitted)return;fitted=key;const edge=box.offsetWidth-roll.clientWidth,tall=Math.floor((room-edge)*10.95/20.95)+edge;let w,h=0;
   if(side&&long)w=Math.min(W-16-14-Math.max(210,Math.min(300,W*.28)),Math.floor((room-edge)*20.95/10.95)+edge);   // plansza leży, nad nią gracze i ostatni strzał
   else if(side){w=Math.min(room,W-16-14-330);h=Math.min(room-$('who').offsetHeight-22-bat.offsetHeight-12,240,Math.min(420,W-16-14-w)-8-202+18)}
@@ -1030,14 +1035,14 @@ window.naZalega=()=>{showNew();fit()};
 $('nowa').lastChild.onclick=async()=>{if(fetching)return;fetching=true;showNew();sessionStorage.removeItem('statki.nowa');const ok=await nowsza(()=>later('look'),window.zalega,25000);if(ok)return;fetching=false;showNew();toast('Nadal się nie udało. Sprawdź internet i spróbuj za chwilę. Możesz też grać w tej wersji.')};
 let heard=0;newer=v=>{if(window.zalega||heard===v)return;heard=v;nowsza(()=>idle()&&!busy&&later('look'),v)};
 // pierwsze otwarcie po każdej aktualizacji: jedno zdanie z numerem; kto gra pierwszy raz w życiu, nic nie widzi
-{const had=store.get('wersja')||(store.get('name')?1:0);store.set('wersja',69);if(had&&had<69)setTimeout(()=>{if($('toast').hidden)toast('Masz nową wersję gry: 2701012104.')},400)}
+{const had=store.get('wersja')||(store.get('name')?1:0);store.set('wersja',70);if(had&&had<70)setTimeout(()=>{if($('toast').hidden)toast('Masz nową wersję gry: 2701012119.')},400)}
 version(pro);$('code').value=fromHash();fromLink(fromHash());if(!fromHash()&&store.get('game')===BOT)startSolo();render();
 (async()=>{
   const w=setTimeout(()=>toast('Łączenie z grą trwa dłużej niż zwykle…'),10000);
   await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.away.join()!==net.away.join())netSince=Date.now();net=s;drawLink();drawServers()});
   db?.onTry((n,c,on)=>{if($('toast')){toast(n===1?`Szukam gry ${c}…`:on?'Jeszcze chwilę, szukam dalej…':'Łączę się z serwerem gry, jeszcze chwilę…');clearTimeout(tt)}});
   if(!db)return solo()||toast('Ta przeglądarka nie pozwala połączyć telefonów. Możesz zagrać z komputerem.');
-  const q=unfinished();if(q){if(q.what==='start')toast('Masz nową wersję gry: 2701012104. Naciśnij „Rozpocznij grę” jeszcze raz.');
+  const q=unfinished();if(q){if(q.what==='start')toast('Masz nową wersję gry: 2701012119. Naciśnij „Rozpocznij grę” jeszcze raz.');
     if(!code&&q.what==='new')return act(()=>create(q.arg));if(!code&&q.what==='join'){$('code').value=q.arg;return act(()=>enter(q.arg))}}
   const c=fromHash()||!store.get('left')&&store.get('game');if(c&&c!==BOT&&!code)act(()=>enter(c,true))
 })();
