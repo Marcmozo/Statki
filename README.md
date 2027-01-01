@@ -22,7 +22,7 @@ Otwieranie `index.html` prosto z dysku wystarczy najwyżej do gry z komputerem. 
 
 **Widok:** cała gra mieści się na jednym ekranie, pionowo i poziomo. Dwa palce powiększają cały ekran jak lupa.
 
-**Czas na ruch w grze na telefony:** kto w swojej kolejce przez 15 sekund nic nie robi, dostaje pytanie, czy gra dalej, i ma 30 sekund na odpowiedź. Potem traci kolejkę. Gdy ktoś straci połączenie, odliczanie widzą pozostali. Dwie stracone kolejki z rzędu to koniec gry dla tego gracza.
+**Przypomnienie w grze na telefony:** kto w swojej kolejce przez 15 sekund nic nie robi, dostaje przypomnienie, że teraz jego ruch. Limitu czasu nie ma, nikt nie traci kolejki ani nie odpada za bezczynność.
 
 **Bez internetu:** po jednym otwarciu z internetem przeglądarka zapisuje całą grę (plik `sw.js`) i gra z komputerem otwiera się też w trybie samolotowym. Gra na telefony potrzebuje internetu. Po wgraniu nowej paczki telefon z internetem sam pobiera nową wersję.
 

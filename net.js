@@ -65,17 +65,8 @@ const StatkiNet = (() => {
   }
   const sending = new Set();   // zapisy w drodze: przed wyjściem z gry trzeba na nie chwilę poczekać
   const send = (l, s) => { const p = put(l, s); sending.add(p); p.catch(() => { }).finally(() => sending.delete(p)); };
-  // „Jestem”: zwykle 1, a gdy gracz nic nie robi w swojej kolejce, stempel partii i milisekundy do jej utraty, żeby inni widzieli to samo odliczanie.
-  let quiet = null, quietAt = 0, idle = {};
-  const hello = l => { if (l.ready && game.seat && !document.hidden) l.client.publish(room.topic + '/x' + game.seat, quiet ? quiet.stamp + '/' + Math.round(quiet.left) : '1', { qos: 0 }); };
-  function tellIdle(q) {
-    const same = q?.stamp === quiet?.stamp; quiet = q; if (!game?.seat || same && !(q && Date.now() - quietAt > 2000)) return;
-    quietAt = Date.now(); links.forEach(hello);
-  }
-  function hearIdle(s, text) {
-    const m = /^(\d+)\/(\d+)$/.exec(text); if (!m || +m[2] > 60000) { delete idle[s]; return; }
-    const end = Date.now() + +m[2], was = idle[s]; if (!was || was.stamp !== +m[1] || Math.abs(was.end - end) > 700) idle[s] = { stamp: +m[1], end };   // drobne opóźnienia sieci nie szarpią sekundami
-  }
+  // „Jestem”
+  const hello = l => { if (l.ready && game.seat && !document.hidden) l.client.publish(room.topic + '/x' + game.seat, '1', { qos: 0 }); };
   function connect(url) {
     const me = run, l = { url, ready: false, synced: false, seen: {}, got: {}, sent: {}, miss: 0, told: 0, at: Date.now() };
     const c = l.client = mqtt.connect(url, { protocolVersion: 5, clean: true, clientId: 'statki' + hex(crypto.getRandomValues(new Uint8Array(8))), keepalive: 25, connectTimeout: 9000, reconnectPeriod: 2500, resubscribe: false, queueQoSZero: false });
@@ -96,7 +87,7 @@ const StatkiNet = (() => {
       if (!live()) return;
       l.at = Date.now();
       const s = topic.split('/').pop();
-      if (/^x[abc]$/.test(s)) { if (game.seat && s !== 'x' + game.seat) { heard[s[1]] = Date.now(); hearIdle(s[1], dec.decode(body)); status(); } return; }
+      if (/^x[abc]$/.test(s)) { if (game.seat && s !== 'x' + game.seat) { heard[s[1]] = Date.now(); status(); } return; }
       if (s === 'q') return answer(l);
       if (!SEATS.includes(s)) return;
       let m; try { m = await unseal(room.key, new Uint8Array(body)); } catch { return; }
@@ -140,7 +131,7 @@ const StatkiNet = (() => {
     const r = await openRoom(game.code); if (run !== me) return;
     room = r; links = SERVERS.map(connect); timer = setInterval(tick, 1000);
   }
-  function stop() { run++; clearInterval(timer); const old = links; links = []; old.forEach(l => { try { l.client.end(true); } catch { } }); heard = {}; idle = {}; quiet = null; last = ''; }
+  function stop() { run++; clearInterval(timer); const old = links; links = []; old.forEach(l => { try { l.client.end(true); } catch { } }); heard = {}; last = ''; }
   function stopAll() { waiting?.cancel(); stop(); game = null; }
 
   const load = code => { const g = mem.get('net'); if (g && g.code === code && g.docs && g.docs.a) { game = g; return true; } return false; };
@@ -181,7 +172,6 @@ const StatkiNet = (() => {
   const split = path => { const [, code, , seat] = path.split('/'); return { code, seat }; };
   return {
     knows: known,
-    tellIdle, idleOf: s => idle[s] || null,
     leave: stopAll,
     sit(code, seat) { if (game?.code === code) { game.seat = seat; beatAt = 0; save(); } },   // powrót na swoje miejsce: bez tego pozostali widzieliby gracza jako nieobecnego
     flush: () => Promise.race([Promise.allSettled([...sending]), new Promise(ok => setTimeout(ok, 1500))]),
