@@ -13,7 +13,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.instal
 window.nowsza = async before => {
   try {
     const r = await fetch('wersja.txt?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(3000) }), v = r.ok ? (await r.text()).trim() : '';
-    if (!/^\d+$/.test(v) || +v <= 48) return false;
+    if (!/^\d+$/.test(v) || +v <= 51) return false;
     const [w, t] = (sessionStorage.getItem('statki.nowa') || '').split('/'); if (w === v && Date.now() - t < 120000) return false;
     if (before && !before()) return false;
     sessionStorage.setItem('statki.nowa', v + '/' + Date.now());
@@ -301,6 +301,14 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
 .waska,.waska *{font-family:"Statki Waska","Patrick Hand",cursive}.pro .waska,.pro .waska *{font-family:"Saira Condensed","Saira Semi Condensed",sans-serif}
 /* ogonki liter j, p, ę w napisach pod planszą nie mogą chować się pod polem niżej */
 .mini .low h3,.pro.mini .low h3{position:relative;z-index:2;padding-bottom:4px;margin-bottom:-4px}.mini:not(.tall) .low>div:first-child h3,.pro.mini:not(.tall) .low>div:first-child h3{margin-bottom:-2px}
+/* „Gram dalej” w pytaniu do nieaktywnego gracza: obramówka miga raz na sekundę, także przy wyłączonych animacjach w telefonie, bo ma zwrócić uwagę */
+#box button.blink{position:relative;outline:none;margin:6px 0 4px;--ring:var(--red)}.pro #box button.blink{--ring:#ffc83d}.pro.red #box button.blink{--ring:#ff6a55}
+#box button.blink::after{content:"";position:absolute;inset:-9px;border:4px solid var(--ring);border-radius:16px;pointer-events:none;animation:blink 1s linear infinite}@keyframes blink{0%,50%{opacity:1}60%,90%{opacity:.08}100%{opacity:1}}
+/* ekran dla gościa z linku: imię i jeden przycisk */
+#guest,#allmenu{display:none}.guest #guest{display:block;text-align:center;margin:14px 0 4px}#guest h2{margin:0;font-size:30px;line-height:1.15}#guest p{margin:4px 0 0;font-size:19px}
+.guest #home .pick2,.guest #resume,.guest #solo,.guest #new,.guest #home label[for=code],.guest #code,.guest #pulpit,.guest #home details,.guest #home p:empty{display:none}.guest:not(.play):not(.mini) #mode{display:none}
+.guest #home label[for=name]{font-size:20px}.guest #name{width:100%;min-height:56px;font-size:24px;text-align:center}.guest #home .row{display:block;margin-top:14px}.guest #join{width:100%;min-height:62px;font-size:25px}
+.guest #allmenu{display:block;margin:18px auto 0;min-height:40px;padding:4px 12px;border:0;background:none;box-shadow:none;font-size:16px;text-decoration:underline}.pro.guest #allmenu{color:#b4beb7;text-shadow:none}.pro.red.guest #allmenu{color:#b06a5b}
 </style></head><body>
 <header><b id="top">Statki</b><button id="mode" aria-pressed="false"><i></i>Pro</button><button id="snd" aria-pressed="true" aria-label="Dźwięk"></button><button id="exit" hidden>Wyjdź</button></header>
 <main>
@@ -317,10 +325,11 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
  <h1>Statki</h1><p>Zatop flotę rywala albo dwóch rywali naraz.</p>
  <div class="pick2" role="group" aria-label="Wygląd i dźwięki gry"><button data-mode="0">Klasyczna</button><button data-mode="1">Pro</button></div></div><div class="half">
  <button id="resume" class="wide" hidden></button>
- <label for="name">Twoje imię</label><input id="name" maxlength="14" autocomplete="off">
+ <div id="guest"><h2>Zaproszenie do gry</h2><p>Wpisz swoje imię i dołącz.</p></div>
+ <label for="name">Twoje imię</label><input id="name" maxlength="14" autocomplete="off" enterkeyhint="go">
  <p id="offline" role="status" hidden>Jesteś offline. Możesz grać z komputerem.</p><p></p><button id="solo" class="main wide">Zagraj z komputerem</button><p></p><button id="new" class="main wide">Załóż grę na telefony</button>
  <label for="code">Masz kod od gospodarza?</label>
- <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div>
+ <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div><button id="allmenu">Pokaż całe menu</button>
  <button id="pulpit" class="wide" style="margin-top:14px">Dodaj skrót na pulpicie</button>
  <details><summary>Zasady</summary><ul class="rules"><li>Cała gra mieści się na jednym ekranie, także gdy telefon leży poziomo. Dwa palce powiększają cały ekran jak lupa.</li><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. W grze na trzech w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li><b>Czas na ruch w grze na telefony:</b> kto w swojej kolejce przez 15 sekund nic nie robi, dostaje pytanie, czy gra dalej, i ma 30 sekund na odpowiedź. Potem traci kolejkę. Gdy ktoś straci połączenie, odliczanie widzą pozostali. Dwie stracone kolejki z rzędu to koniec gry dla tego gracza.</li><li><b>Bez internetu:</b> gra z komputerem działa też w trybie samolotowym, jeśli wcześniej choć raz otworzysz grę z internetem. Gra na telefony potrzebuje internetu.</li><li>Statki się nie stykają, także rogami.</li></ul></details>
 </div></section>
@@ -329,7 +338,7 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
  <div class="sheet"><p>Zeskanuj aparatem kolejnego telefonu</p><div id="qr"></div><p>albo wpisz tam kod gry</p><div id="bigcode"></div></div>
  <ul id="people" aria-live="polite" aria-label="Gracze"></ul>
  <button id="start" class="main wide">Rozpocznij grę</button><p id="lobbyP" role="status"></p><p id="servers" style="font-size:16px">Łączę z serwerem gry…</p>
- <button id="copy" class="wide">Skopiuj link do gry</button></section>
+ <div class="row"><button id="invite" class="main" hidden>Zaproś</button><button id="copy">Skopiuj link</button></div></section>
 <section id="setup" hidden><h2>Ustaw flotę</h2><p id="hint" role="status"></p>
  <div class="scr"><div id="proll" class="roll"><div class="cols" aria-hidden="true"></div><div class="in"><canvas id="cPlace"></canvas><div id="place" class="board"></div><div id="grabs"></div></div></div></div><div class="row"><button id="shuffle">Losuj</button><button id="ready" class="main">Gotowe</button></div></section>
 <section id="game" hidden>
@@ -348,17 +357,17 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 <div id="wait" role="alert" hidden><div class="sheet"><h2 id="waitT"></h2><p id="waitP"></p></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=48" async></script>
-<script src="mqtt.min.js?v=48"></script>
-<script src="net.js?v=48"></script>
-<script src="sound.js?v=48"></script>
-<script src="pro-sound.js?v=48"></script>
-<script src="pro.js?v=48"></script>
-<script src="desk.js?v=48"></script>
-<script src="rules.js?v=48"></script>
+<script src="qrcode.js?v=51" async></script>
+<script src="mqtt.min.js?v=51"></script>
+<script src="net.js?v=51"></script>
+<script src="sound.js?v=51"></script>
+<script src="pro-sound.js?v=51"></script>
+<script src="pro.js?v=51"></script>
+<script src="desk.js?v=51"></script>
+<script src="rules.js?v=51"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=48';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=51';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -452,7 +461,7 @@ async function enter(c,quiet){
   show('full')
 }
 function listen(){
-  if(unsub)unsub();docs={};stale=true;aim=-1;lastTurn=null;store.set('game',code);store.set('left',false);try{location.hash=code}catch{}
+  if(unsub)unsub();docs={};stale=true;aim=-1;lastTurn=null;store.set('game',code);store.set('left',false);fromLink('');try{location.hash=code}catch{}
   const slow=setTimeout(()=>toast('Połączenie trwa dłużej niż zwykle…'),10000);
   unsub=db.collection(`games/${code}/p`).onSnapshot(q=>{
     stale=q.metadata.fromCache;if(!stale)clearTimeout(slow);
@@ -732,7 +741,7 @@ function panel(kind,name,second,left,lost){
   $('wait').hidden=kind!=='away';if(kind!=='mine'&&boxFor==='idle')askBox('',1);if(!kind)return;
   const t=`<b class="count">${left}</b>`+(kind==='mine'?second?'Gdy czas minie, odpadniesz z gry.':'Gdy czas minie, stracisz kolejkę.':lost?'Brak połączenia z tym graczem.':'');
   if(kind==='away'){const h=`${name} ${second?'odpadnie z gry':'straci kolejkę'} za`;if($('waitT').textContent!==h)$('waitT').textContent=h;if($('waitP').innerHTML!==t)$('waitP').innerHTML=t;return}
-  if(boxFor!=='idle'){askBox('idle',name?`${name}, grasz dalej?`:'Grasz dalej?','',[['Gram dalej',still,true]]);try{navigator.vibrate?.([200,120,200])}catch{}}
+  if(boxFor!=='idle'){askBox('idle',name?`${name}, grasz dalej?`:'Grasz dalej?','',[['Gram dalej',still,true]]);$('boxB').firstChild.classList.add('blink');try{navigator.vibrate?.([200,120,200])}catch{}}
   if($('boxP').innerHTML!==t)$('boxP').innerHTML=t
 }
 const note=(k,d)=>{if(sentFor===k)return;sentFor=k;tryTwice(()=>ref(seat).update(d)).catch(()=>sentFor='')};
@@ -775,7 +784,7 @@ const probe=async()=>{probed=Date.now();if(!navigator.onLine){misses=2;return se
 addEventListener('offline',probe);addEventListener('online',probe);document.addEventListener('visibilitychange',()=>{if(!document.hidden)probe()});
 setInterval(()=>{if(!code&&!document.hidden&&Date.now()-probed>(misses===1?1000:misses?5000:20000))probe()},1000);setTimeout(probe,300);
 function render(){
-  $('offline').hidden=!off;
+  $('offline').hidden=!off;$('offline').textContent=document.body.classList.contains('guest')?'Jesteś offline. Do wspólnej gry potrzebny jest internet.':'Jesteś offline. Możesz grać z komputerem.';
   for(const b of ['new','join','shuffle','start'])$(b).disabled=busy||off&&(b==='new'||b==='join');$('resume').disabled=off;
   if(!code){$('top').textContent='Statki';if($('full').hidden)show('home');
     const g=store.get('game');$('resume').hidden=!g||g===BOT;$('resume').textContent=`Wróć do gry ${g}`;return}
@@ -841,6 +850,7 @@ function lobby(){
   const all=places(docs.a),here=all.filter(s=>docs[s]),host=seat==='a',miss=all.length-here.length;
   $('people').innerHTML=all.map((s,k)=>docs[s]?`<li class="in"><b>${esc(nameOf(s))}</b><span>${s==='a'?'gospodarz':'w grze'}${s===seat?' (Ty)':''}</span></li>`:`<li><i>Czekamy na gracza…</i></li>`).join('');
   $('start').hidden=!host;$('start').disabled=busy||stale||here.length<2;$('start').textContent=here.length<2?'Czekamy na graczy':miss?'Zacznij w dwie osoby':'Rozpocznij grę';
+  $('invite').hidden=!navigator.share||!miss;
   $('lobbyP').textContent=host?(!miss?'Wszyscy są. Można zaczynać.':here.length<2?`To gra na ${all.length} osoby.`:'Czekamy na trzecią osobę. Możesz też zacząć bez niej.'):`Grę rozpocznie ${nameOf('a')}.`
 }
 new MutationObserver(()=>{if(pro)Desk.change()}).observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true,characterData:true});
@@ -937,7 +947,9 @@ $('solo').onclick=()=>{
   let going=false;if(open){const k=code,o=docs;code=BOT;docs=d;seat='a';going=battle()?.winner===-1;code=k;docs=o;seat=''}
   choose('Z iloma komputerami?',(going?'Masz też niedokończoną partię. ':'')+'Z dwoma plansza ma 10 na 20, a statki rozstawia gra.',[...(going?[['Wróć do zaczętej partii',()=>startSolo()]]:[]),['Z jednym',()=>startSolo(1)],['Z dwoma',()=>startSolo(2)]])
 };
-const join=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return toast('Kod gry ma cztery litery.');act(()=>visit(c))};
+const join=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return toast('Kod gry ma cztery litery.');
+  if(document.body.classList.contains('guest')){if(!$('name').value.trim()){$('name').focus();return toast('Wpisz swoje imię.')}$('name').blur()}
+  act(()=>visit(c))};
 // Kod, którego od pięciu minut nikt nie poprawiał, jest stary: pierwszy znak albo kasowanie usuwa go w całości i zaczyna nowy.
 {const k=$('code'),OLD=3e5;let at=Date.now(),old=null;
   const check=()=>{old=k.value&&Date.now()-at>OLD?k.value:null;k.maxLength=old?12:4};   // pełne pole nie przyjęłoby znaku
@@ -947,7 +959,7 @@ const join=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.te
 // Pełny ekran bez paska adresu: przeglądarka pozwala na niego dopiero po dotknięciu, więc włącza go pierwszy naciśnięty przycisk.
 // Kto sam z niego wyjdzie, ma spokój do następnego otwarcia strony; po powrocie z innej aplikacji włącza się znowu.
 const full={want:matchMedia('(pointer:coarse)').matches&&!matchMedia('(display-mode:standalone)').matches&&!!document.documentElement.requestFullscreen,away:0};
-addEventListener('click',e=>{const b=e.composedPath().find(q=>q.matches?.('button,[role=button]'));if(!full.want||document.fullscreenElement||!b||b.id==='pulpit'||b.id==='copy')return;
+addEventListener('click',e=>{const b=e.composedPath().find(q=>q.matches?.('button,[role=button]'));if(!full.want||document.fullscreenElement||!b||b.id==='pulpit'||b.id==='copy'||b.id==='invite')return;
   document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})});
 for(const n of['blur','pagehide'])addEventListener(n,()=>full.away=Date.now());document.addEventListener('visibilitychange',()=>full.away=Date.now());
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setTimeout(()=>{if(!document.hidden&&Date.now()-full.away>2500)full.want=false},700)});
@@ -968,10 +980,17 @@ $('exit').onclick=()=>{
   const over=b&&(b.winner!==-1||!b.alive[myIdx()]);
   askBox('exit','Wyjść z gry?',over?'':timed()?'W swojej kolejce masz niecałą minutę na powrót. Po dwóch straconych kolejkach z rzędu odpadasz z gry.':'Jeśli wrócisz później, reszta zaczeka na Twoją kolej. Jeśli się poddasz, zagra bez Ciebie.',[[over?'Wyjdź do menu':'Wrócę później',over?quitGame:leave,true],...(b&&!over?[['Poddaję się',()=>{askBox('',1);act(()=>tryTwice(()=>ref(seat).update({quit:battle().n})))}]]:[]),back])
 };
-$('back').onclick=()=>{db?.leave();show('home');leave()};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(LINK+'#'+code);$('copy').textContent='Link skopiowany'}catch{toast('Nie udało się skopiować. Podaj innym kod '+code+'.')}setTimeout(()=>$('copy').textContent='Skopiuj link do gry',2500)};
+$('back').onclick=()=>{db?.leave();fromLink('');show('home');leave()};
+const copyLink=async()=>{try{await navigator.clipboard.writeText(LINK+'#'+code);$('copy').textContent='Link skopiowany'}catch{toast('Nie udało się skopiować. Podaj innym kod '+code+'.')}setTimeout(()=>$('copy').textContent='Skopiuj link',2500)};
+$('copy').onclick=copyLink;
+// zwykłe udostępnianie z telefonu: link ma już w sobie kod, więc druga osoba podaje tylko imię i naciska „Dołącz”
+$('invite').onclick=async()=>{try{await navigator.share({title:'Statki',text:`Zagraj ze mną w statki! Otwórz link, wpisz imię i naciśnij „Dołącz do gry”. Kod gry: ${code}`,url:LINK+'#'+code})}catch(e){if(e?.name!=='AbortError')copyLink()}};
 const fromHash=()=>{const c=location.hash.slice(1).toUpperCase();return /^[A-Z]{4}$/.test(c)?c:''};
-addEventListener('hashchange',()=>{const c=fromHash();if(c&&c!==code){leave();$('code').value=c;if(db)act(()=>enter(c,true))}});
+addEventListener('hashchange',()=>{const c=fromHash();if(c&&c!==code){leave();$('code').value=c;fromLink(c);if(db)act(()=>enter(c,true))}});
+// Kto wchodzi z linku, widzi tylko pole na imię i „Dołącz do gry”. Zwykłe menu wraca po wejściu do gry albo na życzenie.
+const fromLink=c=>{const on=!!c;document.body.classList.toggle('guest',on);$('join').classList.toggle('main',on);$('join').textContent=on?'Dołącz do gry':'Dołącz';$('name').placeholder=on?'Wpisz imię':'';if(!$('home').hidden)fit()};
+$('allmenu').onclick=()=>{fromLink('');try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter'){if(document.body.classList.contains('guest')){e.preventDefault();join()}else e.target.blur()}});
 const idle=()=>!document.hidden&&(!code||!solo()&&docs[seat]&&!inGame().length)&&$('box').hidden&&!$('home').querySelector('details').open&&document.activeElement?.tagName!=='INPUT';
 const later=(what,arg)=>{try{sessionStorage.setItem('statki.potem',JSON.stringify({what,arg,at:Date.now()}))}catch{}return true};
 ahead=async(what,arg)=>{if(!await nowsza(()=>later(what,arg))){sessionStorage.removeItem('statki.potem');return false}toast('Wczytuję nową wersję gry…');await new Promise(ok=>setTimeout(ok,9000));return true};
@@ -979,7 +998,7 @@ const unfinished=()=>{try{const q=JSON.parse(sessionStorage.getItem('statki.pote
 let looked=Date.now(),crowd='';const look=()=>{looked=Date.now();nowsza(()=>idle()&&!busy&&later('look'))};
 setInterval(()=>{if(!idle()||busy)return;const c=code+Object.keys(docs).length;if(Date.now()-looked>(code?5000:60000)||code&&c!==crowd)look();crowd=c},1000);
 document.addEventListener('visibilitychange',()=>{if(idle()&&!busy)look()});
-version(pro);$('code').value=fromHash();if(!fromHash()&&store.get('game')===BOT)startSolo();render();
+version(pro);$('code').value=fromHash();fromLink(fromHash());if(!fromHash()&&store.get('game')===BOT)startSolo();render();
 (async()=>{
   const w=setTimeout(()=>toast('Łączenie z grą trwa dłużej niż zwykle…'),10000);
   await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.away.join()!==net.away.join())netSince=Date.now();net=s;drawLink();drawServers()});
