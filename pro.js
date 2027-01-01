@@ -293,7 +293,12 @@ const Pro = (() => {
       for (const q of ships) if (q.c !== 'sunk' && !q.own) { const s = q.s, w = s.v ? 1 : s.n, h = s.v ? s.n : 1;
         if (this.look === 'map') {   // własne, jeszcze pływające: jasna sylwetka z poświatą, żeby od razu było je widać
           const sp = sprite(s.n, s.v, nv), beat = this.kind === 'map' && !still ? .5 - .5 * Math.cos(T * 2.4) : .75; g.save(); g.shadowColor = tint(`rgba(140,255,180,${(.3 + .7 * beat).toFixed(2)})`); g.shadowBlur = this.u * .4; this.img(sp, s.x, s.y, w, h, .72 + .28 * beat); g.restore(); g.save(); g.globalCompositeOperation = 'lighter'; this.img(sp, s.x, s.y, w, h, .1 + .85 * beat); g.restore();
-        } else this.img(sprite(s.n, s.v, nv), s.x, s.y, w, h, q.c === 'ghost' ? (.3 + .7 * blink) / (1 + gain * .5) : 1); if (q.c === 'bad') { g.globalAlpha = .3; g.fillStyle = '#ff3b30'; g.fillRect(s.x, s.y, w, h); g.globalAlpha = 1; g.strokeStyle = '#ff6a5e'; g.lineWidth = .07; g.strokeRect(s.x + .04, s.y + .04, w - .08, h - .08); } }
+        } else this.img(sprite(s.n, s.v, nv), s.x, s.y, w, h, q.c === 'ghost' ? (.3 + .7 * blink) / (1 + gain * .5) : 1); }
+      for (const q of ships) if (q.c === 'bad') {   // stoi za blisko innego: czerwone pole; w czerwonej Pro wszystko jest czerwone, więc dochodzą ukośne pasy i jasna ramka
+        const s = q.s, w = s.v ? 1 : s.n, h = s.v ? s.n : 1; g.save(); g.beginPath(); g.rect(s.x, s.y, w, h); g.clip(); g.globalAlpha = red ? .5 : .42; g.fillStyle = '#ff2a1c'; g.fillRect(s.x, s.y, w, h);
+        if (red) { g.globalAlpha = .8; g.strokeStyle = '#ffe2da'; g.lineWidth = .07; g.beginPath(); for (let d = -h; d < w; d += .34) { g.moveTo(s.x + d, s.y + h); g.lineTo(s.x + d + h, s.y); } g.stroke(); }
+        g.globalAlpha = 1; g.strokeStyle = red ? '#fff1ec' : '#ff5a4c'; g.lineWidth = .18; g.strokeRect(s.x, s.y, w, h); g.restore();
+      }
       const id = l => l.map(q => [q.s.n, q.s.x, q.s.y, +!!q.s.v, q.c === 'sunk' ? 1 : 0, Scope.calmed(q, now) ? 1 : 0].join()).join(';');
       const dim = (g, c, ships, al) => this.stamp(g, c, this.boxes(ships), [['source-over', al]]);
       const sweep = this.radar && !still && wrecks.length && g.createConicGradient;
