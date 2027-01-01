@@ -10,15 +10,22 @@
 <script>
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.instalacja = e; });
 // Czy na serwerze jest nowsza gra? Jeśli tak, wczytuje ją. Gdy serwer oddaje jeszcze starą stronę, próbuje znowu najwcześniej po dwóch minutach.
-window.nowsza = async before => {
+window.zalega = 0;   // numer nowszej wersji, której nie udało się pobrać; known: numer usłyszany od innego gracza
+window.nowsza = async (before, known, wait) => {
+  let n = 0; const miss = () => { const k = n || known; if (k) { window.zalega = k; window.naZalega?.(); } return false; };
   try {
-    const r = await fetch('wersja.txt?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(3000) }), v = r.ok ? (await r.text()).trim() : '';
-    if (!/^\d+$/.test(v) || +v <= 52) return false;
-    const [w, t] = (sessionStorage.getItem('statki.nowa') || '').split('/'); if (w === v && Date.now() - t < 120000) return false;
+    const r = await fetch('wersja.txt?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(wait ? 10000 : 5000) }), v = r.ok ? (await r.text()).trim() : '';
+    if (!/^\d+$/.test(v)) return miss();
+    if (+v <= 54) return false;
+    n = +v;
+    const [w, t] = (sessionStorage.getItem('statki.nowa') || '').split('/'); if (w === v && Date.now() - t < 120000) return miss();
     if (before && !before()) return false;
     sessionStorage.setItem('statki.nowa', v + '/' + Date.now());
-    await fetch(location.pathname + location.search, { cache: 'reload', signal: AbortSignal.timeout?.(8000) }); location.reload(); return true;
-  } catch { return false; }
+    // wczytuję stronę od nowa dopiero, gdy naprawdę przyszła nowa
+    const p = await fetch(location.pathname + location.search, { cache: 'reload', signal: AbortSignal.timeout?.(wait || 8000) });
+    if (!p.ok || !(await p.text()).includes('+v <= ' + v + ')')) return miss();
+    location.reload(); return true;
+  } catch { return miss(); }
 };
 nowsza();
 // kopia gry w telefonie, żeby gra z komputerem otwierała się bez internetu (sw.js)
@@ -312,6 +319,14 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
 .guest #home .pick2,.guest #resume,.guest #solo,.guest #new,.guest #home label[for=code],.guest #code,.guest #pulpit,.guest #home details,.guest #home p:empty{display:none}.guest:not(.play):not(.mini) #mode{display:none}
 .guest #home label[for=name]{font-size:20px}.guest #name{width:100%;min-height:56px;font-size:24px;text-align:center}.guest #home .row{display:block;margin-top:14px}.guest #join{width:100%;min-height:62px;font-size:25px}
 .guest #allmenu{display:block;margin:18px auto 0;min-height:40px;padding:4px 12px;border:0;background:none;box-shadow:none;font-size:16px;text-decoration:underline}.pro.guest #allmenu{color:#b4beb7;text-shadow:none}.pro.red.guest #allmenu{color:#b06a5b}
+/* miejsce na migającą obramówkę, żeby nie zachodziła na napis pod przyciskiem */
+#start{margin:3px 0}#lobbyP{margin-top:14px}
+/* numer wersji w prawym dolnym rogu menu: przygaszony, ma się nie rzucać w oczy */
+#wersja{display:none}.snug #wersja{display:block;position:absolute;right:12px;bottom:3px;font-size:12px;line-height:14px;color:rgb(29 47 150/.42);pointer-events:none}.pro.snug #wersja{color:rgb(0 0 0/.62);text-shadow:0 1px 0 rgb(255 255 255/.09)}
+body.snug{position:relative;min-height:100dvh}.snug main{padding-bottom:20px}
+.pro.red.snug #wersja{color:rgb(255 120 100/.3);text-shadow:none}
+/* nowa wersja jest, ale nie dała się pobrać */
+#nowa{margin:10px 0;padding:6px 12px 8px;border-radius:10px;background:#ffe45c;line-height:1.25;text-align:center}#nowa button{display:block;width:100%;min-height:40px;margin-top:6px}.pro #nowa{color:#ffd37a;background:#1d1607;box-shadow:0 0 0 1px #000,0 0 0 2px #7a5a1c;font-size:16px}.pro.red #nowa{color:#ff9d8c;background:#160504;box-shadow:0 0 0 1px #000,0 0 0 2px #5a1c14}
 </style></head><body>
 <header><b id="top">Statki</b><button id="mode" aria-pressed="false"><i></i>Pro</button><button id="snd" aria-pressed="true" aria-label="Dźwięk"></button><button id="exit" hidden>Wyjdź</button></header>
 <main>
@@ -330,7 +345,7 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
  <button id="resume" class="wide" hidden></button>
  <div id="guest"><h2>Zaproszenie do gry</h2><p>Wpisz swoje imię i dołącz.</p></div>
  <label for="name">Twoje imię</label><input id="name" maxlength="14" autocomplete="off" enterkeyhint="go">
- <p id="offline" role="status" hidden>Jesteś offline. Możesz grać z komputerem.</p><p></p><button id="solo" class="main wide">Zagraj z komputerem</button><p></p><button id="new" class="main wide">Załóż grę na telefony</button>
+ <div id="nowa" role="status" hidden><span></span><button>Spróbuj ponownie</button></div><p id="offline" role="status" hidden>Jesteś offline. Możesz grać z komputerem.</p><p></p><button id="solo" class="main wide">Zagraj z komputerem</button><p></p><button id="new" class="main wide">Załóż grę na telefony</button>
  <label for="code">Masz kod od gospodarza?</label>
  <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div><button id="allmenu">Pokaż całe menu</button>
  <button id="pulpit" class="wide" style="margin-top:14px">Dodaj skrót na pulpicie</button>
@@ -354,23 +369,23 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
   <button id="fire" class="fire">Wybierz pole</button><button id="again" class="main" hidden>Gramy jeszcze raz</button></div>
  <div class="low"><div><h3>Twoja flota</h3><div class="scr" id="sOwn"><div class="ax" aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i><i>E</i><i>F</i><i>G</i><i>H</i><i>I</i><i>J</i></div><div class="ax num" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i></div><canvas id="cOwn"></canvas><div id="own" class="board"></div></div></div><div><h3>Do zatopienia</h3><div id="left"></div><div id="lamp" class="pro-only" role="group" aria-label="Jasność podświetlenia"><button id="dim" aria-label="Ciemniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.500"/><path d="M12 5v.01M12 19v.01M5 12h.01M19 12h.01M7 7h.01M17 17h.01M7 17h.01M17 7h.01"/></svg></button><div></div><button id="lit" aria-label="Jaśniej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button><button id="redm" aria-pressed="false" aria-label="Tryb czerwony"><b></b></button></div></div></div>
 </section>
-</main>
+</main><div id="wersja">Wersja 54 · 01.01.2027, 03:47</div>
 <div id="fx" aria-hidden="true"></div>
 <div id="box" hidden><div role="dialog" aria-modal="true" aria-labelledby="boxT" class="sheet"><h2 id="boxT"></h2><p id="boxP"></p><div id="boxB"></div></div></div>
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 <div id="wait" role="alert" hidden><div class="sheet"><h2 id="waitT"></h2><p id="waitP"></p></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=52" async></script>
-<script src="mqtt.min.js?v=52"></script>
-<script src="net.js?v=52"></script>
-<script src="sound.js?v=52"></script>
-<script src="pro-sound.js?v=52"></script>
-<script src="pro.js?v=52"></script>
-<script src="desk.js?v=52"></script>
-<script src="rules.js?v=52"></script>
+<script src="qrcode.js?v=54" async></script>
+<script src="mqtt.min.js?v=54"></script>
+<script src="net.js?v=54"></script>
+<script src="sound.js?v=54"></script>
+<script src="pro-sound.js?v=54"></script>
+<script src="pro.js?v=54"></script>
+<script src="desk.js?v=54"></script>
+<script src="rules.js?v=54"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=52';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=54';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -428,7 +443,9 @@ const localRef=s=>({update:async d=>{docs[s]={...docs[s],...d};store.set('solo5'
 const ref=s=>solo()?localRef(s):db.doc(`games/${code}/p/${s}`);
 const nameOf=s=>String(docs[s]&&docs[s].name||'Gracz '+(SEATS.indexOf(s)+1)).slice(0,14);
 const clear=()=>({shots:[],moves:[],skip:[],want:0}),timed=()=>!solo()&&!!now().tlim;
-const fresh=(round=0)=>({dev,name:$('name').value.trim(),round,fleet:null,...clear(),again:0,quit:null});
+const VER=54;   // numer paczki wpisuje github/build.py; gracze porównują go w poczekalni
+let newer=()=>{};
+const fresh=(round=0)=>({...(VER&&{ver:VER}),dev,name:$('name').value.trim(),round,fleet:null,...clear(),again:0,quit:null});
 const places=d=>SEATS.slice(0,d&&d.size===2?2:3);   // ile osób wybrał gospodarz
 const plain=f=>f.map(({n,x,y,v})=>({n,x,y,v:v?1:0}));
 let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,Math.max(5000,t.length*65))}
@@ -460,7 +477,7 @@ async function enter(c,quiet){
   }
   $('fullT').textContent=d.a.start?`Ta gra już się zaczęła${d.a.start.length===2?' w dwie osoby':''}`:`W tej grze są już ${places(d.a).length===2?'dwie':'trzy'} osoby`;
   $('fullB').replaceChildren(...SEATS.filter(s=>d[s]&&d[s].dev&&(!d.a.start||d.a.start.includes(s))).map(s=>{const b=document.createElement('button');b.textContent=String(d[s].name||'Gracz '+(SEATS.indexOf(s)+1)).slice(0,14);
-    b.onclick=()=>act(async()=>{await db.doc(`games/${c}/p/${s}`).update({dev});code=c;seat=s;listen()});return b}));
+    b.onclick=()=>act(async()=>{await db.doc(`games/${c}/p/${s}`).update({dev,...(VER&&{ver:VER})});code=c;seat=s;listen()});return b}));
   $('back').classList.toggle('blink',!$('fullB').firstChild);show('full')
 }
 function listen(){
@@ -592,7 +609,7 @@ function fit(){const v=viewId();if(!v)return;tighten();if(v!==lastView){lastView
 function fitPage(h){
   if(!h.offsetHeight||h.querySelector('details[open]')||document.activeElement?.tagName==='INPUT')return;
   const m=document.querySelector('main'),l=$('link'),q=getComputedStyle(m);h.style.width=m.clientWidth-parseFloat(q.paddingLeft)*2+'px';const k=Math.min(1,(document.documentElement.clientHeight-document.querySelector('header').offsetHeight-parseFloat(q.paddingTop)-parseFloat(q.paddingBottom)-1-(l&&l.offsetHeight?l.offsetHeight+8:0))/h.offsetHeight),z=k<1?k.toFixed(3):'';
-  fitted='';if(Math.abs((+z||1)-(+h.style.zoom||1))>.012||!z!==!h.style.zoom){   // drobne zaokrąglenia nie mogą wprawić ekranu w drganie
+  fitted='';const grow=(+z||1)-(+h.style.zoom||1);if(grow>.012||grow<-.002||!z!==!h.style.zoom){   // drobne zaokrąglenia nie mogą wprawić ekranu w drganie
     h.style.zoom=z;if(pro)Desk.change()}
 }
 addEventListener('focusout',()=>setTimeout(fit,250));
@@ -798,7 +815,7 @@ const probe=async()=>{probed=Date.now();if(!navigator.onLine){misses=2;return se
 addEventListener('offline',probe);addEventListener('online',probe);document.addEventListener('visibilitychange',()=>{if(!document.hidden)probe()});
 setInterval(()=>{if(!code&&!document.hidden&&Date.now()-probed>(misses===1?1000:misses?5000:20000))probe()},1000);setTimeout(probe,300);
 function render(){
-  $('offline').hidden=!off;$('offline').textContent=document.body.classList.contains('guest')?'Jesteś offline. Do wspólnej gry potrzebny jest internet.':'Jesteś offline. Możesz grać z komputerem.';
+  setTimeout(()=>showNew());$('offline').hidden=!off;$('offline').textContent=document.body.classList.contains('guest')?'Jesteś offline. Do wspólnej gry potrzebny jest internet.':'Jesteś offline. Możesz grać z komputerem.';
   for(const b of ['new','join','shuffle','start'])$(b).disabled=busy||off&&(b==='new'||b==='join');$('resume').disabled=off;
   if(!code){$('top').textContent='Statki';if($('full').hidden)show('home');
     const g=store.get('game');$('resume').hidden=!g||g===BOT;$('resume').textContent=`Wróć do gry ${g}`;return}
@@ -859,10 +876,15 @@ function render(){
   $('again').hidden=end?!done:b.alive[me];$('again').disabled=busy||stale||!againDo;$('again').setAttribute('aria-pressed',!end&&my>0);$('again').classList.toggle('blink',!!end&&none);
   $('again').innerHTML=!end?(my>0?'Rewanż zaznaczony ✓<small>Oglądasz dalej</small>':'Chcę rewanżu<small>Oglądasz dalej</small>'):none?'Wyjdź do menu<small>Nikt więcej nie chce rewanżu</small>':my<=0?'Rewanż?':solo()||!v.wait.length?'Zaczynamy…':againDo?`Gramy bez czekania<small>Nie wiadomo: ${esc(list)}</small>`:`Czekamy: ${esc(list)}`;
 }
+// kto ma starszą paczkę niż najnowsza w poczekalni; ten telefon też się o tym dowiaduje i próbuje pobrać nową
+const top=()=>Math.max(...places(docs.a).map(s=>docs[s]?.ver||0)),lagging=s=>!!VER&&(docs[s].ver||0)<top();
+let sentVer='';
 function lobby(){
+  if(VER&&docs[seat].ver!==VER&&sentVer!==code){sentVer=code;tryTwice(()=>ref(seat).update({ver:VER})).catch(()=>{sentVer=''})}
+  if(VER&&top()>VER)newer(top());
   show('lobby');$('bigcode').textContent=code;qr();
   const all=places(docs.a),here=all.filter(s=>docs[s]),host=seat==='a',miss=all.length-here.length;
-  $('people').innerHTML=all.map((s,k)=>docs[s]?`<li class="in"><b>${esc(nameOf(s))}</b><span>${s==='a'?'gospodarz':'w grze'}${s===seat?' (Ty)':''}</span></li>`:`<li><i>Czekamy na gracza…</i></li>`).join('');
+  $('people').innerHTML=all.map((s,k)=>docs[s]?`<li class="in"><b>${esc(nameOf(s))}</b><span>${lagging(s)?'starsza wersja':s==='a'?'gospodarz':'w grze'}${s===seat?' (Ty)':''}</span></li>`:`<li><i>Czekamy na gracza…</i></li>`).join('');
   $('start').hidden=!host;$('start').disabled=busy||stale||here.length<2;$('start').textContent=here.length<2?'Czekamy na graczy':miss?'Zacznij w dwie osoby':'Rozpocznij grę';
   $('start').classList.toggle('blink',!miss&&!$('start').disabled);$('invite').hidden=!navigator.share||!miss;
   $('lobbyP').textContent=host?(!miss?'Wszyscy są. Można zaczynać.':here.length<2?`To gra na ${all.length} osoby.`:'Czekamy na trzecią osobę. Możesz też zacząć bez niej.'):`Grę rozpocznie ${nameOf('a')}.`
@@ -1012,13 +1034,21 @@ const unfinished=()=>{try{const q=JSON.parse(sessionStorage.getItem('statki.pote
 let looked=Date.now(),crowd='';const look=()=>{looked=Date.now();nowsza(()=>idle()&&!busy&&later('look'))};
 setInterval(()=>{if(!idle()||busy)return;const c=code+Object.keys(docs).length;if(Date.now()-looked>(code?5000:60000)||code&&c!==crowd)look();crowd=c},1000);
 document.addEventListener('visibilitychange',()=>{if(idle()&&!busy)look()});
+// pasek „jest nowa wersja, ale nie dała się pobrać”: tylko w menu i w poczekalni, niczego nie blokuje
+let fetching=false;const showNew=()=>{const s=$('lobby').hidden?$('solo'):$('start'),e=$('nowa');if(e.nextElementSibling!==s)s.before(e);
+  e.hidden=!window.zalega||off||$('home').hidden&&$('lobby').hidden;e.firstChild.textContent=fetching?`Pobieram wersję ${window.zalega}…`:`Jest nowa wersja gry (${window.zalega}), ale nie udało się jej pobrać.`;e.lastChild.disabled=fetching};
+window.naZalega=()=>{showNew();fit()};
+$('nowa').lastChild.onclick=async()=>{if(fetching)return;fetching=true;showNew();sessionStorage.removeItem('statki.nowa');const ok=await nowsza(()=>later('look'),window.zalega,25000);if(ok)return;fetching=false;showNew();toast('Nadal się nie udało. Sprawdź internet i spróbuj za chwilę. Możesz też grać w tej wersji.')};
+let heard=0;newer=v=>{if(window.zalega||heard===v)return;heard=v;nowsza(()=>idle()&&!busy&&later('look'),v)};
+// pierwsze otwarcie po każdej aktualizacji: jedno zdanie z numerem; kto gra pierwszy raz w życiu, nic nie widzi
+{const had=store.get('wersja')||(store.get('name')?1:0);store.set('wersja',54);if(had&&had<54)setTimeout(()=>{if($('toast').hidden)toast('Masz nową wersję gry: 54.')},400)}
 version(pro);$('code').value=fromHash();fromLink(fromHash());if(!fromHash()&&store.get('game')===BOT)startSolo();render();
 (async()=>{
   const w=setTimeout(()=>toast('Łączenie z grą trwa dłużej niż zwykle…'),10000);
   await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.away.join()!==net.away.join())netSince=Date.now();net=s;drawLink();drawServers()});
   db?.onTry((n,c,on)=>{if($('toast')){toast(n===1?`Szukam gry ${c}…`:on?'Jeszcze chwilę, szukam dalej…':'Łączę się z serwerem gry, jeszcze chwilę…');clearTimeout(tt)}});
   if(!db)return solo()||toast('Ta przeglądarka nie pozwala połączyć telefonów. Możesz zagrać z komputerem.');
-  const q=unfinished();if(q){toast(q.what==='start'?'Wczytałem nową wersję gry. Naciśnij „Rozpocznij grę” jeszcze raz.':'Wczytałem nową wersję gry.');
+  const q=unfinished();if(q){if(q.what==='start')toast('Masz nową wersję gry: 54. Naciśnij „Rozpocznij grę” jeszcze raz.');
     if(!code&&q.what==='new')return act(()=>create(q.arg));if(!code&&q.what==='join'){$('code').value=q.arg;return act(()=>enter(q.arg))}}
   const c=fromHash()||!store.get('left')&&store.get('game');if(c&&c!==BOT&&!code)act(()=>enter(c,true))
 })();

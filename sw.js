@@ -1,6 +1,6 @@
 // Kopia całej gry w telefonie: po jednym otwarciu z internetem gra z komputerem działa też bez niego.
 // Strona zawsze najpierw pyta serwer, więc kopia nie zatrzymuje nowej wersji. Każda wersja ma własną kopię, a starsza znika po zapisaniu nowej.
-const V = '52', NAME = 'statki-' + V, FILES = ["desk.js?v=52", "dzwieki.bin?v=22", "font-latin-ext.woff2", "font-latin.woff2", "icon.svg", "ikona-192.png", "ikona-512.png", "ikona-apple-180.png", "manifest.webmanifest", "mqtt.min.js?v=52", "net.js?v=52", "pro-sound.js?v=52", "pro.js?v=52", "qrcode.js?v=52", "rules.js?v=52", "saira-500-latin-ext.woff2", "saira-500-latin.woff2", "saira-600-latin-ext.woff2", "saira-600-latin.woff2", "saira-waska-500-latin-ext.woff2", "saira-waska-500-latin.woff2", "saira-waska-600-latin-ext.woff2", "saira-waska-600-latin.woff2", "sound.js?v=52", "waska-latin-ext.woff2", "waska-latin.woff2"];
+const V = '54', NAME = 'statki-' + V, FILES = ["desk.js?v=54", "dzwieki.bin?v=22", "font-latin-ext.woff2", "font-latin.woff2", "icon.svg", "ikona-192.png", "ikona-512.png", "ikona-apple-180.png", "manifest.webmanifest", "mqtt.min.js?v=54", "net.js?v=54", "pro-sound.js?v=54", "pro.js?v=54", "qrcode.js?v=54", "rules.js?v=54", "saira-500-latin-ext.woff2", "saira-500-latin.woff2", "saira-600-latin-ext.woff2", "saira-600-latin.woff2", "saira-waska-500-latin-ext.woff2", "saira-waska-500-latin.woff2", "saira-waska-600-latin-ext.woff2", "saira-waska-600-latin.woff2", "sound.js?v=54", "waska-latin-ext.woff2", "waska-latin.woff2"];
 const HOME = new URL('./', self.registration.scope).href;
 
 self.addEventListener('install', e => e.waitUntil((async () => {
@@ -18,9 +18,11 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
-async function page(e) {   // serwer, a gdy milczy cztery sekundy albo nie ma internetu, zapisana kopia
+// no-cache: przeglądarka pamięta stronę z GitHuba 10 minut, a tu za każdym razem pyta, czy jest nowsza
+async function page(e) {
+  if (e.request.mode !== 'navigate') return fetch(e.request);   // gra pobiera nową wersję: bez limitu czterech sekund i bez kopii   // serwer, a gdy milczy cztery sekundy albo nie ma internetu, zapisana kopia
   const saved = async () => (await caches.open(NAME)).match(HOME);
-  const net = fetch(e.request).then(r => r.ok ? r : Promise.reject(r)); net.catch(() => { });
+  const net = fetch(e.request, { cache: 'no-cache' }).then(r => r.ok ? r : Promise.reject(r)); net.catch(() => { });
   let timer; const late = new Promise((_, no) => timer = setTimeout(no, 4000));
   try { return await Promise.race([net, late]); } catch (r) { return await saved() || (r instanceof Response ? r : net.catch(x => x instanceof Response ? x : Response.error())); } finally { clearTimeout(timer); }
 }
