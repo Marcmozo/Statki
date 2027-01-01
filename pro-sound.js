@@ -2,7 +2,7 @@
 const SfxPro = (() => {
   const BANG = .38, FLY = 1;                         // sekundy: wielki wybuch po łupnięciu, długość lotu pocisku
   const SET = {                                      // plik, liczba wariantów, głośność, ile trzymać w zapasie
-    lock: ['sygnal', 1, .15], aim: ['zamek', 6, .7], launch: ['strzal', 26, .6, 2], far: ['daleki', 14, .62], fly: ['lot', 6, .8, 2],
+    lock: ['sygnal', 1, .15], aim: ['zamek', 6, .7], launch: ['strzal', 26, .6, 2], far: ['daleki', 14, 0.8], fly: ['lot', 6, .8, 2],
     hit: ['traf', 10, .72], miss: ['woda', 20, .62, 2], sink: ['zatop', 10, 1.3], horn: ['tyfon', 3, .72], siren: ['syrena', 1, 0.35]
   };
   // Te nagrania wystrzału mają drugi huk, który wypadał w czasie lotu i udawał wybuch. [od której sekundy grać, kiedy przyciszyć echo]
@@ -57,14 +57,14 @@ const SfxPro = (() => {
       const l = ctx.createBiquadFilter(), r = s.playbackRate, a = g.gain, f = l.frequency; s.connect(l); l.connect(g);
       if (name === 'in') {                           // nadlatuje: coraz głośniej i jaśniej, ton opada przy samym przelocie
         r.setValueAtTime(1.13, t); r.linearRampToValueAtTime(1.08, t + .62); r.linearRampToValueAtTime(.86, t + FLY);
-        a.setValueAtTime(0, t); a.setValueAtTime(.002, t + .08); a.exponentialRampToValueAtTime(v * 1.15, t + .88); f.setValueAtTime(700, t); f.exponentialRampToValueAtTime(9000, t + .85);
+        a.setValueAtTime(0, t); a.setValueAtTime(.05, t + .08); a.exponentialRampToValueAtTime(v * 2.42, t + .88); f.setValueAtTime(700, t); f.exponentialRampToValueAtTime(9000, t + .85);
       } else {                                       // odlatuje: ton wyraźnie opada, dźwięk cichnie i ciemnieje
         r.setValueAtTime(1.12, t); r.linearRampToValueAtTime(1.04, t + .22); r.linearRampToValueAtTime(.74, t + FLY);
         a.setValueAtTime(.05, t); a.linearRampToValueAtTime(v * .8, t + .12); a.exponentialRampToValueAtTime(v * .12, t + FLY - .06); f.setValueAtTime(7000, t); f.exponentialRampToValueAtTime(900, t + FLY);
       }
       a.linearRampToValueAtTime(0, t + FLY); s.start(t); s.stop(t + FLY + .01);
-    } else { s.playbackRate.value = k === 'horn' || k === 'siren' || k === 'sink' || k === 'lock' ? 1 : rand(.95, 1.05); g.gain.value = v; s.connect(g); const [from, quiet] = b.tame || [0, k === 'far' ? .45 : 0]; s.start(t, from);   // daleki huk cichnie, żeby było słychać, jak narasta świst, tak samo jak w wersji klasycznej
-      if (k === 'far') { g.gain.setValueAtTime(v, t + quiet - .1); g.gain.linearRampToValueAtTime(v * .25, t + quiet + .1); g.gain.linearRampToValueAtTime(v * .12, t + FLY); }
+    } else { s.playbackRate.value = k === 'horn' || k === 'siren' || k === 'sink' || k === 'lock' ? 1 : rand(.95, 1.05); g.gain.value = v; s.connect(g); const [from, quiet] = b.tame || [0, k === 'far' ? 0.65 : 0]; s.start(t, from);   // daleki huk cichnie, żeby było słychać, jak narasta świst, tak samo jak w wersji klasycznej
+      if (k === 'far') { g.gain.setValueAtTime(v, t + quiet - .1); g.gain.linearRampToValueAtTime(v * (b.tame ? .4 : 0.75), t + quiet + .15); g.gain.linearRampToValueAtTime(v * 0.3, t + FLY); }
       else if (quiet) { g.gain.setValueAtTime(v, t + quiet - .06); g.gain.linearRampToValueAtTime(v * .3, t + quiet + .04); g.gain.setValueAtTime(v * .3, t + FLY); g.gain.linearRampToValueAtTime(v * .6, t + FLY + .5); } }
     g.connect(master);
   }
