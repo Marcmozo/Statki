@@ -13,7 +13,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.instal
 window.nowsza = async before => {
   try {
     const r = await fetch('wersja.txt?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(3000) }), v = r.ok ? (await r.text()).trim() : '';
-    if (!/^\d+$/.test(v) || +v <= 46) return false;
+    if (!/^\d+$/.test(v) || +v <= 48) return false;
     const [w, t] = (sessionStorage.getItem('statki.nowa') || '').split('/'); if (w === v && Date.now() - t < 120000) return false;
     if (before && !before()) return false;
     sessionStorage.setItem('statki.nowa', v + '/' + Date.now());
@@ -229,7 +229,7 @@ body.mini{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;f
 /* dwie osoby: pod planszą własna flota, obok niej liczniki i jasność */
 .mini:not(.tall) .low{display:flex;gap:8px;justify-content:center;align-items:stretch;height:var(--dh)}.mini:not(.tall) .low>div:first-child{flex:none;width:var(--ow)}
 .mini:not(.tall) .low>div:last-child{flex:1;max-width:210px;display:flex;flex-direction:column;gap:4px}@media(min-height:701px){.mini:not(.tall) #lamp{margin-top:6px}}
-.mini:not(.tall) #left{flex:none;display:grid;grid-template-columns:max-content max-content;justify-content:center;gap:5px 22px;margin:0}body.mini:not(.tall):not(.pro) #left{flex:1;align-content:center;gap:12px 22px}.pro.mini:not(.tall) #left{border:0;border-radius:6px;padding:7px 10px;background:#07140d;box-shadow:0 0 0 1px #0c0f10}.pro.red.mini:not(.tall) #left{background:#0a0302}
+.mini:not(.tall) #left{flex:none;display:grid;grid-template-columns:max-content max-content;justify-content:center;gap:5px 22px;margin:0}body.mini:not(.tall):not(.pro) #left{align-self:center;padding:8px 12px;border-radius:9px;gap:10px 22px}.pro.mini:not(.tall) #left{border:0;border-radius:6px;padding:7px 10px;background:#07140d;box-shadow:0 0 0 1px #0c0f10}.pro.red.mini:not(.tall) #left{background:#0a0302}
 .mini #lamp{flex:none;margin:0}
 /* trzy osoby: liczniki i jasność w wolnym pasku z boku wysokiej planszy */
 .mini.tall #game{display:grid;grid-template-columns:var(--fw) 66px;grid-template-rows:auto 22px auto 1fr;gap:5px 8px;justify-content:center}
@@ -270,7 +270,7 @@ body.mini{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;f
 .mini.side #game{display:grid;grid-template-columns:var(--fw) minmax(0,420px);grid-template-rows:auto 22px auto 1fr;gap:4px 14px;justify-content:center}
 .mini.side #sEnemy{grid-column:1;grid-row:1/-1;align-self:start}.mini.side #who,.mini.side #banner,.mini.side .low,.mini.side #game>.battery{grid-column:2}
 .mini.side #who{grid-row:1}.mini.side #banner{grid-row:2}.mini.side .low{grid-row:3}.mini.side #game>.battery{grid-row:4;align-self:end;margin:0;background:none;box-shadow:none}
-.mini.side.long .low{height:auto}.mini.side.long .low>div:last-child{max-width:300px}.mini.side.long:not(.pro) #left{padding:8px 0}
+.mini.side.long .low{height:auto}.mini.side.long .low>div:last-child{max-width:300px}.mini.side.long:not(.pro) #left{padding:8px 12px}
 /* sama mapka nie wypycha się pod nagłówek */
 .mini #sOwn{display:flow-root}
 /* trzy osoby poziomo: plansza leży, gracze i ostatni strzał nad nią */
@@ -299,6 +299,8 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
 @font-face{font-family:"Saira Condensed";font-weight:600;src:url(saira-waska-600-latin.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Saira Condensed";font-weight:600;src:url(saira-waska-600-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
 .waska,.waska *{font-family:"Statki Waska","Patrick Hand",cursive}.pro .waska,.pro .waska *{font-family:"Saira Condensed","Saira Semi Condensed",sans-serif}
+/* ogonki liter j, p, ę w napisach pod planszą nie mogą chować się pod polem niżej */
+.mini .low h3,.pro.mini .low h3{position:relative;z-index:2;padding-bottom:4px;margin-bottom:-4px}.mini:not(.tall) .low>div:first-child h3,.pro.mini:not(.tall) .low>div:first-child h3{margin-bottom:-2px}
 </style></head><body>
 <header><b id="top">Statki</b><button id="mode" aria-pressed="false"><i></i>Pro</button><button id="snd" aria-pressed="true" aria-label="Dźwięk"></button><button id="exit" hidden>Wyjdź</button></header>
 <main>
@@ -346,17 +348,17 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 <div id="wait" role="alert" hidden><div class="sheet"><h2 id="waitT"></h2><p id="waitP"></p></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=46" async></script>
-<script src="mqtt.min.js?v=46"></script>
-<script src="net.js?v=46"></script>
-<script src="sound.js?v=46"></script>
-<script src="pro-sound.js?v=46"></script>
-<script src="pro.js?v=46"></script>
-<script src="desk.js?v=46"></script>
-<script src="rules.js?v=46"></script>
+<script src="qrcode.js?v=48" async></script>
+<script src="mqtt.min.js?v=48"></script>
+<script src="net.js?v=48"></script>
+<script src="sound.js?v=48"></script>
+<script src="pro-sound.js?v=48"></script>
+<script src="pro.js?v=48"></script>
+<script src="desk.js?v=48"></script>
+<script src="rules.js?v=48"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=46';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=48';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -720,15 +722,16 @@ function askBox(key,title,text,buttons){
 /* --- limit czasu na ruch (gra na telefony) ---
    Kto w swojej kolejce nic nie robi, po 15 s dostaje pytanie, a po kolejnych 30 s jego telefon sam zapisuje stratę kolejki.
    Gdy gracz zniknął, odliczają pozostali. Zapisują jego stratę dopiero wtedy, gdy zgodzą się na to wszyscy obecni (want),
-   więc jeden telefon ze słabym połączeniem nikogo nie wyrzuci. */
+   więc jeden telefon ze słabym połączeniem nikogo nie wyrzuci. Oba odliczania widzą wszyscy: bezczynny telefon sam mówi innym,
+   ile sekund mu zostało (tellIdle, idleOf), a gdy w tym czasie zniknie, to samo odliczanie biegnie dalej. */
 const WAIT={quiet:15000,count:30000,settle:8000};
-let isAway=()=>false,linked=()=>true;   // wersja na GitHub wie, kto ma połączenie
+let isAway=()=>false,linked=()=>true,idleOf=()=>null,tellIdle=()=>{},telling=null;   // wersja na GitHub wie, kto ma połączenie
 let clock={key:'',t0:0,from:0},upSince=0,ticked=0,sentFor='';
 const still=()=>{clock.t0=Date.now();clock.from=0;panel()};
-function panel(kind,name,second,left){
+function panel(kind,name,second,left,lost){
   $('wait').hidden=kind!=='away';if(kind!=='mine'&&boxFor==='idle')askBox('',1);if(!kind)return;
-  const t=`<b class="count">${left}</b>`+(kind==='mine'?second?'Gdy czas minie, odpadniesz z gry.':'Gdy czas minie, stracisz kolejkę.':second?`Gdy czas minie, ${esc(name)} odpadnie z gry.`:'Gdy czas minie, kolejka przepadnie.');
-  if(kind==='away'){$('waitT').textContent=`Brak połączenia: ${name}`;if($('waitP').innerHTML!==t)$('waitP').innerHTML=t;return}
+  const t=`<b class="count">${left}</b>`+(kind==='mine'?second?'Gdy czas minie, odpadniesz z gry.':'Gdy czas minie, stracisz kolejkę.':lost?'Brak połączenia z tym graczem.':'');
+  if(kind==='away'){const h=`${name} ${second?'odpadnie z gry':'straci kolejkę'} za`;if($('waitT').textContent!==h)$('waitT').textContent=h;if($('waitP').innerHTML!==t)$('waitP').innerHTML=t;return}
   if(boxFor!=='idle'){askBox('idle',name?`${name}, grasz dalej?`:'Grasz dalej?','',[['Gram dalej',still,true]]);try{navigator.vibrate?.([200,120,200])}catch{}}
   if($('boxP').innerHTML!==t)$('boxP').innerHTML=t
 }
@@ -737,23 +740,27 @@ function watch(){
   const t=Date.now();if(document.hidden||!linked()||t-ticked>5000)upSince=0;ticked=t;   // uśpiony telefon nie liczy czasu, w którym spał
   if(!document.hidden&&linked()&&!upSince){upSince=t;clock.key=''}
   const b=upSince&&code&&!stale&&docs[seat]&&!$('game').hidden&&inGame().length&&timed()?battle():null,me=b?myIdx():-1;
-  if(!b||b.winner!==-1||!b.alive[me]){clock.key='';return panel()}
-  const p=b.turn,s=inGame()[p],mine=p===me,k=[code,docs[seat].round,b.stamp,p].join();
-  if(clock.key!==k||flying||seen<b.n||(mine?busy||laying:!isAway(s))){clock={key:k,t0:t,from:0};return panel()}
-  if(!clock.from){if(mine?t-clock.t0<WAIT.quiet:t-upSince<WAIT.settle)return panel();clock.from=t}
-  const left=Math.max(0,Math.ceil((clock.from+WAIT.count-t)/1000));panel(mine?'mine':'away',mine?docs[seat].name:nameOf(s),b.streak[p]>0,left);
-  if(left)return;
+  if(!b||b.winner!==-1){clock.key='';return panel()}
+  const p=b.turn,s=inGame()[p],mine=p===me,k=[code,docs[seat].round,b.stamp,p].join(),tip=mine?null:idleOf(s),end=tip&&tip.stamp===b.stamp?tip.end:0;
+  if(clock.key!==k||flying||seen<b.n||(mine?busy||laying:!end&&!isAway(s))){clock={key:k,t0:t,from:0};return panel()}
+  if(!clock.from){if(mine?t-clock.t0<WAIT.quiet:!end&&t-upSince<WAIT.settle)return panel();clock.from=t}
+  if(end)clock.from=end-WAIT.count;
+  const left=Math.max(0,Math.ceil((clock.from+WAIT.count-t)/1000)),lost=!mine&&isAway(s);
+  if(mine)telling={stamp:b.stamp,left:Math.max(0,clock.from+WAIT.count-t)};
+  if(!mine&&!lost&&t-clock.from-WAIT.count>1500)return panel();   // czas minął, zaraz przyjdzie zapis straty
+  panel(mine?'mine':'away',mine?docs[seat].name:nameOf(s),b.streak[p]>0,left,lost);
+  if(left||!b.alive[me]||!mine&&(!lost||t-upSince<WAIT.settle))return;
   if(mine)return note(k,{moves:[...docs[seat].moves||[],move(b.stamp,-1)]});
   const rec=b.stamp*10+p;if(docs[seat].want!==rec)return note(k+'?',{want:rec});
   if(inGame().every((q,j)=>j===p||j===me||!b.alive[j]||isAway(q)||docs[q].want===rec))note(k,{skip:[...docs[seat].skip||[],rec]})
 }
-setInterval(watch,250);
+setInterval(()=>{telling=null;watch();tellIdle(telling)},250);
 for(const n of['pointerdown','keydown'])addEventListener(n,()=>{if(!clock.from)clock.t0=Date.now()},{passive:true,capture:true});
 
 /* --- widok --- */
 const what=L=>{if(L.pass)return'kolejka przepadła.';const n=L.sunk.length;if(L.full)return'drugi zatopiony, kolej dalej.';
   return (L.hit?'trafiony':'pudło')+(n?', zatopiony':'')+'.'};
-let net={online:false,away:[],servers:[]},netSince=Date.now();isAway=s=>net.away.includes(s);linked=()=>net.online;
+let net={online:false,away:[],servers:[]},netSince=Date.now();isAway=s=>net.away.includes(s);linked=()=>net.online;idleOf=s=>db?.idleOf(s);tellIdle=q=>db?.tellIdle(q);
 // kogo brakuje: tylko gracze, na których partia naprawdę czeka
 const missing=()=>{const b=battle(),ss=inGame();return b&&b.winner!==-1?[]:ss.filter((s,p)=>s!==seat&&net.away.includes(s)&&(!b||b.alive[p])).map(nameOf)};
 function drawLink(){const who=code&&!solo()&&docs[seat]?missing():[];$('link').hidden=!code||solo()||!$('wait').hidden||net.online&&!who.length||Date.now()-netSince<4000;
