@@ -159,19 +159,19 @@ const Pro = (() => {
     hot = blob([[0, 'rgba(255,255,248,1)'], [.45, 'rgba(226,255,214,.9)'], [1, 'rgba(120,255,150,0)']]);
     puff = [0, 1, 2].map(k => { const c = mk(96, 96), g = c.getContext('2d'), b = blob([[0, 'rgba(150,205,165,.5)'], [.5, 'rgba(98,150,114,.3)'], [1, 'rgba(60,110,80,0)']]); for (let i = 0; i < 11; i++) { const s = 30 + 34 * hash(i, k), an = hash(i, k + 9) * 6.28, r = 20 * hash(i, k + 5); g.drawImage(b, 48 + Math.cos(an) * r - s / 2, 48 + Math.sin(an) * r - s / 2, s, s); } return c; });
   }
-  function backdrop(w, kind, cols, rows) {
-    const h = Math.round(w * (rows + .95) / (cols + .95)), c = mk(w, h), g = c.getContext('2d'), u = w / (cols + .95), im = g.createImageData(w, h), D = im.data;
+  function backdrop(w, kind, cols, rows, m = .9, z = .95) {
+    const h = Math.round(w * (rows + z) / (cols + z)), c = mk(w, h), g = c.getContext('2d'), u = w / (cols + z), im = g.createImageData(w, h), D = im.data;
     const A = { day: [[13, 44, 58], [40, 92, 104], [126, 178, 180]], map: [[2, 13, 8], [5, 24, 15], [16, 52, 33]] }[kind];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const X = x / u, Y = y / u, i = (y * w + x) * 4, n = hash(x, y) - .5; let p;
       if (A) {   // mapa morska: głębie i warstwice
         const f = .5 + .2 * Math.sin(X * .55 + 1.3 * Math.sin(Y * .42)) + .17 * Math.sin(Y * .73 - X * .31 + 2) + .07 * Math.sin(X * 1.7 + Y * 1.1), b = f * 6, q = Math.abs(b - Math.round(b)), t = Math.floor(b) / 6, e = clamp(1 - q * u / 6 / .9) * .42;
         p = [0, 1, 2].map(k => A[0][k] + (A[1][k] - A[0][k]) * t + (A[2][k] - A[0][k]) * e + n * 9);
-      } else { const d = Math.hypot(X - .9 - cols / 2, Y - .9 - rows / 2) / (Math.min(cols, 10) * .72), l = 1 - clamp(d) * .6, k = n * 4; p = [1 + 2 * l + k * .4, 5 + 11 * l + k, 3 + 6 * l + k * .6]; }
+      } else { const d = Math.hypot(X - m - cols / 2, Y - m - rows / 2) / (Math.min(cols, 10) * .72), l = 1 - clamp(d) * .6, k = n * 4; p = [1 + 2 * l + k * .4, 5 + 11 * l + k, 3 + 6 * l + k * .6]; }
       if (kind !== 'day') p = tone(...p);
       D[i] = p[0]; D[i + 1] = p[1]; D[i + 2] = p[2]; D[i + 3] = 255;
     }
-    g.putImageData(im, 0, 0); g.setTransform(u, 0, 0, u, .9 * u, .9 * u);
+    g.putImageData(im, 0, 0); g.setTransform(u, 0, 0, u, m * u, m * u);
     if (kind === 'day') { g.fillStyle = 'rgba(170,214,214,.5)'; g.font = '.2px sans-serif'; for (let i = 0; i < 26; i++) g.fillText(4 + Math.floor(hash(i, 1) * 60), hash(i, 2) * (cols - .4) + .1, hash(i, 3) * (rows - .3) + .25); }
     else if (!A && rows > 5) { g.strokeStyle = C('rgba(120,255,170,.19)'); g.lineWidth = .024; g.beginPath(); rings(g, cols, rows); g.stroke(); }
     g.lineWidth = .024; g.strokeStyle = { day: 'rgba(205,232,232,.4)', map: C('rgba(110,220,150,.17)') }[kind] || C('rgba(100,235,150,.19)');
@@ -230,12 +230,13 @@ const Pro = (() => {
   // części obrotu od czoła wiązki: miękkie narastanie, pełna jasność statków, zgaśnięcie
   const RISE = .09, HOLD = .41, FADE = 330 / 360, rise = d => ease(Math.min(1, d / RISE));
   class Scope {
-    constructor(cv, kind, cols = 10, rows = 10) { this.cv = cv; this.g = cv.getContext('2d'); this.kind = kind; this.cols = cols; this.rows = rows; this.d = { ships: [], marks: {}, dead: new Set() }; this.fx = []; this.dirty = true; this.last = 0; scopes.push(this); }
+    // edge: margines z lewej i z góry na litery i cyfry; span: oba marginesy razem
+    constructor(cv, kind, cols = 10, rows = 10, edge = .9, span = .95) { this.m = edge; this.z = span; this.cv = cv; this.g = cv.getContext('2d'); this.kind = kind; this.cols = cols; this.rows = rows; this.d = { ships: [], marks: {}, dead: new Set() }; this.fx = []; this.dirty = true; this.last = 0; scopes.push(this); }
     set(d) { this.d = d; this.dirty = true; }
     get radar() { return this.kind === 'radar'; }
     get look() { return red && this.kind === 'day' ? 'map' : this.kind; }
     live() { if (this.fx.length) return true; if (calm.matches) return false; if (this.radar || (this.kind === 'map' && this.d.ships.some(q => q.c !== 'sunk'))) return true; const m = this.d.marks; for (const i in m) if (m[i] === 'x' && !this.d.dead.has(+i)) return true; return this.d.ships.some(q => performance.now() - q.at < 7000); }
-    size() { if (still && this.w) return true; const w = Math.round(Math.min(this.rows > 10 ? 1000 : 1500, this.cv.clientWidth * Math.min(Math.max(this.rows, this.cols) > 10 ? DENSE[grade] : 2, devicePixelRatio || 1))); if (!w) return false; if (w !== this.w) { this.w = w; this.cv.width = w; this.cv.height = Math.round(w * (this.rows + .95) / (this.cols + .95)); this.bg = backdrop(w, this.look, this.cols, this.rows); this.u = w / (this.cols + .95); this.dirty = true; } return true; }
+    size() { if (still && this.w) return true; const w = Math.round(Math.min(this.rows > 10 ? 1000 : 1500, this.cv.clientWidth * Math.min(Math.max(this.rows, this.cols) > 10 ? DENSE[grade] : 2, devicePixelRatio || 1))); if (!w) return false; if (w !== this.w) { this.w = w; this.cv.width = w; this.cv.height = Math.round(w * (this.rows + this.z) / (this.cols + this.z)); this.bg = backdrop(w, this.look, this.cols, this.rows, this.m, this.z); this.u = w / (this.cols + this.z); this.dirty = true; } return true; }
     // blask po przejściu promienia radaru
     boost(x, y, T) { if (!this.radar || calm.matches) return 0; const a = (Math.atan2(y - this.rows / 2, x - this.cols / 2) / 6.2832 + 1.25) % 1, d = ((T / SWEEP - a) % 1 + 1) % 1; return Scope.wake(d); }
     // wrak pod wiązką: d to część obrotu od przejścia wiązki; jaśnieje razem z miękkim czołem poświaty, trzyma pełną jasność i powoli gaśnie
@@ -246,16 +247,16 @@ const Pro = (() => {
     // Warstwa z nieruchomymi okrętami rysowana raz; potem co klatkę tylko maska wiązki, i to wyłącznie tam, gdzie coś stoi.
     layer(name, key, paint) {
       const q = this[name] ??= { c: mk(1, 1) }, W = this.cv.width, H = this.cv.height; key += '|' + W + red; if (q.key === key) return q; q.key = key; q.c.width = W; q.c.height = H;
-      if (paint) { const g = q.c.getContext('2d'), was = this.g; g.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); this.g = g; paint(g); this.g = was; } return q;
+      if (paint) { const g = q.c.getContext('2d'), was = this.g; g.setTransform(this.u, 0, 0, this.u, this.m * this.u, this.m * this.u); this.g = g; paint(g); this.g = was; } return q;
     }
     // Pola wokół okrętów w pełnych pikselach. Rysowanie samych prostokątów jest dla telefonu dużo lżejsze niż wycinanie ścieżką; pola się nie nakładają, bo okręty się nie stykają.
-    boxes(ships) { const u = this.u, W = this.cv.width, H = this.cv.height, px = (v, m) => Math.max(0, Math.min(m, Math.round((v + .9) * u))); return ships.map(({ s }) => { const x = px(s.x - .5, W), y = px(s.y - .5, H); return [x, y, px(s.x + (s.v ? 1 : s.n) + .5, W) - x, px(s.y + (s.v ? s.n : 1) + .5, H) - y]; }); }
+    boxes(ships) { const u = this.u, W = this.cv.width, H = this.cv.height, px = (v, m) => Math.max(0, Math.min(m, Math.round((v + this.m) * u))); return ships.map(({ s }) => { const x = px(s.x - .5, W), y = px(s.y - .5, H); return [x, y, px(s.x + (s.v ? 1 : s.n) + .5, W) - x, px(s.y + (s.v ? s.n : 1) + .5, H) - y]; }); }
     // kładzie na g okręty z warstwy base (i te, które dorysuje extra) oświetlone wiązką
     beam(g, name, ships, key, base, T, extra, passes) {
       const l = this.layer(name, key), o = l.c.getContext('2d'), u = this.u, B = this.boxes(ships); o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over';
       for (const [x, y, w, h] of B) { o.clearRect(x, y, w, h); o.drawImage(base, x, y, w, h, x, y, w, h); }
-      if (extra) { o.save(); o.setTransform(u, 0, 0, u, .9 * u, .9 * u); extra(o); o.restore(); }
-      const k = o.createConicGradient(T / SWEEP % 1 * 6.2832 - 1.5708, (this.cols / 2 + .9) * u, (this.rows / 2 + .9) * u); for (const d of [1, FADE, .88, .84, .78, .72, .66, .6, .54, .47, HOLD, RISE, .08, .07, .06, .05, .04, .03, .02, .01, 0]) k.addColorStop(1 - d, `rgba(0,0,0,${(1 - Scope.wake(d)).toFixed(3)})`);
+      if (extra) { o.save(); o.setTransform(u, 0, 0, u, this.m * u, this.m * u); extra(o); o.restore(); }
+      const k = o.createConicGradient(T / SWEEP % 1 * 6.2832 - 1.5708, (this.cols / 2 + this.m) * u, (this.rows / 2 + this.m) * u); for (const d of [1, FADE, .88, .84, .78, .72, .66, .6, .54, .47, HOLD, RISE, .08, .07, .06, .05, .04, .03, .02, .01, 0]) k.addColorStop(1 - d, `rgba(0,0,0,${(1 - Scope.wake(d)).toFixed(3)})`);
       o.globalCompositeOperation = 'destination-out'; o.globalAlpha = 1; o.fillStyle = k; for (const b of B) o.fillRect(...b); o.globalCompositeOperation = 'source-over';
       this.stamp(g, l.c, B, passes);
     }
@@ -263,7 +264,7 @@ const Pro = (() => {
     static calmed(q, now) { return !q.at || now - q.at > 5200; }   // wrak już leży na dnie i się nie rusza
     draw(now) {
       if (!this.size()) return; const main = this.cv.getContext('2d'); let g = this.g = main, top = null; const T = now / 1000, { ships, marks, dead } = this.d, still = calm.matches; stuff(); this.dirty = false; this.last = now;
-      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(this.bg, 0, 0); g.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(this.bg, 0, 0); g.setTransform(this.u, 0, 0, this.u, this.m * this.u, this.m * this.u);
       const C = this.cols, R = this.rows, nv = this.radar ? 'nv' : this.look;
       g.save(); g.beginPath(); g.rect(0, 0, C, R); g.clip();
       if (this.radar && !still) {
@@ -277,7 +278,7 @@ const Pro = (() => {
       }
       if (gain && this.look !== 'day') {   // od tego miejsca rysuję na osobnej warstwie, żeby rozjaśnić ją mocniej niż tło
         top = this.top ??= mk(1, 1); if (top.width !== this.cv.width || top.height !== this.cv.height) { top.width = this.cv.width; top.height = this.cv.height; }
-        g.restore(); g = this.g = top.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, top.width, top.height); g.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); g.save(); g.beginPath(); g.rect(0, 0, C, R); g.clip();
+        g.restore(); g = this.g = top.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, top.width, top.height); g.setTransform(this.u, 0, 0, this.u, this.m * this.u, this.m * this.u); g.save(); g.beginPath(); g.rect(0, 0, C, R); g.clip();
       }
       if (this.d.last >= 0) { const x = this.d.last % C, y = Math.floor(this.d.last / C); g.globalAlpha = 1; g.strokeStyle = this.radar ? tint('#e4ffe9') : red ? '#ffd9c8' : '#ffd37a'; g.lineWidth = .05; for (const [a, b, i, j] of [[0, 0, 1, 1], [1, 0, -1, 1], [0, 1, 1, -1], [1, 1, -1, -1]]) { g.beginPath(); g.moveTo(x + a + i * .28 - i * .0, y + b + j * .03); g.lineTo(x + a + i * .03, y + b + j * .03); g.lineTo(x + a + i * .03, y + b + j * .28); g.stroke(); } }
       // pudła i pola, w które nie ma już po co strzelać
@@ -319,12 +320,12 @@ const Pro = (() => {
       g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.strokeStyle = { day: 'rgba(215,238,238,.75)', map: tint('rgba(120,235,160,.4)') }[this.look] || tint('rgba(120,245,160,.45)'); g.lineWidth = .04; g.strokeRect(0, 0, C, R);
       this.g = main;
       if (gain || glare && this.radar) lift(this.cv, main, top, a => {
-        main.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); main.globalAlpha = a; main.strokeStyle = tint('#6bff9e'); main.lineWidth = .024; main.beginPath();
+        main.setTransform(this.u, 0, 0, this.u, this.m * this.u, this.m * this.u); main.globalAlpha = a; main.strokeStyle = tint('#6bff9e'); main.lineWidth = .024; main.beginPath();
         for (let i = 0; i <= C; i++) { main.moveTo(i, 0); main.lineTo(i, R); } for (let i = 0; i <= R; i++) { main.moveTo(0, i); main.lineTo(C, i); } if (this.radar && R > 5) rings(main, C, R); main.stroke();
       }, this.radar);
-      if (top) { main.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); frames(main); main.globalAlpha = 1; }   // obwódki po rozjaśnieniu, żeby nie zalały statków
+      if (top) { main.setTransform(this.u, 0, 0, this.u, this.m * this.u, this.m * this.u); frames(main); main.globalAlpha = 1; }   // obwódki po rozjaśnieniu, żeby nie zalały statków
       if (ours.size) {   // własne statki na samym końcu, bo rozjaśnianie barwi wszystko na zielono albo czerwono
-        const m = main, mf = new Set(), beat = still ? .7 : .5 - .5 * Math.cos(T * 2.4), power = .8 + Math.min(.6, gain * .2); m.save(); m.globalAlpha = 1; m.globalCompositeOperation = 'source-over'; m.setTransform(this.u, 0, 0, this.u, .9 * this.u, .9 * this.u); m.beginPath(); m.rect(0, 0, C, R); m.clip();
+        const m = main, mf = new Set(), beat = still ? .7 : .5 - .5 * Math.cos(T * 2.4), power = .8 + Math.min(.6, gain * .2); m.save(); m.globalAlpha = 1; m.globalCompositeOperation = 'source-over'; m.setTransform(this.u, 0, 0, this.u, this.m * this.u, this.m * this.u); m.beginPath(); m.rect(0, 0, C, R); m.clip();
         // tak jak inne okręty: rozbłysk pod wiązką, chwila pełnej jasności i powolne gaśnięcie do bladej sylwetki
         const beam = this.radar && !still && m.createConicGradient, mine = ships.filter(q => q.own);
         const paint = (o, al, bt) => { for (const { s } of mine) { const w = s.v ? 1 : s.n, h = s.v ? s.n : 1, sp = sprite(s.n, s.v, 'own');
