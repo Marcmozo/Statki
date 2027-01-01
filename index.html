@@ -13,7 +13,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.instal
 window.nowsza = async before => {
   try {
     const r = await fetch('wersja.txt?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(3000) }), v = r.ok ? (await r.text()).trim() : '';
-    if (!/^\d+$/.test(v) || +v <= 45) return false;
+    if (!/^\d+$/.test(v) || +v <= 46) return false;
     const [w, t] = (sessionStorage.getItem('statki.nowa') || '').split('/'); if (w === v && Date.now() - t < 120000) return false;
     if (before && !before()) return false;
     sessionStorage.setItem('statki.nowa', v + '/' + Date.now());
@@ -346,17 +346,17 @@ main{max-width:900px}#home{display:flex;gap:20px;align-items:flex-start}.half{fl
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 <div id="wait" role="alert" hidden><div class="sheet"><h2 id="waitT"></h2><p id="waitP"></p></div></div>
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=45" async></script>
-<script src="mqtt.min.js?v=45"></script>
-<script src="net.js?v=45"></script>
-<script src="sound.js?v=45"></script>
-<script src="pro-sound.js?v=45"></script>
-<script src="pro.js?v=45"></script>
-<script src="desk.js?v=45"></script>
-<script src="rules.js?v=45"></script>
+<script src="qrcode.js?v=46" async></script>
+<script src="mqtt.min.js?v=46"></script>
+<script src="net.js?v=46"></script>
+<script src="sound.js?v=46"></script>
+<script src="pro-sound.js?v=46"></script>
+<script src="pro.js?v=46"></script>
+<script src="desk.js?v=46"></script>
+<script src="rules.js?v=46"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=45';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=46';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -417,10 +417,10 @@ const clear=()=>({shots:[],moves:[],skip:[],want:0}),timed=()=>!solo()&&!!now().
 const fresh=(round=0)=>({dev,name:$('name').value.trim(),round,fleet:null,...clear(),again:0,quit:null});
 const places=d=>SEATS.slice(0,d&&d.size===2?2:3);   // ile osób wybrał gospodarz
 const plain=f=>f.map(({n,x,y,v})=>({n,x,y,v:v?1:0}));
-let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)}
+let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,Math.max(5000,t.length*65))}
 function show(id){for(const s of ['home','full','lobby','setup','game'])$(s).hidden=s!==id;document.body.classList.toggle('play',id==='setup');setGame(id==='game');$('exit').hidden=id==='home'||id==='full';fit()}
-function explain(e){const c=e&&e.code;
-  toast(c==='invalid_argument'?'Nie udało się zapisać ruchu. Odśwież stronę.':c==='quota_exceeded'?'Brak miejsca na nowe gry.':'Nie mogę połączyć się z serwerem gry. Sprawdź internet i spróbuj jeszcze raz.')}
+function explain(e){const c=e&&e.code;if(c==='cancelled')return;if(!c)console.error(e);
+  toast(c==='invalid_argument'?'Nie udało się zapisać ruchu. Odśwież stronę.':c==='quota_exceeded'?'Brak miejsca na nowe gry.':c==='offline'?'Telefon nie połączył się z serwerem gry. Sprawdź internet. Jeśli działa, włącz i wyłącz tryb samolotowy, a potem spróbuj jeszcze raz.':'Coś poszło nie tak. Spróbuj jeszcze raz.')}
 async function tryTwice(f){try{return await f()}catch(e){if(!e||e.code!=='unavailable')throw e;await new Promise(r=>setTimeout(r,400+rnd(600)));return f()}}
 async function act(f){if(busy)return;if(!db&&!solo())return toast('Ta przeglądarka nie pozwala połączyć telefonów.');
   busy=true;render();try{await f()}catch(e){explain(e)}finally{busy=false;render()}}
@@ -435,7 +435,7 @@ async function enter(c,quiet){
   if(quiet&&!db.knows(c))return;
   const d={};(await tryTwice(()=>db.collection(`games/${c}/p`).get())).docs.forEach(s=>d[s.id]=s.data());$('toast').hidden=true;
   const mine=SEATS.find(s=>d[s]&&d[s].dev===dev);
-  if(mine){code=c;seat=mine;listen();return}
+  if(mine){db.sit(c,mine);code=c;seat=mine;listen();return}
   if(quiet)return;
   if(!d.a||!d.a.dev)return toast(`Nie widzę gry o kodzie ${c}. Sprawdź kod i czy telefon gospodarza ma otwartą grę.`);
   if(!d.a.start)for(const s of places(d.a).slice(1)){
@@ -496,6 +496,7 @@ const botDoc=(round,n)=>({dev:'komputer',name:n?'Komputer '+n:'Komputer',round,f
 const deal=(round,n)=>n===1?{a:fresh(round),b:botDoc(round)}:{a:{...fresh(round),deal:newDeal()},b:botDoc(round,1),c:botDoc(round,2)};   // n: ile komputerów
 const bots=()=>docs.c?2:1,saved=()=>{const d=store.get('solo5');return d&&d.a&&d.b?d:null};
 function startSolo(n){
+  db?.leave?.();   // trwające szukanie gry na telefony nie może potem przerwać partii z komputerem
   $('toast').hidden=true;if(unsub)unsub();unsub=null;code=BOT;seat='a';stale=false;draft=null;aim=-1;lastTurn=null;
   docs=n?deal(rnd(6),n):saved()||deal(rnd(6),1);const b=battle();if(b&&b.winner!==-1)docs=deal(docs.a.round+1,bots());
   docs.a.name=$('name').value.trim();store.set('solo5',docs);store.set('game',BOT);botTurn();render()
@@ -930,6 +931,12 @@ $('solo').onclick=()=>{
   choose('Z iloma komputerami?',(going?'Masz też niedokończoną partię. ':'')+'Z dwoma plansza ma 10 na 20, a statki rozstawia gra.',[...(going?[['Wróć do zaczętej partii',()=>startSolo()]]:[]),['Z jednym',()=>startSolo(1)],['Z dwoma',()=>startSolo(2)]])
 };
 const join=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return toast('Kod gry ma cztery litery.');act(()=>visit(c))};
+// Kod, którego od pięciu minut nikt nie poprawiał, jest stary: pierwszy znak albo kasowanie usuwa go w całości i zaczyna nowy.
+{const k=$('code'),OLD=3e5;let at=Date.now(),old=null;
+  const check=()=>{old=k.value&&Date.now()-at>OLD?k.value:null;k.maxLength=old?12:4};   // pełne pole nie przyjęłoby znaku
+  for(const e of['focus','pointerdown','keydown','beforeinput'])k.addEventListener(e,()=>{if(old===null||old!==k.value)check()});
+  k.addEventListener('input',()=>{const v=k.value;if(old!==null){let p=0,s=0;while(p<old.length&&v[p]===old[p])p++;while(s<old.length-p&&s<v.length-p&&v[v.length-1-s]===old[old.length-1-s])s++;k.value=v.slice(p,v.length-s).trim().slice(0,4)}old=null;at=Date.now();k.maxLength=4});
+  addEventListener('hashchange',()=>at=Date.now())}
 // Pełny ekran bez paska adresu: przeglądarka pozwala na niego dopiero po dotknięciu, więc włącza go pierwszy naciśnięty przycisk.
 // Kto sam z niego wyjdzie, ma spokój do następnego otwarcia strony; po powrocie z innej aplikacji włącza się znowu.
 const full={want:matchMedia('(pointer:coarse)').matches&&!matchMedia('(display-mode:standalone)').matches&&!!document.documentElement.requestFullscreen,away:0};
@@ -969,7 +976,7 @@ version(pro);$('code').value=fromHash();if(!fromHash()&&store.get('game')===BOT)
 (async()=>{
   const w=setTimeout(()=>toast('Łączenie z grą trwa dłużej niż zwykle…'),10000);
   await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.away.join()!==net.away.join())netSince=Date.now();net=s;drawLink();drawServers()});
-  db?.onTry((n,c)=>{if($('toast')){toast(n===1?`Szukam gry ${c}…`:'Jeszcze chwilę, szukam dalej…');clearTimeout(tt)}});
+  db?.onTry((n,c,on)=>{if($('toast')){toast(n===1?`Szukam gry ${c}…`:on?'Jeszcze chwilę, szukam dalej…':'Łączę się z serwerem gry, jeszcze chwilę…');clearTimeout(tt)}});
   if(!db)return solo()||toast('Ta przeglądarka nie pozwala połączyć telefonów. Możesz zagrać z komputerem.');
   const q=unfinished();if(q){toast(q.what==='start'?'Wczytałem nową wersję gry. Naciśnij „Rozpocznij grę” jeszcze raz.':'Wczytałem nową wersję gry.');
     if(!code&&q.what==='new')return act(()=>create(q.arg));if(!code&&q.what==='join'){$('code').value=q.arg;return act(()=>enter(q.arg))}}

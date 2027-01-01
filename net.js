@@ -131,18 +131,19 @@ const StatkiNet = (() => {
     room = r; links = SERVERS.map(connect); timer = setInterval(tick, 1000);
   }
   function stop() { run++; clearInterval(timer); const old = links; links = []; old.forEach(l => { try { l.client.end(true); } catch { } }); heard = {}; last = ''; }
-  function stopAll() { stop(); game = null; }
+  function stopAll() { waiting?.cancel(); stop(); game = null; }
 
   const load = code => { const g = mem.get('net'); if (g && g.code === code && g.docs && g.docs.a) { game = g; return true; } return false; };
   const known = code => !!(game && game.code === code) || load(code);
 
   // Zapytaj serwery, co wiedzą o grze o tym kodzie. Szukanie ma trzy próby i dopiero po nich gra mówi, że się nie udało:
   // 1. to, co serwer pamięta, i pytanie do telefonów, które już są w grze, 2. ponowne zapytanie serwera, 3. nowe połączenie.
-  const TRIES = 3, TRY = 5500;
+  // Gdy telefon przez ten czas nie połączy się z żadnym serwerem, próby trwają dłużej (SLOW): przy słabym zasięgu połączenie wstaje z opóźnieniem.
+  const TRIES = 3, TRY = 5500, SLOW = 32000;
   function fetchGame(code, creating) {
-    game = { code, seat: '', docs: {} };
+    waiting?.cancel(); game = { code, seat: '', docs: {} };
     return new Promise((ok, no) => {
-      let soon = null, next = null, round = 0;
+      let soon = null, next = null, round = 0, up = 0; const from = Date.now();
       const end = f => { if (!waiting) return; waiting = null; clearTimeout(soon); clearTimeout(next); clearInterval(asking); f(); };
       const found = () => end(() => ok(all()));
       const nothing = () => end(() => { const r = all(); if (!creating) stopAll(); ok(r); });
@@ -150,9 +151,9 @@ const StatkiNet = (() => {
       const ask = l => { if (!creating && l.ready) l.client.publish(room.topic + '/q', '1', { qos: 0 }); };
       const again = () => {
         if (game.docs.a) return;
-        if (++round > TRIES) return online() ? nothing() : offline();
+        if (++round > TRIES) { if (online() ? Date.now() - up >= TRY - 500 : Date.now() - from >= SLOW) return online() ? nothing() : offline(); }
+        if (!creating || round > 1) tryCb?.(round, code, online());
         if (!creating) {
-          tryCb?.(round, code);
           links.forEach(l => { if (l.ready && round === 2) l.client.subscribe(room.topic + '/#', { qos: 1 }); if (l.ready && round === 3) renew(l); });
         }
         next = setTimeout(again, TRY);
@@ -160,7 +161,8 @@ const StatkiNet = (() => {
       const asking = setInterval(() => { if (!game?.docs.a) links.forEach(ask); }, 1500);
       waiting = {
         doc() { if (game.docs.a) { clearTimeout(soon); soon = setTimeout(found, 600); } },
-        ready(l) { if (creating) { clearTimeout(soon); soon = setTimeout(nothing, 1500); } else ask(l); }
+        cancel() { end(() => no({ code: 'cancelled' })); },
+        ready(l) { up ||= Date.now(); if (creating) { clearTimeout(soon); soon = setTimeout(nothing, 1500); } else ask(l); }
       };
       start().then(again, offline);
     });
@@ -170,6 +172,7 @@ const StatkiNet = (() => {
   return {
     knows: known,
     leave: stopAll,
+    sit(code, seat) { if (game?.code === code) { game.seat = seat; beatAt = 0; save(); } },   // powrót na swoje miejsce: bez tego pozostali widzieliby gracza jako nieobecnego
     flush: () => Promise.race([Promise.allSettled([...sending]), new Promise(ok => setTimeout(ok, 1500))]),
     onStatus(f) { statusCb = f; },
     onTry(f) { tryCb = f; },
