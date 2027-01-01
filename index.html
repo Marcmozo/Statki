@@ -3,7 +3,7 @@
 <title>Statki</title>
 <meta name="description" content="Gra w statki na dwa albo trzy telefony, albo z komputerem.">
 <link rel="icon" href="icon.svg">
-<link rel="manifest" href="manifest.webmanifest?v=74">
+<link rel="manifest" href="manifest.webmanifest?v=75">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
 <meta name="theme-color" content="#000000">
 <script>try{if(localStorage["statki.pro"]==="false")document.querySelector("meta[name=theme-color]").content="#1d2f96"}catch{}</script>
@@ -18,7 +18,7 @@ window.nowsza = async (before, known, wait) => {
   try {
     const r = await fetch('wersja.txt?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(wait ? 10000 : 5000) }), v = r.ok ? (await r.text()).trim() : '';
     if (!/^\d+$/.test(v)) return miss();
-    if (+v <= 74) return false;
+    if (+v <= 75) return false;
     n = +v;
     const [w, t] = (sessionStorage.getItem('statki.nowa') || '').split('/'); if (w === v && Date.now() - t < 120000) return miss();
     if (before && !before()) return false;
@@ -344,6 +344,13 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
 
 /* klasyczna: statek, który stoi za blisko innego */
 .bad .hull{fill:#f79a9a}
+
+/* lista do zatopienia ma taką samą metalową ramkę jak mapka floty, więc światło rakiety pada na metal, a nie na samo tło */
+.pro.mini.mini:not(.tall) #left,.pro.mini.tall.tall #left{border:5px solid transparent;border-radius:12px;background:linear-gradient(var(--lbg),var(--lbg)) padding-box,var(--steel) border-box;--lbg:#07140d;box-shadow:0 0 0 1px #0c0f10,0 1px 0 1px #6d767c,0 0 0 1px #000 inset,0 5px 12px rgb(0 0 0/.55)}
+.pro.red.mini.mini:not(.tall) #left,.pro.red.mini.tall.tall #left{--lbg:#0a0302;box-shadow:0 0 0 1px #000,0 5px 12px #000}
+.pro.mini.mini:not(.tall) #left{padding:4px 5px}.pro.mini.tall.tall #left{padding:7px 0}
+.pro.mini #left::before{content:"";position:absolute;inset:-5px;z-index:1;pointer-events:none;--s:radial-gradient(circle at 40% 35%,#aeb7bc 0 1px,#737d83 1.500px,#22282b 3px,transparent 3.500px);background:var(--s) 0 0/9px 9px no-repeat,var(--s) 100% 0/9px 9px no-repeat,var(--s) 0 100%/9px 9px no-repeat,var(--s) 100% 100%/9px 9px no-repeat}.pro.red.mini #left::before{opacity:.18}
+@media(max-height:700px){.pro.mini.mini:not(.tall) #left{padding:1px 5px}}
 </style></head><body>
 <header><b id="top">Statki</b><button id="mode" aria-pressed="false"><i></i>Pro</button><button id="snd" aria-pressed="true" aria-label="Dźwięk"></button><button id="exit" hidden>Wyjdź</button></header>
 <main>
@@ -366,7 +373,7 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
  <label for="code">Masz kod od gospodarza?</label>
  <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div><button id="allmenu">Pokaż całe menu</button>
  <button id="pulpit" class="wide" style="margin-top:14px">Dodaj skrót na pulpicie</button>
- <div class="stopka"><details><summary>Zasady</summary><ul class="rules"><li>Cała gra mieści się na jednym ekranie, także gdy telefon leży poziomo. Dwa palce powiększają cały ekran jak lupa.</li><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. W grze na trzech w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li><b>Gra na telefony:</b> kto w swojej kolejce przez 15 sekund nic nie robi, dostaje przypomnienie, że teraz jego ruch. Limitu czasu nie ma, gra czeka na każdego.</li><li><b>Bez internetu:</b> gra z komputerem działa też w trybie samolotowym, jeśli wcześniej choć raz otworzysz grę z internetem. Gra na telefony potrzebuje internetu.</li><li>Statki się nie stykają, także rogami.</li></ul></details><span id="wersja">wersja: 2701012306</span></div>
+ <div class="stopka"><details><summary>Zasady</summary><ul class="rules"><li>Cała gra mieści się na jednym ekranie, także gdy telefon leży poziomo. Dwa palce powiększają cały ekran jak lupa.</li><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. W grze na trzech w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li><b>Gra na telefony:</b> kto w swojej kolejce przez 15 sekund nic nie robi, dostaje przypomnienie, że teraz jego ruch. Limitu czasu nie ma, gra czeka na każdego.</li><li><b>Bez internetu:</b> gra z komputerem działa też w trybie samolotowym, jeśli wcześniej choć raz otworzysz grę z internetem. Gra na telefony potrzebuje internetu.</li><li>Statki się nie stykają, także rogami.</li></ul></details><span id="wersja">wersja: 2701012334</span></div>
 </div></section>
 <section id="full" hidden><h2 id="fullT"></h2><p>Nowa osoba już nie dołączy. Poproś o założenie nowej gry na trzy osoby.</p><p>Grasz już w tej partii, ale na innym telefonie albo w innej przeglądarce? Wybierz swoje imię.</p><div id="fullB"></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
 <section id="lobby" hidden class="center"><h2>Zaproś graczy</h2>
@@ -392,17 +399,17 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=74" async></script>
-<script src="mqtt.min.js?v=74"></script>
-<script src="net.js?v=74"></script>
-<script src="sound.js?v=74"></script>
-<script src="pro-sound.js?v=74"></script>
-<script src="pro.js?v=74"></script>
-<script src="desk.js?v=74"></script>
-<script src="rules.js?v=74"></script>
+<script src="qrcode.js?v=75" async></script>
+<script src="mqtt.min.js?v=75"></script>
+<script src="net.js?v=75"></script>
+<script src="sound.js?v=75"></script>
+<script src="pro-sound.js?v=75"></script>
+<script src="pro.js?v=75"></script>
+<script src="desk.js?v=75"></script>
+<script src="rules.js?v=75"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=74';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=75';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -460,7 +467,7 @@ const localRef=s=>({update:async d=>{docs[s]={...docs[s],...d};store.set('solo5'
 const ref=s=>solo()?localRef(s):db.doc(`games/${code}/p/${s}`);
 const nameOf=s=>String(docs[s]&&docs[s].name||'Gracz '+(SEATS.indexOf(s)+1)).slice(0,14);
 const clear=()=>({shots:[],moves:[],skip:[],want:0}),timed=()=>!solo()&&!!now().tlim;
-const VER=74;   // numer paczki wpisuje github/build.py; gracze porównują go w poczekalni
+const VER=75;   // numer paczki wpisuje github/build.py; gracze porównują go w poczekalni
 let newer=()=>{};
 const fresh=(round=0)=>({...(VER&&{ver:VER}),dev,name:$('name').value.trim(),round,fleet:null,...clear(),again:0,quit:null});
 const places=d=>SEATS.slice(0,d&&d.size===2?2:3);   // ile osób wybrał gospodarz
@@ -1045,14 +1052,14 @@ window.naZalega=()=>{showNew();fit()};
 $('nowa').lastChild.onclick=async()=>{if(fetching)return;fetching=true;showNew();sessionStorage.removeItem('statki.nowa');const ok=await nowsza(()=>later('look'),window.zalega,25000);if(ok)return;fetching=false;showNew();toast('Nadal się nie udało. Sprawdź internet i spróbuj za chwilę. Możesz też grać w tej wersji.')};
 let heard=0;newer=v=>{if(window.zalega||heard===v)return;heard=v;nowsza(()=>idle()&&!busy&&later('look'),v)};
 // pierwsze otwarcie po każdej aktualizacji: jedno zdanie z numerem; kto gra pierwszy raz w życiu, nic nie widzi
-{const had=store.get('wersja')||(store.get('name')?1:0);store.set('wersja',74);if(had&&had<74)setTimeout(()=>{if($('toast').hidden)toast('Masz nową wersję gry: 2701012306.')},400)}
+{const had=store.get('wersja')||(store.get('name')?1:0);store.set('wersja',75);if(had&&had<75)setTimeout(()=>{if($('toast').hidden)toast('Masz nową wersję gry: 2701012334.')},400)}
 version(pro);$('code').value=fromHash();fromLink(fromHash());if(!fromHash()&&store.get('game')===BOT)startSolo();render();
 (async()=>{
   const w=setTimeout(()=>toast('Łączenie z grą trwa dłużej niż zwykle…'),10000);
   await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.away.join()!==net.away.join())netSince=Date.now();net=s;drawLink();drawServers()});
   db?.onTry((n,c,on)=>{if($('toast')){toast(n===1?`Szukam gry ${c}…`:on?'Jeszcze chwilę, szukam dalej…':'Łączę się z serwerem gry, jeszcze chwilę…');clearTimeout(tt)}});
   if(!db)return solo()||toast('Ta przeglądarka nie pozwala połączyć telefonów. Możesz zagrać z komputerem.');
-  const q=unfinished();if(q){if(q.what==='start')toast('Masz nową wersję gry: 2701012306. Naciśnij „Rozpocznij grę” jeszcze raz.');
+  const q=unfinished();if(q){if(q.what==='start')toast('Masz nową wersję gry: 2701012334. Naciśnij „Rozpocznij grę” jeszcze raz.');
     if(!code&&q.what==='new')return act(()=>create(q.arg));if(!code&&q.what==='join'){$('code').value=q.arg;return act(()=>enter(q.arg))}}
   const c=fromHash()||!store.get('left')&&store.get('game');if(c&&c!==BOT&&!code)act(()=>enter(c,true))
 })();

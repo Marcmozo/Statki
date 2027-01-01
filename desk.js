@@ -29,7 +29,7 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
     cv.addEventListener('webglcontextlost', () => { gl = null; });
   }
   // mapa załamań: ramki ekranów, przyciski, pierścień działa
-  const PARTS = [['.scr', 9, 0], ['#banner', 7, 0], ['#left', 7, 0], ['header', 0, 1], ['.low h3', 2, .5], ['button', 5, .5]];
+  const PARTS = [['.scr', 9, 0], ['#banner', 7, 0], ['#left', 5, 0], ['header', 0, 1], ['.low h3', 2, .5], ['button', 5, .5]];
   function rects() { const y = scrollY, out = []; for (const [q, w, m] of PARTS) document.querySelectorAll('body.pro ' + q).forEach(e => { const r = Lupa.flat(e); if (r.width && !e.closest('#box,.mini #banner,.long #banner,.long .battery')) out.push([Math.round(r.left), Math.round(r.top + y), Math.round(r.width), Math.round(r.height), w, m]); }); return out; }
   const clampTex = () => { for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
   function relief() {
