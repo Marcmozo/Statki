@@ -5,6 +5,8 @@ const SfxPro = (() => {
     lock: ['sygnal', 1, .15], aim: ['zamek', 6, .7], launch: ['strzal', 20, .6, 2], far: ['daleki', 8, .62], fly: ['lot', 6, .8, 2],
     hit: ['traf', 10, .72], miss: ['woda', 20, .62, 2], sink: ['zatop', 10, 1.3], horn: ['tyfon', 3, .72], siren: ['syrena', 1, 0.35]
   };
+  // Te nagrania wystrzału mają drugi huk, który wypadał w czasie lotu i udawał wybuch. [od której sekundy grać, kiedy przyciszyć echo]
+  const TAME = { launch: { 11: [0, .36], 12: [0, .3], 17: [0, .36], 19: [.2, .3] }, far: { 1: [0, .26], 5: [.5, .4], 8: [.25, .34] } };
   const ORDER = ['siren', 'lock', 'aim', 'launch', 'fly', 'miss', 'hit', 'far', 'sink', 'horn'];
   let ctx = null, master = null, on = false, busy = false, just = false;   // just: wersja klasyczna bierze stąd tylko tyfon
   const bags = {}, stock = {};
@@ -25,7 +27,7 @@ const SfxPro = (() => {
     const b = await pack, n = new DataView(b).getUint32(0, true), [at, len] = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)))[name];
     return b.slice(4 + n + at, 4 + n + at + len);
   };
-  const load = async k => { const a = await sample(SET[k][0] + next(k)); return new Promise((y, n) => ctx.decodeAudioData(a, y, n)); };
+  const load = async k => { const i = next(k), a = await sample(SET[k][0] + i); const b = await new Promise((y, n) => ctx.decodeAudioData(a, y, n)); b.tame = TAME[k]?.[i]; return b; };
   async function refill() {
     if (busy || !ctx || !on) return; busy = true;
     try {
@@ -61,7 +63,8 @@ const SfxPro = (() => {
         a.setValueAtTime(.05, t); a.linearRampToValueAtTime(v * .8, t + .12); a.exponentialRampToValueAtTime(v * .12, t + FLY - .06); f.setValueAtTime(7000, t); f.exponentialRampToValueAtTime(900, t + FLY);
       }
       a.linearRampToValueAtTime(0, t + FLY); s.start(t); s.stop(t + FLY + .01);
-    } else { s.playbackRate.value = k === 'horn' || k === 'siren' || k === 'sink' || k === 'lock' ? 1 : rand(.95, 1.05); g.gain.value = v; s.connect(g); s.start(t); }
+    } else { s.playbackRate.value = k === 'horn' || k === 'siren' || k === 'sink' || k === 'lock' ? 1 : rand(.95, 1.05); g.gain.value = v; s.connect(g); const [from, quiet] = b.tame || [0]; s.start(t, from);
+      if (quiet) { g.gain.setValueAtTime(v, t + quiet - .06); g.gain.linearRampToValueAtTime(v * .3, t + quiet + .04); g.gain.setValueAtTime(v * .3, t + FLY); g.gain.linearRampToValueAtTime(v * .6, t + FLY + .5); } }
     g.connect(master);
   }
   function enable(v, only) { on = v; just = !!only; if (!v && ctx) ctx.suspend().catch(() => {}); else if (v && ctx) unlock(); }
