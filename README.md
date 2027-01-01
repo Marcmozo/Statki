@@ -34,7 +34,7 @@ Telefony mogą być w różnych krajach i sieciach. Gdy ktoś przejdzie do innej
 
 ## Pełny ekran i skrót
 
-Na Androidzie pierwszy naciśnięty przycisk włącza pełny ekran, bez paska adresu. Żeby z niego wyjść, przesuń palcem od góry ekranu i użyj przycisku albo gestu wstecz. Gra nie włączy go wtedy ponownie, dopóki nie otworzysz strony od nowa. iPhone nie pozwala na to stronom, ale gra otwarta ze skrótu też nie ma paska adresu. Skrót dodaje przycisk **Dodaj skrót na pulpicie** w menu.
+Na Androidzie pierwszy naciśnięty przycisk włącza pełny ekran, bez paska adresu. Żeby z niego wyjść, przesuń palcem od góry ekranu i użyj przycisku albo gestu wstecz. Gra nie włączy go wtedy ponownie, dopóki nie otworzysz strony od nowa. iPhone nie pozwala na to stronom, ale gra otwarta ze skrótu też nie ma paska adresu. Skrót dodaje przycisk **Dodaj skrót na pulpicie** w menu. Skrót dodany od wersji 2701012103 otwiera grę od razu na pełnym ekranie.
 
 ## Dwie wersje i wibracje
 
