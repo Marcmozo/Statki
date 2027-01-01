@@ -5,7 +5,8 @@
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
-<meta name="theme-color" content="#1d2f96">
+<meta name="theme-color" content="#000000">
+<script>try{if(localStorage["statki.pro"]==="false")document.querySelector("meta[name=theme-color]").content="#1d2f96"}catch{}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="color-scheme" content="dark">
 <script>
@@ -17,7 +18,7 @@ window.nowsza = async (before, known, wait) => {
   try {
     const r = await fetch('wersja.txt?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(wait ? 10000 : 5000) }), v = r.ok ? (await r.text()).trim() : '';
     if (!/^\d+$/.test(v)) return miss();
-    if (+v <= 66) return false;
+    if (+v <= 67) return false;
     n = +v;
     const [w, t] = (sessionStorage.getItem('statki.nowa') || '').split('/'); if (w === v && Date.now() - t < 120000) return miss();
     if (before && !before()) return false;
@@ -261,7 +262,7 @@ body.mini{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;f
 .mini #own text{display:none}.mini #sOwn>canvas,.mini #own>svg{width:108.416%;max-width:none;margin:-8.416% 0 0 -8.416%;clip-path:inset(7.763% 0 0 7.763%)}
 /* Pro: nazwy graczy, ostatni strzał i liczniki na pół gwizdka, ściemniane razem z ekranem */
 .pro #who,.pro.mini #banner,.pro .cnt,.pro.mini .low h3{filter:brightness(var(--who,.75))}.pro #who span,.pro .cnt,.pro.mini #banner *,.pro.mini .low h3{-webkit-text-fill-color:currentColor}
-.pro #who span{color:#7fae92}.pro #who .now{background:linear-gradient(#33885a,#235f3e);color:#d2f7df}.pro.red #who span{color:#94503f}.pro.red #who .now{background:#64201a;color:#f0a090}
+.pro #who span{color:#7fae92}.pro #who .now{background:#0a140e;color:#c8ffdb;text-shadow:0 0 2px rgb(150 255 190/calc(.25 + .6*var(--sha))),0 0 7px rgb(90 255 150/calc(.3 + .9*var(--sha))),0 2px 14px rgb(60 240 125/calc(.15 + .9*var(--sha)))}.pro.red #who span{color:#94503f}.pro.red #who .now{background:#0a0302;color:#ffb3a3;text-shadow:0 0 2px rgb(255 130 105/calc(.2 + .6*var(--sha))),0 0 7px rgb(255 75 50/calc(.3 + .9*var(--sha))),0 2px 14px rgb(255 50 25/calc(.15 + .9*var(--sha)))}
 .pro.mini .cnt{color:#8dbd9f}.pro.red.mini .cnt{color:#b04f3f}.pro.mini #banner{color:#b4beb7}.pro.red.mini #banner{color:#ab5b4b}.pro.mini:not(.red) .low h3{color:#b4beb7}.pro.red.mini .low h3{color:#ab5b4b}
 /* na metalu przygaszony napis zlewałby się z tłem, więc leży na ciemnym pasku */
 .pro.mini:not(.red) #banner{background:#0a140e;border-radius:6px;box-shadow:0 1px 0 rgb(255 255 255/.2)}
@@ -326,8 +327,10 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
 /* nowa wersja jest, ale nie dała się pobrać */
 #nowa{margin:10px 0;padding:6px 12px 8px;border-radius:10px;background:#ffe45c;line-height:1.25;text-align:center}#nowa button{display:block;width:100%;min-height:40px;margin-top:6px}.pro #nowa{color:#ffd37a;background:#1d1607;box-shadow:0 0 0 1px #000,0 0 0 2px #7a5a1c;font-size:16px}.pro.red #nowa{color:#ff9d8c;background:#160504;box-shadow:0 0 0 1px #000,0 0 0 2px #5a1c14}
 
-/* Wybrane „Pro” ma kolor tła. */
-.pro .pick2 button[aria-pressed=true]{color:#14191b}.pro.red .pick2 button[aria-pressed=true]{color:#0c0807}
+/* Wybrane „Pro” ma kolor tła. Telefon w trybie ciemnym potrafi rozjaśnić każdy ciemny tekst, więc ginął na jasnym przycisku.
+   Dlatego tutaj nie ma tekstu, tylko kształt liter (pro.path z kroju Saira 600) wycięty maską z ciemnego tła. */
+.pro .pick2 button[aria-pressed=true] span{display:block;font-size:0;color:transparent}.pro .pick2 button[aria-pressed=true] span::before{content:"";display:block;width:1.42em;height:.72em;font-size:19px;margin:auto;background-color:#14191b;-webkit-mask:var(--napis) center/100% 100% no-repeat;mask:var(--napis) center/100% 100% no-repeat;--napis:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -700 1420 720'%3E%3Cpath fill-rule='evenodd' d='M72 -688H340Q418 -688 460 -662Q501 -635 516 -586Q530 -538 530 -460Q530 -385 516 -336Q502 -288 460 -260Q418 -231 338 -231H199V0H72ZM296 -341Q346 -341 368 -350Q389 -360 396 -384Q402 -407 402 -460Q402 -513 396 -536Q389 -560 368 -569Q347 -578 298 -578H199V-341ZM626 -510H738L742 -422H750Q766 -476 800 -497Q835 -518 893 -518V-397Q836 -397 804 -380Q773 -363 760 -325Q746 -287 746 -220V0H626ZM959 -255Q959 -371 971 -422Q983 -474 1026 -496Q1069 -518 1167 -518Q1264 -518 1307 -496Q1350 -474 1362 -422Q1374 -370 1374 -255Q1374 -140 1362 -88Q1350 -37 1307 -14Q1264 8 1167 8Q1069 8 1026 -14Q983 -37 971 -88Q959 -140 959 -255ZM1253 -255Q1253 -338 1249 -368Q1245 -397 1228 -407Q1212 -417 1167 -417Q1122 -417 1105 -407Q1088 -397 1084 -368Q1080 -338 1080 -255Q1080 -173 1084 -143Q1088 -113 1105 -103Q1122 -93 1167 -93Q1211 -93 1228 -103Q1245 -113 1249 -143Q1253 -173 1253 -255Z'/%3E%3C/svg%3E")}
+.pro.red .pick2 button[aria-pressed=true] span::before{background-color:#0c0807}
 /* Gra wygląda tak samo w jasnym i ciemnym trybie telefonu. Strona mówi przeglądarce, że sama obsługuje tryb ciemny (tu i w <meta name="color-scheme">),
    bo wtedy przeglądarki nie przyciemniają jej po swojemu. Wszystkie kolory gra i tak ustawia sama, także w klasycznej. */
 :root,body,body.pro{color-scheme:dark}@media(prefers-color-scheme:dark){:root{color-scheme:dark}}
@@ -345,7 +348,7 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
  </svg>
  <div class="scr pro-only"><canvas id="cHero"></canvas></div>
  <h1>Statki</h1><p>Zatop flotę rywala albo dwóch rywali naraz.</p>
- <div class="pick2" role="group" aria-label="Wygląd i dźwięki gry"><button data-mode="0">Klasyczna</button><button data-mode="1">Pro</button></div></div><div class="half">
+ <div class="pick2" role="group" aria-label="Wygląd i dźwięki gry"><button data-mode="0">Klasyczna</button><button data-mode="1" aria-label="Pro"><span>Pro</span></button></div></div><div class="half">
  <button id="resume" class="wide" hidden></button>
  <div id="guest"><h2>Zaproszenie do gry</h2><p>Wpisz swoje imię i dołącz.</p></div>
  <label for="name">Twoje imię</label><input id="name" maxlength="14" autocomplete="off" enterkeyhint="go">
@@ -353,7 +356,7 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
  <label for="code">Masz kod od gospodarza?</label>
  <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div><button id="allmenu">Pokaż całe menu</button>
  <button id="pulpit" class="wide" style="margin-top:14px">Dodaj skrót na pulpicie</button>
- <div class="stopka"><details><summary>Zasady</summary><ul class="rules"><li>Cała gra mieści się na jednym ekranie, także gdy telefon leży poziomo. Dwa palce powiększają cały ekran jak lupa.</li><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. W grze na trzech w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li><b>Gra na telefony:</b> kto w swojej kolejce przez 15 sekund nic nie robi, dostaje przypomnienie, że teraz jego ruch. Limitu czasu nie ma, gra czeka na każdego.</li><li><b>Bez internetu:</b> gra z komputerem działa też w trybie samolotowym, jeśli wcześniej choć raz otworzysz grę z internetem. Gra na telefony potrzebuje internetu.</li><li>Statki się nie stykają, także rogami.</li></ul></details><span id="wersja">wersja: 2701012001</span></div>
+ <div class="stopka"><details><summary>Zasady</summary><ul class="rules"><li>Cała gra mieści się na jednym ekranie, także gdy telefon leży poziomo. Dwa palce powiększają cały ekran jak lupa.</li><li><b>Trzech graczy:</b> wspólna plansza ma 10 na 20, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Dwóch graczy:</b> każdy ma swoją planszę 10 na 10, sam ustawia statki i strzela do planszy rywala.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. W grze na trzech w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li><b>Gra na telefony:</b> kto w swojej kolejce przez 15 sekund nic nie robi, dostaje przypomnienie, że teraz jego ruch. Limitu czasu nie ma, gra czeka na każdego.</li><li><b>Bez internetu:</b> gra z komputerem działa też w trybie samolotowym, jeśli wcześniej choć raz otworzysz grę z internetem. Gra na telefony potrzebuje internetu.</li><li>Statki się nie stykają, także rogami.</li></ul></details><span id="wersja">wersja: 2701012034</span></div>
 </div></section>
 <section id="full" hidden><h2 id="fullT"></h2><p>Nowa osoba już nie dołączy. Poproś o założenie nowej gry na trzy osoby.</p><p>Grasz już w tej partii, ale na innym telefonie albo w innej przeglądarce? Wybierz swoje imię.</p><div id="fullB"></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
 <section id="lobby" hidden class="center"><h2>Zaproś graczy</h2>
@@ -379,17 +382,17 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=66" async></script>
-<script src="mqtt.min.js?v=66"></script>
-<script src="net.js?v=66"></script>
-<script src="sound.js?v=66"></script>
-<script src="pro-sound.js?v=66"></script>
-<script src="pro.js?v=66"></script>
-<script src="desk.js?v=66"></script>
-<script src="rules.js?v=66"></script>
+<script src="qrcode.js?v=67" async></script>
+<script src="mqtt.min.js?v=67"></script>
+<script src="net.js?v=67"></script>
+<script src="sound.js?v=67"></script>
+<script src="pro-sound.js?v=67"></script>
+<script src="pro.js?v=67"></script>
+<script src="desk.js?v=67"></script>
+<script src="rules.js?v=67"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=66';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=67';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJ',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -447,7 +450,7 @@ const localRef=s=>({update:async d=>{docs[s]={...docs[s],...d};store.set('solo5'
 const ref=s=>solo()?localRef(s):db.doc(`games/${code}/p/${s}`);
 const nameOf=s=>String(docs[s]&&docs[s].name||'Gracz '+(SEATS.indexOf(s)+1)).slice(0,14);
 const clear=()=>({shots:[],moves:[],skip:[],want:0}),timed=()=>!solo()&&!!now().tlim;
-const VER=66;   // numer paczki wpisuje github/build.py; gracze porównują go w poczekalni
+const VER=67;   // numer paczki wpisuje github/build.py; gracze porównują go w poczekalni
 let newer=()=>{};
 const fresh=(round=0)=>({...(VER&&{ver:VER}),dev,name:$('name').value.trim(),round,fleet:null,...clear(),again:0,quit:null});
 const places=d=>SEATS.slice(0,d&&d.size===2?2:3);   // ile osób wybrał gospodarz
@@ -945,7 +948,7 @@ const lum=()=>store.get('lum')??2;$('dim').onclick=()=>lamp(lum()-1);$('lit').on
 function night(v){store.set('red',v);icons={};Pro.hue(v);Desk.night(v);document.body.classList.toggle('red',v);$('redm').setAttribute('aria-pressed',v)}
 night(store.get('red')===true);$('redm').onclick=()=>{night(!store.get('red'));render()};
 function version(v){
-  pro=v;store.set('pro',v);document.body.classList.toggle('pro',v);$('mode').setAttribute('aria-pressed',v);$('mode').setAttribute('aria-label',v?'Wersja Pro, dotknij, żeby wrócić do klasycznej':'Włącz wersję Pro');
+  pro=v;store.set('pro',v);document.body.classList.toggle('pro',v);const th=document.querySelector('meta[name=theme-color]');if(th)th.content=v?'#000000':'#1d2f96';$('mode').setAttribute('aria-pressed',v);$('mode').setAttribute('aria-label',v?'Wersja Pro, dotknij, żeby wrócić do klasycznej':'Włącz wersję Pro');
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.mode==='1')===v));
   if(v&&!screens.enemy){
     document.body.style.setProperty('--metal',`url(${Pro.metal()})`);const g=Pro.gun();$('barrel').append(g);Desk.gun($('barrel'));
@@ -1025,14 +1028,14 @@ window.naZalega=()=>{showNew();fit()};
 $('nowa').lastChild.onclick=async()=>{if(fetching)return;fetching=true;showNew();sessionStorage.removeItem('statki.nowa');const ok=await nowsza(()=>later('look'),window.zalega,25000);if(ok)return;fetching=false;showNew();toast('Nadal się nie udało. Sprawdź internet i spróbuj za chwilę. Możesz też grać w tej wersji.')};
 let heard=0;newer=v=>{if(window.zalega||heard===v)return;heard=v;nowsza(()=>idle()&&!busy&&later('look'),v)};
 // pierwsze otwarcie po każdej aktualizacji: jedno zdanie z numerem; kto gra pierwszy raz w życiu, nic nie widzi
-{const had=store.get('wersja')||(store.get('name')?1:0);store.set('wersja',66);if(had&&had<66)setTimeout(()=>{if($('toast').hidden)toast('Masz nową wersję gry: 2701012001.')},400)}
+{const had=store.get('wersja')||(store.get('name')?1:0);store.set('wersja',67);if(had&&had<67)setTimeout(()=>{if($('toast').hidden)toast('Masz nową wersję gry: 2701012034.')},400)}
 version(pro);$('code').value=fromHash();fromLink(fromHash());if(!fromHash()&&store.get('game')===BOT)startSolo();render();
 (async()=>{
   const w=setTimeout(()=>toast('Łączenie z grą trwa dłużej niż zwykle…'),10000);
   await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.away.join()!==net.away.join())netSince=Date.now();net=s;drawLink();drawServers()});
   db?.onTry((n,c,on)=>{if($('toast')){toast(n===1?`Szukam gry ${c}…`:on?'Jeszcze chwilę, szukam dalej…':'Łączę się z serwerem gry, jeszcze chwilę…');clearTimeout(tt)}});
   if(!db)return solo()||toast('Ta przeglądarka nie pozwala połączyć telefonów. Możesz zagrać z komputerem.');
-  const q=unfinished();if(q){if(q.what==='start')toast('Masz nową wersję gry: 2701012001. Naciśnij „Rozpocznij grę” jeszcze raz.');
+  const q=unfinished();if(q){if(q.what==='start')toast('Masz nową wersję gry: 2701012034. Naciśnij „Rozpocznij grę” jeszcze raz.');
     if(!code&&q.what==='new')return act(()=>create(q.arg));if(!code&&q.what==='join'){$('code').value=q.arg;return act(()=>enter(q.arg))}}
   const c=fromHash()||!store.get('left')&&store.get('game');if(c&&c!==BOT&&!code)act(()=>enter(c,true))
 })();
