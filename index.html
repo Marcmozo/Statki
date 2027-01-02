@@ -3,7 +3,7 @@
 <title>Statki</title>
 <meta name="description" content="Gra w statki na dwa albo trzy telefony, albo z komputerem.">
 <link rel="icon" href="icon.svg">
-<link rel="manifest" href="manifest.webmanifest?v=84">
+<link rel="manifest" href="manifest.webmanifest?v=86">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
 <meta name="theme-color" content="#000000">
 <script>try{if(localStorage["statki.pro"]==="false")document.querySelector("meta[name=theme-color]").content="#1d2f96"}catch{}</script>
@@ -18,7 +18,7 @@ window.nowsza = async (before, known, wait) => {
   try {
     const r = await fetch('wersja.txt?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(wait ? 10000 : 5000) }), v = r.ok ? (await r.text()).trim() : '';
     if (!/^\d+$/.test(v)) return miss();
-    if (+v <= 84) return false;
+    if (+v <= 86) return false;
     n = +v;
     const [w, t] = (sessionStorage.getItem('statki.nowa') || '').split('/'); if (w === v && Date.now() - t < 120000) return miss();
     if (before && !before()) return false;
@@ -400,7 +400,7 @@ body:not(.pro) #gun.down #barrel{transform:rotate(-40deg)!important}
  <label for="code">Masz kod od gospodarza?</label>
  <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div><button id="allmenu">Pokaż całe menu</button>
  <button id="pulpit" class="wide" style="margin-top:14px">Dodaj skrót na pulpicie</button>
- <div class="stopka"><details><summary>Zasady</summary><ul class="rules"><li>Cała gra mieści się na jednym ekranie, także gdy telefon leży poziomo. Dwa palce powiększają cały ekran jak lupa.</li><li><b>Trzech graczy:</b> wspólna plansza ma 11 na 21, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Armata albo okręty:</b> na wspólnej planszy przełącznik obok przycisku ognia chowa armatę pod pokład. Wtedy strzela Twój niezatopiony okręt najbliższy celu. Z daleka leci rakieta, a z bliska, do trzech pól także po skosie, okręt prowadzi ogień ciągły. Jedno i drugie trwa tyle samo. Rywale nie widzą, który okręt strzelał.</li><li><b>Dwóch graczy:</b> gospodarz przed rozpoczęciem wybiera planszę. 10 na 10: każdy ma swoją, sam ustawia statki i strzela do planszy rywala. 11 na 21: wspólna plansza na zasadach gry na trzech.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. Na wspólnej planszy w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li><b>Gra na telefony:</b> kto w swojej kolejce przez 15 sekund nic nie robi, dostaje przypomnienie, że teraz jego ruch. Limitu czasu nie ma, gra czeka na każdego.</li><li><b>Bez internetu:</b> gra z komputerem działa też w trybie samolotowym, jeśli wcześniej choć raz otworzysz grę z internetem. Gra na telefony potrzebuje internetu.</li><li>Statki się nie stykają, także rogami.</li></ul></details><span id="wersja">wersja: 2701020904</span></div>
+ <div class="stopka"><details><summary>Zasady</summary><ul class="rules"><li>Cała gra mieści się na jednym ekranie, także gdy telefon leży poziomo. Dwa palce powiększają cały ekran jak lupa.</li><li><b>Trzech graczy:</b> wspólna plansza ma 11 na 21, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Armata albo okręty:</b> na wspólnej planszy przełącznik obok przycisku ognia chowa armatę pod pokład. Wtedy strzela Twój niezatopiony okręt najbliższy celu. Z daleka leci rakieta, a z bliska, do trzech pól także po skosie, okręt prowadzi ogień ciągły. Jedno i drugie trwa tyle samo. Rywale nie widzą, który okręt strzelał.</li><li><b>Dwóch graczy:</b> gospodarz przed rozpoczęciem wybiera planszę. 10 na 10: każdy ma swoją, sam ustawia statki i strzela do planszy rywala. 11 na 21: wspólna plansza na zasadach gry na trzech.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. Na wspólnej planszy w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li><b>Gra na telefony:</b> kto w swojej kolejce przez 15 sekund nic nie robi, dostaje przypomnienie, że teraz jego ruch. Limitu czasu nie ma, gra czeka na każdego.</li><li><b>Bez internetu:</b> gra z komputerem działa też w trybie samolotowym, jeśli wcześniej choć raz otworzysz grę z internetem. Gra na telefony potrzebuje internetu.</li><li>Statki się nie stykają, także rogami.</li></ul></details><span id="wersja">wersja: 2701021003</span></div>
 </div></section>
 <section id="full" hidden><h2 id="fullT"></h2><p>Nowa osoba już nie dołączy. Poproś o założenie nowej gry na trzy osoby.</p><p>Grasz już w tej partii, ale na innym telefonie albo w innej przeglądarce? Wybierz swoje imię.</p><div id="fullB"></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
 <section id="lobby" hidden class="center"><h2>Zaproś graczy</h2>
@@ -426,18 +426,18 @@ body:not(.pro) #gun.down #barrel{transform:rotate(-40deg)!important}
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=84" async></script>
-<script src="mqtt.min.js?v=84"></script>
-<script src="net.js?v=84"></script>
-<script src="sound.js?v=84"></script>
-<script src="pro-sound.js?v=84"></script>
-<script src="pro.js?v=84"></script>
-<script src="smugi.js?v=84"></script>
-<script src="desk.js?v=84"></script>
-<script src="rules.js?v=84"></script>
+<script src="qrcode.js?v=86" async></script>
+<script src="mqtt.min.js?v=86"></script>
+<script src="net.js?v=86"></script>
+<script src="sound.js?v=86"></script>
+<script src="pro-sound.js?v=86"></script>
+<script src="pro.js?v=86"></script>
+<script src="smugi.js?v=86"></script>
+<script src="desk.js?v=86"></script>
+<script src="rules.js?v=86"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=84';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=86';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJK',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -500,7 +500,7 @@ const localRef=s=>({update:async d=>{docs[s]={...docs[s],...d};store.set('solo5'
 const ref=s=>solo()?localRef(s):db.doc(`games/${code}/p/${s}`);
 const nameOf=s=>String(docs[s]&&docs[s].name||'Gracz '+(SEATS.indexOf(s)+1)).slice(0,14);
 const clear=()=>({shots:[],moves:[],skip:[],want:0}),timed=()=>!solo()&&!!now().tlim;
-const VER=84;   // numer paczki wpisuje github/build.py; gracze porównują go w poczekalni
+const VER=86;   // numer paczki wpisuje github/build.py; gracze porównują go w poczekalni
 let newer=()=>{};
 const fresh=(round=0)=>({...(VER&&{ver:VER}),dev,name:$('name').value.trim(),round,fleet:null,...clear(),again:0,quit:null});
 const places=d=>SEATS.slice(0,d&&d.size===2?2:3);   // ile osób wybrał gospodarz
@@ -597,11 +597,11 @@ function newSolo(){clearTimeout(botTimer);draft=null;aim=-1;lastTurn=null;docs=d
 function botTurn(){
   clearTimeout(botTimer);if(!solo())return;
   const b=battle();
-  if(docs.a.again>0&&b&&b.winner!==-1){botTimer=setTimeout(()=>{if(solo()&&docs.a.again>0){newSolo();render()}},asked===code+docs.a.round?0:10500);return}
+  if(docs.a.again>0&&b&&b.winner!==-1){botTimer=setTimeout(()=>{if(solo()&&docs.a.again>0){newSolo();render()}},asked===code+docs.a.round?0:9400);return}
   if(!b||b.winner!==-1||b.turn===0)return;
   botTimer=setTimeout(()=>{if(!solo())return;if(flying)return botTurn();const g=battle();if(!g||g.winner!==-1||g.turn===0)return;
     const s=SEATS[g.turn];docs[s]={...docs[s],shots:[...docs[s].shots,dealt()?botAim(g,g.marks,inGame().map(fleetOf),g.turn,21):botAim(g,g.res[g.turn],inGame().map((q,p)=>p===g.turn?[]:fleetOf(q)),g.turn,10)]};store.set('solo5',docs);botTurn();render()},
-    b.last&&b.last.out.length?7800:b.last&&b.last.sunk.length?4200:2400)
+    b.last&&b.last.out.length?6500:b.last&&b.last.sunk.length?4200:2400)
 }
 
 /* --- działo --- */
@@ -696,7 +696,7 @@ function fitMini(v){
 }
 for(const e of[$('banner'),document.querySelector('.battery'),$('game'),$('home'),$('full'),$('lobby'),$('setup')])new ResizeObserver(fit).observe(e);addEventListener('resize',fit);
 new ResizeObserver(()=>document.body.style.setProperty('--bh',$('banner').offsetHeight+'px')).observe($('banner'));
-const sfx=()=>pro?SfxPro:Sfx,FLIGHT=1000,ECHO=3600,calm=matchMedia('(prefers-reduced-motion:reduce)');
+const sfx=()=>pro?SfxPro:Sfx,FLIGHT=1000,ECHO=1000,calm=matchMedia('(prefers-reduced-motion:reduce)');
 let sunkAt=-1e9,seen=-1,seenKey='',flying=false,flightTimer,finale='',told=new Set();   // finale: partia, w której jeszcze brzmi ostatni wybuch
 // Strzela mój niezatopiony okręt, którego pole jest najbliżej celu (przy remisie większy). Liczy to tylko telefon strzelającego i tylko on to rysuje.
 // Rywale widzą i słyszą zawsze tę samą rakietę znad planszy. Karabin słychać tylko z telefonu strzelającego; Marcin uznał, że to rywalom nic nie zdradzi.
@@ -704,7 +704,7 @@ const CLOSE=3;let firing=null;
 // Przełącznik obok przycisku ognia (na wspólnej planszy): armata albo okręty. To wybór tego telefonu, zapisany na następne partie.
 let fleetMode=!!store.get('okrety');const ships=()=>dealt()&&fleetMode;
 let guns=[];const anyGun=()=>{if(!guns.length){const last=anyGun.last;guns=[1,2,3,4].sort(()=>Math.random()-.5);if(guns.at(-1)===last)guns.reverse()}return anyGun.last=guns.pop()};   // karabin losowany przy każdym strzale, bez powtórki pod rząd; obraz i dźwięk mają ten sam rytm
-function showMode(){{const d=fleetMode&&document.body.classList.contains('long');if($('gun').classList.contains('down')!==d){$('barrel').style.transitionDuration='';$('gun').classList.toggle('down',d);if(d)Desk.change();else{Desk.change();Desk.spin(950)}}}$('sw').setAttribute('aria-checked',fleetMode);$('sw').lastChild.textContent=fleetMode?'Okręty':'Armata'}
+function showMode(){{const d=fleetMode&&document.body.classList.contains('long');if($('gun').classList.contains('down')!==d){$('barrel').style.transitionDuration='';$('gun').classList.toggle('down',d);Desk.change();Desk.spin(950)}}$('sw').setAttribute('aria-checked',fleetMode);$('sw').lastChild.textContent=fleetMode?'Okręty':'Armata'}
 $('sw').onclick=()=>{if(laying)return;fleetMode=!fleetMode;store.set('okrety',fleetMode);sfx().play('aim');showMode();if(aim>=0&&!fleetMode)turnGun(aim);render()};
 function gunner(b,i){let g=null;const me=myIdx(),x=i%BW,y=Math.floor(i/BW);
   fleetOf(seat).forEach((s,k)=>{if(!isSunk(b,me,k))for(const j of idx(s)){const a=Math.abs(j%BW-x),c=Math.abs(Math.floor(j/BW)-y),d=Math.max(a,c),h=a+c;if(!g||d<g.d||d===g.d&&h<g.h)g={s,from:j,to:i,d,h}}});   // odległość w polach, po skosie tak samo jak prosto
@@ -758,7 +758,7 @@ function visible(b,me){
     flying=true;const L=battle(seen+1).last,mine=L.p===me;
     const land=()=>{flying=false;firing=null;seen++;const v=battle(seen);if(!v)return;const now=performance.now(),end=v.winner!==-1;if(L.sunk.length)sunkAt=now;if(end)finale=key;
       const dry=gun?.rapid&&!L.hit;render();if(!dry)boom(L,me);if(!dry)withPicture(()=>sfx().play(L.sunk.length?'sink':L.hit?'hit':'miss'));
-      if(end||L.out.length)setTimeout(()=>{if(key!==seenKey||$('game').hidden)return;announce(L.out,end);if(end&&finale===key){finale='';render()}},trio()?ECHO:5200)};
+      if(end||L.out.length)setTimeout(()=>{if(key!==seenKey||$('game').hidden)return;announce(L.out,end);if(end&&finale===key){finale='';render()}},lastBlast(L)+ECHO)};   // tyfon sekundę po tym, jak zaczyna wybuchać ostatni kawałek statku
     if(mine&&ships())firing=gunner(battle(seen),L.i);const gun=firing;
     const go=()=>{if(gun?.rapid){const z=gun.z=anyGun();sfx().play('seria'+z);sfx().play((L.hit?'metal':'plusk')+z)}else{sfx().play('launch',!mine);sfx().play(mine?'out':'in')}fly(L.i,mine,gun,L.hit);flightTimer=setTimeout(land,FLIGHT)};
     const lead=$(spotOf(mine)).firstElementChild?0:80;if(lead)flightTimer=setTimeout(go,lead);else go()
@@ -811,6 +811,8 @@ function quake(power,ms,delay=0){
     for(const e of [document.querySelector('header'),document.querySelector('main'),$('light')])e?.animate(K,{duration:ms});setTimeout(()=>Desk.change(),ms+30)
   },delay)
 }
+// kiedy po uderzeniu zaczyna wybuchać ostatni kawałek zatopionego statku (te same odstępy co w boom)
+const lastBlast=L=>sfx().BANG*1000+Math.max(0,...L.sunk.map(([p,k])=>pro?260+(fleetOf(inGame()[p])[k].n-1)*210:170+(fleetOf(inGame()[p])[k].n-1)*130));
 const spotOf=mine=>dealt()||mine?'enemy':'own';   // na której planszy to się dzieje; mine: strzał nie w moją flotę
 function boom(L,me){
   const mine=dealt()?!L.on.some(([p])=>p===me):L.p===me,fleets=inGame().map(fleetOf),sunk=L.sunk.map(([p,k])=>fleets[p][k]),k=seenKey;   // mine: to nie mój statek oberwał
@@ -1121,14 +1123,14 @@ window.naZalega=()=>{showNew();fit()};
 $('nowa').lastChild.onclick=async()=>{if(fetching)return;fetching=true;showNew();sessionStorage.removeItem('statki.nowa');const ok=await nowsza(()=>later('look'),window.zalega,25000);if(ok)return;fetching=false;showNew();toast('Nadal się nie udało. Sprawdź internet i spróbuj za chwilę. Możesz też grać w tej wersji.')};
 let heard=0;newer=v=>{if(window.zalega||heard===v)return;heard=v;nowsza(()=>idle()&&!busy&&later('look'),v)};
 // pierwsze otwarcie po każdej aktualizacji: jedno zdanie z numerem; kto gra pierwszy raz w życiu, nic nie widzi
-{const had=store.get('wersja')||(store.get('name')?1:0);store.set('wersja',84);if(had&&had<84)setTimeout(()=>{if($('toast').hidden)toast('Masz nową wersję gry: 2701020904.')},400)}
+{const had=store.get('wersja')||(store.get('name')?1:0);store.set('wersja',86);if(had&&had<86)setTimeout(()=>{if($('toast').hidden)toast('Masz nową wersję gry: 2701021003.')},400)}
 version(pro);$('code').value=fromHash();fromLink(fromHash());if(!fromHash()&&store.get('game')===BOT)startSolo();render();
 (async()=>{
   const w=setTimeout(()=>toast('Łączenie z grą trwa dłużej niż zwykle…'),10000);
   await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.away.join()!==net.away.join())netSince=Date.now();net=s;drawLink();drawServers()});
   db?.onTry((n,c,on)=>{if($('toast')){toast(n===1?`Szukam gry ${c}…`:on?'Jeszcze chwilę, szukam dalej…':'Łączę się z serwerem gry, jeszcze chwilę…');clearTimeout(tt)}});
   if(!db)return solo()||toast('Ta przeglądarka nie pozwala połączyć telefonów. Możesz zagrać z komputerem.');
-  const q=unfinished();if(q){if(q.what==='start')toast('Masz nową wersję gry: 2701020904. Naciśnij „Rozpocznij grę” jeszcze raz.');
+  const q=unfinished();if(q){if(q.what==='start')toast('Masz nową wersję gry: 2701021003. Naciśnij „Rozpocznij grę” jeszcze raz.');
     if(!code&&q.what==='new')return act(()=>create(q.arg));if(!code&&q.what==='join'){$('code').value=q.arg;return act(()=>enter(q.arg))}}
   const c=fromHash()||!store.get('left')&&store.get('game');if(c&&c!==BOT&&!code)act(()=>enter(c,true))
 })();
