@@ -118,6 +118,22 @@ const Sfx = (() => {
       layer(c, o, { t: 1.1, dur: 4, type: 'bandpass', q: .5, f: [[0, 500], [1.2, 1100], [4, 240]], g: [[0, 1e-4], [1, .3], [2.4, .18], [4, 1e-4]] });
       bubbles(c, o, 2, 3.3, 110, .22);
     }],
+    // pociski karabinu bijące w kadłub w wersji klasycznej: uderzenie jak w wystrzale i wybuchu, a do tego dźwięczące stalowe płyty
+    ...Object.fromEntries([[1, 15, 1.3, .8], [2, 11, 1.1, .9], [3, 8, .92, 1], [4, 6, .76, 1.15]].flatMap(([n, shots, p, w]) => [1, 2].map(V => [`metal${n}${V}`, [2.2, .24, (c, o) => {
+      const gap = .9 / (shots - 1);
+      for (let k = 0; k < shots; k++) {
+        const t = .1 + k * gap, last = k === shots - 1, r = p * rand(.92, 1.09), v = rand(.8, 1) * w, ring = (V === 1 ? .34 : .5) * (last ? 1.6 : 1);
+        thump(c, o, t, (V === 1 ? 190 : 240) * r, (V === 1 ? 58 : 84) * r, V === 1 ? .2 : .12, (V === 1 ? .9 : .5) * v);
+        layer(c, o, { t, dur: .05, k: 2, type: 'bandpass', q: 1, f: [[0, 2600 * r], [.05, 900 * r]], g: [[0, .9 * v], [.05, 1e-4]] });
+        layer(c, o, { t, dur: .16, k: 2, f: [[0, 1500 * r], [.16, 220 * r]], g: [[0, 1e-4], [.004, .7 * v], [.16, 1e-4]] });
+        // drgania płyty: niewspółbrzmiące tony, wyższe gasną szybciej
+        for (const [m, a] of [[1, 1], [1.59, .7], [2.14, .55], [2.83, .42], [3.91, .3], [5.37, .18]]) {
+          const s = c.createOscillator(), g = c.createGain(), f = (V === 1 ? 168 : 330) * r * m * rand(.985, 1.015), d = ring / (1 + .35 * (m - 1));
+          s.type = 'triangle'; s.frequency.setValueAtTime(f * 1.02, t); s.frequency.exponentialRampToValueAtTime(f, t + .05); env(g.gain, t, [[0, 1e-4], [.003, a * .42 * v], [d, 1e-4]]);
+          s.connect(g); g.connect(o); s.start(t); s.stop(t + d);
+        }
+      }
+    }]]))),
     // karabin i pociski wpadające w wodę w wersji klasycznej: te same cegiełki co wystrzał (launch) i plusk (miss), tylko krótkie i w rytmie serii ze smugi.js
     ...Object.fromEntries([[1, 15, 1.35, .8], [2, 11, 1.15, .9], [3, 8, .95, 1], [4, 6, .78, 1.15]].flatMap(([n, shots, p, w]) => [1, 2].flatMap(V => {
       const gap = .9 / (shots - 1), L = Math.min(.34, gap * 2.1) * (V === 2 ? .8 : 1);
@@ -175,13 +191,13 @@ const Sfx = (() => {
     prepare();
   }
   for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true });
-  const VOL = { aim: .26, launch: .75, incoming: .6, hit: .95, miss: .7, sink: 1, seria: .44, plusk: .5 };
+  const VOL = { aim: .26, launch: .75, incoming: .6, hit: .95, miss: .7, sink: 1, seria: .44, plusk: .5, metal: .5 };
   function play(name, far) {   // pierwsza wersja miała jeden dźwięk wystrzału z lotem dla każdej strony i nie miała tyfonu
     if (name === 'launch' && far) name = 'incoming';
-    if (/^(seria|plusk)/.test(name)) { const v = [1, 2].filter(i => buf[name + i]); if (v.length) name += v[Math.floor(Math.random() * v.length)]; }   // dwie odmiany, losowo
+    if (/^(seria|plusk|metal)/.test(name)) { const v = [1, 2].filter(i => buf[name + i]); if (v.length) name += v[Math.floor(Math.random() * v.length)]; }   // dwie odmiany, losowo
     if (!on || !ctx || ctx.state !== 'running' || !buf[name]) return;
     const s = ctx.createBufferSource(), g = ctx.createGain();
-    s.buffer = buf[name]; const burst = /^(seria|plusk)/.exec(name); s.playbackRate.value = burst ? 1 : rand(.93, 1.06); g.gain.value = VOL[burst ? burst[0] : name];   // seria musi trzymać rytm obrazu
+    s.buffer = buf[name]; const burst = /^(seria|plusk|metal)/.exec(name); s.playbackRate.value = burst ? 1 : rand(.93, 1.06); g.gain.value = VOL[burst ? burst[0] : name];   // seria musi trzymać rytm obrazu
     s.connect(g); g.connect(ctx.destination); s.start();
   }
   function enable(v) { on = v; if (!v && ctx) ctx.suspend().catch(() => {}); else if (v) unlock(); }

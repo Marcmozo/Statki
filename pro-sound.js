@@ -5,11 +5,12 @@ const SfxPro = (() => {
     lock: ['sygnal', 1, .15], aim: ['zamek', 6, .7], launch: ['strzal', 26, .6, 2], far: ['daleki', 14, 0.8], fly: ['lot', 6, .8, 2],
     hit: ['traf', 10, .72], miss: ['woda', 20, .62, 2], sink: ['zatop', 10, 1.3], horn: ['tyfon', 3, .72], siren: ['syrena', 1, 0.35],
     seria1: ['seria-a', 3, .8], seria2: ['seria-b', 3, .8], seria3: ['seria-c', 3, .85], seria4: ['seria-d', 3, .9],   // ogień ciągły
-    plusk1: ['plusk1-', 4, .85], plusk2: ['plusk2-', 4, .85], plusk3: ['plusk3-', 4, .85], plusk4: ['plusk4-', 4, .85]   // jego pociski wpadające w wodę, w tym samym rytmie
+    plusk1: ['plusk1-', 4, .85], plusk2: ['plusk2-', 4, .85], plusk3: ['plusk3-', 4, .85], plusk4: ['plusk4-', 4, .85],   // jego pociski wpadające w wodę, w tym samym rytmie
+    metal1: ['metal1-', 4, .9], metal2: ['metal2-', 4, .9], metal3: ['metal3-', 4, .9], metal4: ['metal4-', 4, .9]   // i uderzające w kadłub
   };
   // Te nagrania wystrzału mają drugi huk, który wypadał w czasie lotu i udawał wybuch. [od której sekundy grać, kiedy przyciszyć echo]
   const TAME = { launch: { 11: [0, .36], 12: [0, .3], 17: [0, .36], 19: [.2, .3] }, far: { 1: [0, .26], 5: [.5, .4], 8: [.25, .34] } };
-  const ORDER = ['siren', 'lock', 'aim', 'launch', 'fly', 'seria1', 'seria2', 'seria3', 'seria4', 'plusk1', 'plusk2', 'plusk3', 'plusk4', 'miss', 'hit', 'far', 'sink', 'horn'];
+  const ORDER = ['siren', 'lock', 'aim', 'launch', 'fly', 'seria1', 'seria2', 'seria3', 'seria4', 'plusk1', 'plusk2', 'plusk3', 'plusk4', 'metal1', 'metal2', 'metal3', 'metal4', 'miss', 'hit', 'far', 'sink', 'horn'];
   let ctx = null, master = null, on = false, busy = false, just = false;   // just: wersja klasyczna bierze stąd tylko tyfon
   const bags = {}, stock = {};
   let due = 0, call = '';                            // syrena i tyfon czekają, aż nagranie się wczyta albo telefon odblokuje dźwięk
@@ -25,7 +26,7 @@ const SfxPro = (() => {
   }
   let pack;   // dzwieki.bin: długość spisu (4 bajty), spis {nazwa: [początek, długość]}, a za nim nagrania MP3
   const sample = async name => {
-    pack ||= fetch('dzwieki.bin?v=26').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { pack = null; throw e; });
+    pack ||= fetch('dzwieki.bin?v=27').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { pack = null; throw e; });
     const b = await pack, n = new DataView(b).getUint32(0, true), [at, len] = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)))[name];
     return b.slice(4 + n + at, 4 + n + at + len);
   };
@@ -65,7 +66,7 @@ const SfxPro = (() => {
         a.setValueAtTime(.05, t); a.linearRampToValueAtTime(v * .8, t + .12); a.exponentialRampToValueAtTime(v * .12, t + FLY - .06); f.setValueAtTime(7000, t); f.exponentialRampToValueAtTime(900, t + FLY);
       }
       a.linearRampToValueAtTime(0, t + FLY); s.start(t); s.stop(t + FLY + .01);
-    } else { s.playbackRate.value = k === 'horn' || k === 'siren' || k === 'sink' || k === 'lock' || /^(seria|plusk)/.test(k) ? 1 : rand(.95, 1.05); g.gain.value = v; s.connect(g); const [from, quiet] = b.tame || [0, k === 'far' ? 0.65 : 0]; s.start(t, from);   // daleki huk cichnie, żeby było słychać, jak narasta świst, tak samo jak w wersji klasycznej
+    } else { s.playbackRate.value = k === 'horn' || k === 'siren' || k === 'sink' || k === 'lock' || /^(seria|plusk|metal)/.test(k) ? 1 : rand(.95, 1.05); g.gain.value = v; s.connect(g); const [from, quiet] = b.tame || [0, k === 'far' ? 0.65 : 0]; s.start(t, from);   // daleki huk cichnie, żeby było słychać, jak narasta świst, tak samo jak w wersji klasycznej
       if (k === 'far') { g.gain.setValueAtTime(v, t + quiet - .1); g.gain.linearRampToValueAtTime(v * (b.tame ? .4 : 0.75), t + quiet + .15); g.gain.linearRampToValueAtTime(v * 0.3, t + FLY); }
       else if (quiet) { g.gain.setValueAtTime(v, t + quiet - .06); g.gain.linearRampToValueAtTime(v * .3, t + quiet + .04); g.gain.setValueAtTime(v * .3, t + FLY); g.gain.linearRampToValueAtTime(v * .6, t + FLY + .5); } }
     g.connect(master);

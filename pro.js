@@ -506,5 +506,7 @@ const Pro = (() => {
     return { get isConnected() { return cv.isConnected; }, getBoundingClientRect() { const t = clamp((performance.now() - t0) / o.ms), p = pos(t), h = head(t), z = 15 * o.size(t); return { left: p.x - Math.cos(h) * z, top: p.y - Math.sin(h) * z, width: 0, height: 0 }; } };
   }
   const icon = (n, mode) => sprite(n, 0, mode).toDataURL();
-  return { Scope, enable, hue, hold, light, metal, gun, shot, icon, get on() { return on; }, get calm() { return calm.matches; } };
+  // ten sam wyrwany kawałek, który radar pokaże po trafieniu; wyłania się już podczas ostrzału z karabinu
+  const piece = (i, l, r, up, dn) => { const o = l || r ? 'h' : up || dn ? 'v' : 'o'; return chunk(o, o === 'v' ? +up : +l, o === 'v' ? +dn : +r, Math.floor(hash(i, 8) * 4)); };
+  return { Scope, enable, hue, hold, light, metal, gun, shot, icon, piece, get on() { return on; }, get calm() { return calm.matches; } };
 })();
