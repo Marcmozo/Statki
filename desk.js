@@ -34,7 +34,7 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
   function rects() { const y = scrollY, out = []; for (const [q, w, m] of PARTS) document.querySelectorAll('body.pro ' + q).forEach(e => { const r = Lupa.flat(e); if (r.width && !e.closest('#box') && (q !== '#banner' || e.matches('.mini #banner') === (m < 0))) out.push([Math.round(r.left), Math.round(r.top + y), Math.round(r.width), Math.round(r.height), q === '#left' && !dark ? 9 : w, m]); }); return out; }
   const clampTex = () => { for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
   function relief() {
-    const g = mount && Lupa.flat(mount); spot = g?.width ? [Math.round(g.left) + 42, Math.round(g.top + scrollY) + 42] : null;
+    const g = mount && Lupa.flat(mount); spot = g?.width && !mount.classList.contains('down') ? [Math.round(g.left) + 42, Math.round(g.top + scrollY) + 42] : null;
     const R = rects(), W = document.documentElement.clientWidth, H = Math.max(innerHeight, Lupa.k > 1 ? document.body.offsetHeight : document.documentElement.scrollHeight), s = JSON.stringify([R, W, H, spot]); if (s === sig) return; sig = s; size = [W, H];
     const D = new Uint8Array(W * H * 4); for (let i = 0; i < D.length; i += 4) { D[i] = D[i + 1] = 128; D[i + 2] = 255; D[i + 3] = 255; }
     const set = (x, y, nx, ny, m) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; D[i] = 128 + nx * 120; D[i + 1] = 128 + ny * 120; D[i + 2] = m; };
@@ -73,7 +73,7 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
   const wake = () => { if (on && gl && !raf) raf = requestAnimationFrame(tick); };
   function change() { dirty = true; wake(); }
   function enable(v) { on = v; if (v && !cv) start(); if (cv) cv.hidden = !v; change(); }
-  function gun(el) { barrel = el; mount = el.parentNode; }   // przed pierwszym enable()
+  function gun(el) { barrel = el; mount = el.closest('#gun'); }   // przed pierwszym enable()
   function spin(ms) { until = performance.now() + ms; wake(); }   // wieża się obraca: światło idzie za nią
   // światło przyczepione do lecącego pocisku
   function follow(el, c, ms, power = 2.4) { const t = performance.now(); lights.push({ c, end: t + ms, at: n => { const r = Lupa.flat(el), p = Math.min(1, (n - t) / ms); return el.isConnected ? [r.left + r.width / 2, r.top + r.height / 2, 26 + 62 * Math.sin(Math.PI * p), power * (.85 + .15 * Math.sin(n * .09))] : null; } }); wake(); }

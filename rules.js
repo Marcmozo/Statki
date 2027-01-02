@@ -1,6 +1,7 @@
 // Zasady gry dla 2 i 3 graczy.
 // Dwóch: każdy ma swoją planszę 10 x 10, sam ustawia flotę i strzela do planszy rywala (duel).
 // Trzech: jedna wspólna plansza 10 x 20, wszystkie floty losuje gra i żadne dwa statki się nie stykają (dealFleets, replay).
+// Dwóch może też zagrać na takiej samej wspólnej planszy; wybiera gospodarz przed rozpoczęciem.
 const SIZES=[4,3,3,2,2,2,1,1,1,1];
 const rnd=n=>Math.floor(Math.random()*n);
 const cells=s=>Array.from({length:s.n},(_,k)=>s.v?[s.x,s.y+k]:[s.x+k,s.y]);
@@ -13,10 +14,10 @@ function randomFleet(rows){
     for(const n of SIZES){let s,t=0;do s={n,x:rnd(10),y:rnd(rows),v:rnd(2)};while(!fits(s,f,rows)&&++t<300);if(t>=300)break;f.push(s)}
     if(f.length===SIZES.length)return f}
 }
-// trzy floty na jednym akwenie, żadne dwa statki się nie stykają
-function dealFleets(rows=20){
-  for(;;){const all=[],out=[[],[],[]];let ok=true;
-    for(const n of SIZES){for(const p of [0,1,2]){let s,t=0;do s={n,x:rnd(10),y:rnd(rows),v:rnd(2)};while(!fits(s,all,rows)&&++t<400);if(t>=400){ok=false;break}all.push(s);out[p].push(s)}if(!ok)break}
+// dwie albo trzy floty na jednym akwenie, żadne dwa statki się nie stykają
+function dealFleets(rows=20,n=3){
+  for(;;){const all=[],out=Array.from({length:n},()=>[]);let ok=true;
+    for(const z of SIZES){for(const p of out.keys()){let s,t=0;do s={n:z,x:rnd(10),y:rnd(rows),v:rnd(2)};while(!fits(s,all,rows)&&++t<400);if(t>=400){ok=false;break}all.push(s);out[p].push(s)}if(!ok)break}
     if(ok)return out}
 }
 const goodFleet=(f,rows)=>Array.isArray(f)&&f.length===10&&f.every((s,i)=>s&&s.n===SIZES[i]&&Number.isInteger(s.x)&&Number.isInteger(s.y)&&inside(s,rows))&&f.every((s,i)=>fits(s,f.slice(0,i),rows));

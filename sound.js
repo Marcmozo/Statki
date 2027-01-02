@@ -117,7 +117,29 @@ const Sfx = (() => {
       }
       layer(c, o, { t: 1.1, dur: 4, type: 'bandpass', q: .5, f: [[0, 500], [1.2, 1100], [4, 240]], g: [[0, 1e-4], [1, .3], [2.4, .18], [4, 1e-4]] });
       bubbles(c, o, 2, 3.3, 110, .22);
-    }]
+    }],
+    // karabin i pociski wpadające w wodę w wersji klasycznej: te same cegiełki co wystrzał (launch) i plusk (miss), tylko krótkie i w rytmie serii ze smugi.js
+    ...Object.fromEntries([[1, 15, 1.35, .8], [2, 11, 1.15, .9], [3, 8, .95, 1], [4, 6, .78, 1.15]].flatMap(([n, shots, p, w]) => [1, 2].flatMap(V => {
+      const gap = .9 / (shots - 1), L = Math.min(.34, gap * 2.1) * (V === 2 ? .8 : 1);
+      return [[`seria${n}${V}`, [2, .22, (c, o) => {
+        for (let k = 0; k < shots; k++) {
+          const t = k * gap, r = p * rand(.95, 1.06), v = rand(.82, 1) * (k ? 1 : 1.1), l = k === shots - 1 ? .5 : L;
+          layer(c, o, { t, dur: l, k: 3, f: [[0, 3800 * r], [l * .22, 1100 * r], [l, 150 * r]], g: [[0, 1e-4], [.004, v], [l * .3, .42 * v], [l, 1e-4]] });
+          thump(c, o, t, 150 * r, 42 * r, Math.min(.3, l * 1.1), .8 * v * w);
+          if (V === 2) { layer(c, o, { t, dur: .035, type: 'highpass', f: [[0, 1500 * r], [.035, 900]], g: [[0, .8 * v], [.035, 1e-4]] }); layer(c, o, { t: t + .012, dur: .05, type: 'bandpass', q: 2.5, f: [[0, 1700 * r], [.05, 700 * r]], g: [[0, .7 * v], [.05, 1e-4]] }); }
+        }
+        if (V === 1) whoosh(c, o, .04, 1.05, .3, [[0, 700], [.3, 1500], [1.05, 420]], .22);
+      }]], [`plusk${n}${V}`, [2.4, .2, (c, o) => {
+        for (let k = 0; k < shots; k++) {
+          const t = .1 + k * gap, last = k === shots - 1, r = p * rand(.88, 1.14), v = last ? 1.25 : rand(.7, 1), l = last ? .95 : V === 1 ? .3 : .2;
+          thump(c, o, t, 110 * r, 45 * r, last ? .28 : .13, (V === 1 ? .5 : .3) * v * w);
+          layer(c, o, { t, dur: l * .4, k: 2, f: [[0, 1600 * r], [l * .4, 260 * r]], g: [[0, 1e-4], [.006, .7 * v], [l * .4, 1e-4]] });
+          layer(c, o, { t: t + .012, dur: l, type: 'bandpass', q: .6, f: [[0, 900 * r], [l * .2, 2100 * r * (V === 2 ? 1.35 : 1)], [l, 750 * r]], g: [[0, 1e-4], [l * .16, .8 * v], [l * .45, .32 * v], [l, 1e-4]] });
+          for (let i = 0; i < (last ? 22 : V === 2 ? 5 : 3); i++) { const a = t + .05 + Math.random() * (last ? .8 : .22), d = rand(.01, .03), f = rand(800, 2600); layer(c, o, { t: a, dur: d, type: 'bandpass', q: 1.5, pan: rand(-.7, .7), f: [[0, f], [d, f * .7]], g: [[0, rand(.08, .24) * v], [d, 1e-4]] }); }
+        }
+        bubbles(c, o, .2, 1.5, V === 2 ? 34 : 18, V === 2 ? .2 : .14);
+      }]]];
+    })))
   };
   function impulse(c, dur) { // pogłos otwartego morza
     const b = c.createBuffer(2, SR * dur, SR);
@@ -153,12 +175,13 @@ const Sfx = (() => {
     prepare();
   }
   for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true });
-  const VOL = { aim: .26, launch: .75, incoming: .6, hit: .95, miss: .7, sink: 1 };
+  const VOL = { aim: .26, launch: .75, incoming: .6, hit: .95, miss: .7, sink: 1, seria: .44, plusk: .5 };
   function play(name, far) {   // pierwsza wersja miała jeden dźwięk wystrzału z lotem dla każdej strony i nie miała tyfonu
     if (name === 'launch' && far) name = 'incoming';
+    if (/^(seria|plusk)/.test(name)) { const v = [1, 2].filter(i => buf[name + i]); if (v.length) name += v[Math.floor(Math.random() * v.length)]; }   // dwie odmiany, losowo
     if (!on || !ctx || ctx.state !== 'running' || !buf[name]) return;
     const s = ctx.createBufferSource(), g = ctx.createGain();
-    s.buffer = buf[name]; s.playbackRate.value = rand(.93, 1.06); g.gain.value = VOL[name];
+    s.buffer = buf[name]; const burst = /^(seria|plusk)/.exec(name); s.playbackRate.value = burst ? 1 : rand(.93, 1.06); g.gain.value = VOL[burst ? burst[0] : name];   // seria musi trzymać rytm obrazu
     s.connect(g); g.connect(ctx.destination); s.start();
   }
   function enable(v) { on = v; if (!v && ctx) ctx.suspend().catch(() => {}); else if (v) unlock(); }
