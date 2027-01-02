@@ -3,7 +3,7 @@
 <title>Statki</title>
 <meta name="description" content="Gra w statki na dwa albo trzy telefony, albo z komputerem.">
 <link rel="icon" href="icon.svg">
-<link rel="manifest" href="manifest.webmanifest?v=82">
+<link rel="manifest" href="manifest.webmanifest?v=84">
 <link rel="apple-touch-icon" href="ikona-apple-180.png">
 <meta name="theme-color" content="#000000">
 <script>try{if(localStorage["statki.pro"]==="false")document.querySelector("meta[name=theme-color]").content="#1d2f96"}catch{}</script>
@@ -18,7 +18,7 @@ window.nowsza = async (before, known, wait) => {
   try {
     const r = await fetch('wersja.txt?' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout?.(wait ? 10000 : 5000) }), v = r.ok ? (await r.text()).trim() : '';
     if (!/^\d+$/.test(v)) return miss();
-    if (+v <= 82) return false;
+    if (+v <= 84) return false;
     n = +v;
     const [w, t] = (sessionStorage.getItem('statki.nowa') || '').split('/'); if (w === v && Date.now() - t < 120000) return miss();
     if (before && !before()) return false;
@@ -359,10 +359,10 @@ button.blink,button.blink:focus-visible{--ring:#e0162b;outline:4px solid var(--r
 #sw,.battery #sw{display:none;flex:none;width:74px;min-height:60px;padding:5px 2px 3px;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:15px;line-height:1}.long .battery #sw{display:flex}
 .mini.side.long #game>.battery{flex-wrap:wrap;justify-content:space-between}.mini.side.long .battery #fire,.mini.side.long .battery #again{order:3;flex:1 1 100%}
 #sw i{position:relative;display:block;width:54px;height:26px;border-radius:13px;background:#cfdcfa;box-shadow:inset 0 0 0 2px var(--ink)}#sw i::before{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .35s cubic-bezier(.5,0,.3,1.3),background .3s}#sw[aria-checked=true] i{background:#ffe45c}#sw[aria-checked=true] i::before{transform:translateX(28px);background:var(--red)}
-.pro #sw i{background:#07100b;box-shadow:inset 0 2px 4px #000,0 1px 0 rgb(255 255 255/.25)}.pro #sw i::before{background:radial-gradient(circle at 35% 30%,#eef3f5,#78838a 55%,#30373b)}.pro #sw[aria-checked=true] i{background:#5a3206}.pro #sw[aria-checked=true] i::before{background:radial-gradient(circle at 35% 30%,#fff2cf,#ffb347 50%,#8a4a06);box-shadow:0 0 10px #ff9a2e}.pro.red #sw[aria-checked=true] i::before{background:#ff6a56;box-shadow:0 0 8px #ff6a56}
+.pro #sw i{background:#07100b;box-shadow:inset 0 2px 4px #000,0 1px 0 rgb(255 255 255/.25)}.pro #sw i::before{background:radial-gradient(circle at 35% 30%,#eef3f5,#78838a 55%,#30373b)}.pro #sw[aria-checked=true] i{background:#5a3206}.pro #sw[aria-checked=true] i::before{background:radial-gradient(circle at 35% 30%,#fff2cf,#ffb347 50%,#8a4a06);box-shadow:0 0 10px #ff9a2e}.pro.red #sw i{background:#100605;box-shadow:inset 0 2px 4px #000,0 1px 0 rgb(255 120 100/.14)}.pro.red #sw i::before{background:radial-gradient(circle at 35% 30%,#8a5148,#4a231d 55%,#1e0c09)}.pro.red #sw[aria-checked=true] i{background:#3a0f0a}.pro.red #sw[aria-checked=true] i::before{background:radial-gradient(circle at 35% 30%,#ff9a86,#ff5a46 50%,#8f1d12);box-shadow:0 0 8px #ff4b3a}.pro #sw i::before{filter:brightness(var(--led,1))}
 /* czerwona kropka rysowana jako obraz o stałych proporcjach: zawsze koło, tak samo w zielonej i w czerwonej */
 #lamp #redm b{flex:none;width:22px;height:22px;min-width:22px;min-height:22px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3CradialGradient id='a' cx='.38' cy='.32' r='.9'%3E%3Cstop offset='0' stop-color='%23a8483c'/%3E%3Cstop offset='.7' stop-color='%234a110b'/%3E%3C/radialGradient%3E%3Ccircle cx='11' cy='11' r='11' fill='%2314181a'/%3E%3Ccircle cx='11' cy='11' r='9' fill='url(%23a)'/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none}#lamp #redm[aria-pressed=true] b{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3CradialGradient id='a' cx='.38' cy='.32' r='.9'%3E%3Cstop offset='0' stop-color='%23ffd0c4'/%3E%3Cstop offset='.55' stop-color='%23ff4b3a'/%3E%3Cstop offset='1' stop-color='%23b3180c'/%3E%3C/radialGradient%3E%3Ccircle cx='11' cy='11' r='11' fill='%2314181a'/%3E%3Ccircle cx='11' cy='11' r='9' fill='url(%23a)'/%3E%3C/svg%3E");filter:brightness(var(--led,1)) drop-shadow(0 0 5px #ff4b3a)}
-#well,#cart{position:absolute;inset:0}#barrel{transition:transform .55s cubic-bezier(.5,0,.3,1),scale .5s cubic-bezier(.5,0,.6,1),opacity .2s .3s}.pro #gun.down #barrel{scale:.35;opacity:0}#gun:not(.down) #barrel{transition-delay:0s,.35s,.35s}
+#well,#cart{position:absolute;inset:0}#barrel{transition:transform .55s cubic-bezier(.5,0,.3,1),scale .5s cubic-bezier(.5,0,.6,1),opacity .2s .3s}.pro #gun.down #barrel{scale:.35;opacity:0}#gun:not(.down) #barrel{transition-delay:0s,.28s,.28s;transition-timing-function:cubic-bezier(.5,0,.3,1),cubic-bezier(.4,0,.5,1),linear}
 /* klasyczna: w pokładzie otwiera się luk, armata kładzie lufę i zjeżdża w dół, potem zamykają się dwie klapy z desek i luk wjeżdża na środek */
 #pit,#lid{position:absolute;inset:0;width:92px;height:78px;overflow:visible;visibility:hidden;transition:translate .25s ease-in-out,visibility 0s .95s}#pit>g{transform-origin:46px 58px;transform:scale(0);transition:transform .22s .72s ease-in}#lid .door{transform:translateX(calc(var(--k)*44px));transition:transform .28s .1s cubic-bezier(.5,0,.4,1)}#lid .rim{opacity:0;transition:opacity 0s .72s}
 body:not(.pro) #cart{transform-origin:46px 72px;transition:transform .42s .32s cubic-bezier(.25,.8,.4,1),visibility 0s .3s}body:not(.pro) #well{clip-path:path("M-90 -120H190V200H88A42 15 0 0 1 4 200H-90Z");transition:clip-path 0s .74s}#cart>svg:first-child path:first-child{transition:opacity .15s .7s}
@@ -371,7 +371,7 @@ body:not(.pro) #gun.down #barrel{transform:rotate(-40deg)!important}
 #gun.down #pit,#gun.down #lid{visibility:visible;translate:0 -19px;transition:translate .25s .92s ease-in-out,visibility 0s}#gun.down #pit>g{transform:none;transition:transform .22s cubic-bezier(.3,0,.3,1.2)}#gun.down #lid .door{transform:none;transition-delay:.62s}#gun.down #lid .rim{opacity:1;transition-delay:.2s}
 .pro #pit,.pro #lid,body:not(.pro) #hatch{display:none}
 #hatch{position:absolute;left:4px;top:1px;width:76px;height:76px;border-radius:50%;overflow:hidden;visibility:hidden;transition:visibility 0s .4s}#hatch::before,#hatch::after{content:"";position:absolute;top:0;bottom:0;width:50%;transition:transform .4s cubic-bezier(.5,0,.4,1);}
-#hatch::before{left:0;transform:translateX(-101%)}#hatch::after{right:0;transform:translateX(101%)}#gun.down #hatch{visibility:visible;transition-delay:.3s;box-shadow:0 0 0 2.5px var(--ink)}#gun.down #hatch::before,#gun.down #hatch::after{transform:none;transition-delay:.38s}
+#gun:not(.down) #hatch{box-shadow:0 0 0 2px transparent,0 0 0 4px transparent;transition:visibility 0s .48s,box-shadow .2s .28s}#gun:not(.down) #hatch::before,#gun:not(.down) #hatch::after{transition-timing-function:cubic-bezier(.6,0,.5,1)}#hatch::before{left:0;transform:translateX(-101%)}#hatch::after{right:0;transform:translateX(101%)}#gun.down #hatch{visibility:visible;transition-delay:.3s;box-shadow:0 0 0 2.5px var(--ink)}#gun.down #hatch::before,#gun.down #hatch::after{transform:none;transition-delay:.38s}
 .pro #hatch::before,.pro #hatch::after{background:repeating-linear-gradient(90deg,transparent 0 8px,rgb(0 0 0/.35) 8px 9px,rgb(255 255 255/.16) 9px 10px),linear-gradient(#6a757c,#353d42);box-shadow:inset 0 0 0 1px #14181a}.pro #gun.down #hatch{box-shadow:0 0 0 2px #14181a,0 0 0 4px #66727a}.pro.red #hatch{filter:brightness(.3) sepia(.4)}
 @media(prefers-reduced-motion:reduce){#cart,#cart path,#well,#barrel,#pit,#pit>g,#lid,#lid .door,#lid .rim,#hatch,#hatch::before,#hatch::after,#sw i::before{transition:none!important}}
 .gship{fill:none;stroke:#ff9d00;stroke-width:.12}.gline{fill:none;stroke:var(--red);stroke-width:.07;stroke-dasharray:.22 .2;opacity:.8}.gbar{stroke:#14205f;stroke-width:.2;stroke-linecap:round}.gtur{fill:#ffe45c;stroke:#14205f;stroke-width:.09}.gship,.gline,.gbar,.gtur{pointer-events:none}
@@ -400,7 +400,7 @@ body:not(.pro) #gun.down #barrel{transform:rotate(-40deg)!important}
  <label for="code">Masz kod od gospodarza?</label>
  <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KOD"><button id="join" class="fix">Dołącz</button></div><button id="allmenu">Pokaż całe menu</button>
  <button id="pulpit" class="wide" style="margin-top:14px">Dodaj skrót na pulpicie</button>
- <div class="stopka"><details><summary>Zasady</summary><ul class="rules"><li>Cała gra mieści się na jednym ekranie, także gdy telefon leży poziomo. Dwa palce powiększają cały ekran jak lupa.</li><li><b>Trzech graczy:</b> wspólna plansza ma 11 na 21, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Armata albo okręty:</b> na wspólnej planszy przełącznik obok przycisku ognia chowa armatę pod pokład. Wtedy strzela Twój niezatopiony okręt najbliższy celu. Z daleka leci rakieta, a z bliska, do trzech pól także po skosie, okręt prowadzi ogień ciągły. Jedno i drugie trwa tyle samo. Rywale nie widzą, który okręt strzelał.</li><li><b>Dwóch graczy:</b> gospodarz przed rozpoczęciem wybiera planszę. 10 na 10: każdy ma swoją, sam ustawia statki i strzela do planszy rywala. 11 na 21: wspólna plansza na zasadach gry na trzech.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. Na wspólnej planszy w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li><b>Gra na telefony:</b> kto w swojej kolejce przez 15 sekund nic nie robi, dostaje przypomnienie, że teraz jego ruch. Limitu czasu nie ma, gra czeka na każdego.</li><li><b>Bez internetu:</b> gra z komputerem działa też w trybie samolotowym, jeśli wcześniej choć raz otworzysz grę z internetem. Gra na telefony potrzebuje internetu.</li><li>Statki się nie stykają, także rogami.</li></ul></details><span id="wersja">wersja: 2701020142</span></div>
+ <div class="stopka"><details><summary>Zasady</summary><ul class="rules"><li>Cała gra mieści się na jednym ekranie, także gdy telefon leży poziomo. Dwa palce powiększają cały ekran jak lupa.</li><li><b>Trzech graczy:</b> wspólna plansza ma 11 na 21, a gra losowo rozstawia wszystkie statki. Twoje są niebieskie, a na czerwonym radarze w wersji Pro mają czerwoną obwódkę. Nikt nie wie, czyj jest zatopiony statek.</li><li><b>Armata albo okręty:</b> na wspólnej planszy przełącznik obok przycisku ognia chowa armatę pod pokład. Wtedy strzela Twój niezatopiony okręt najbliższy celu. Z daleka leci rakieta, a z bliska, do trzech pól także po skosie, okręt prowadzi ogień ciągły. Jedno i drugie trwa tyle samo. Rywale nie widzą, który okręt strzelał.</li><li><b>Dwóch graczy:</b> gospodarz przed rozpoczęciem wybiera planszę. 10 na 10: każdy ma swoją, sam ustawia statki i strzela do planszy rywala. 11 na 21: wspólna plansza na zasadach gry na trzech.</li><li>Trafienie daje kolejny strzał, pudło oddaje kolej. Na wspólnej planszy w jednej kolejce można zatopić najwyżej dwa statki, potem strzela następny gracz.</li><li><b>Gra na telefony:</b> kto w swojej kolejce przez 15 sekund nic nie robi, dostaje przypomnienie, że teraz jego ruch. Limitu czasu nie ma, gra czeka na każdego.</li><li><b>Bez internetu:</b> gra z komputerem działa też w trybie samolotowym, jeśli wcześniej choć raz otworzysz grę z internetem. Gra na telefony potrzebuje internetu.</li><li>Statki się nie stykają, także rogami.</li></ul></details><span id="wersja">wersja: 2701020904</span></div>
 </div></section>
 <section id="full" hidden><h2 id="fullT"></h2><p>Nowa osoba już nie dołączy. Poproś o założenie nowej gry na trzy osoby.</p><p>Grasz już w tej partii, ale na innym telefonie albo w innej przeglądarce? Wybierz swoje imię.</p><div id="fullB"></div><p></p><button id="back" class="wide">Wróć na początek</button></section>
 <section id="lobby" hidden class="center"><h2>Zaproś graczy</h2>
@@ -426,18 +426,18 @@ body:not(.pro) #gun.down #barrel{transform:rotate(-40deg)!important}
 <div id="out" role="alert" hidden><div class="sheet"><h2 id="outT"></h2><p id="outP"></p></div></div>
 
 <div id="toast" role="alert" hidden></div>
-<script src="qrcode.js?v=82" async></script>
-<script src="mqtt.min.js?v=82"></script>
-<script src="net.js?v=82"></script>
-<script src="sound.js?v=82"></script>
-<script src="pro-sound.js?v=82"></script>
-<script src="pro.js?v=82"></script>
-<script src="smugi.js?v=82"></script>
-<script src="desk.js?v=82"></script>
-<script src="rules.js?v=82"></script>
+<script src="qrcode.js?v=84" async></script>
+<script src="mqtt.min.js?v=84"></script>
+<script src="net.js?v=84"></script>
+<script src="sound.js?v=84"></script>
+<script src="pro-sound.js?v=84"></script>
+<script src="pro.js?v=84"></script>
+<script src="smugi.js?v=84"></script>
+<script src="desk.js?v=84"></script>
+<script src="rules.js?v=84"></script>
 <script>
 {
-const LINK=location.origin+location.pathname+'?v=82';   // adres tej strony, używany w QR i linku
+const LINK=location.origin+location.pathname+'?v=84';   // adres tej strony, używany w QR i linku
 const COL='ABCDEFGHIJK',SEATS=['a','b','c'];
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const store={get(k){try{return JSON.parse(localStorage.getItem('statki.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('statki.'+k,JSON.stringify(v))}catch{}}};
@@ -500,7 +500,7 @@ const localRef=s=>({update:async d=>{docs[s]={...docs[s],...d};store.set('solo5'
 const ref=s=>solo()?localRef(s):db.doc(`games/${code}/p/${s}`);
 const nameOf=s=>String(docs[s]&&docs[s].name||'Gracz '+(SEATS.indexOf(s)+1)).slice(0,14);
 const clear=()=>({shots:[],moves:[],skip:[],want:0}),timed=()=>!solo()&&!!now().tlim;
-const VER=82;   // numer paczki wpisuje github/build.py; gracze porównują go w poczekalni
+const VER=84;   // numer paczki wpisuje github/build.py; gracze porównują go w poczekalni
 let newer=()=>{};
 const fresh=(round=0)=>({...(VER&&{ver:VER}),dev,name:$('name').value.trim(),round,fleet:null,...clear(),again:0,quit:null});
 const places=d=>SEATS.slice(0,d&&d.size===2?2:3);   // ile osób wybrał gospodarz
@@ -584,16 +584,16 @@ function around(b){
 
 /* --- komputery --- */
 const botDoc=(round,n)=>({dev:'komputer',name:n?'Komputer '+n:'Komputer',round,fleet:n?null:randomFleet(10),shots:[],again:0,quit:null});
-const deal=(round,n)=>n===1?{a:fresh(round),b:botDoc(round)}:{a:{...fresh(round),deal:newDeal()},b:botDoc(round,1),c:botDoc(round,2)};   // n: ile komputerów
+const deal=(round,n,big)=>n===1?{a:{...fresh(round),...(big&&{deal:newDeal(['a','b'])})},b:{...botDoc(round),...(big&&{fleet:null})}}:{a:{...fresh(round),deal:newDeal()},b:botDoc(round,1),c:botDoc(round,2)};   // n: ile komputerów, big: z jednym na wspólnej planszy
 const bots=()=>docs.c?2:1,saved=()=>{const d=store.get('solo5');return d&&d.a&&d.b&&(!d.a.deal||d.a.deal.w)?d:null};
-function startSolo(n){
+function startSolo(n,big){
   db?.leave?.();   // trwające szukanie gry na telefony nie może potem przerwać partii z komputerem
   $('toast').hidden=true;if(unsub)unsub();unsub=null;code=BOT;seat='a';stale=false;draft=null;aim=-1;lastTurn=null;
-  docs=n?deal(rnd(6),n):saved()||deal(rnd(6),1);const b=battle();if(b&&b.winner!==-1)docs=deal(docs.a.round+1,bots());
+  docs=n?deal(rnd(6),n,big):saved()||deal(rnd(6),1);const b=battle();if(b&&b.winner!==-1)docs=deal(docs.a.round+1,bots(),dealt());
   docs.a.name=$('name').value.trim();store.set('solo5',docs);store.set('game',BOT);botTurn();render()
 }
 let botTimer;
-function newSolo(){clearTimeout(botTimer);draft=null;aim=-1;lastTurn=null;docs=deal(docs.a.round+1,bots());store.set('solo5',docs)}
+function newSolo(){clearTimeout(botTimer);draft=null;aim=-1;lastTurn=null;docs=deal(docs.a.round+1,bots(),dealt());store.set('solo5',docs)}
 function botTurn(){
   clearTimeout(botTimer);if(!solo())return;
   const b=battle();
@@ -704,7 +704,7 @@ const CLOSE=3;let firing=null;
 // Przełącznik obok przycisku ognia (na wspólnej planszy): armata albo okręty. To wybór tego telefonu, zapisany na następne partie.
 let fleetMode=!!store.get('okrety');const ships=()=>dealt()&&fleetMode;
 let guns=[];const anyGun=()=>{if(!guns.length){const last=anyGun.last;guns=[1,2,3,4].sort(()=>Math.random()-.5);if(guns.at(-1)===last)guns.reverse()}return anyGun.last=guns.pop()};   // karabin losowany przy każdym strzale, bez powtórki pod rząd; obraz i dźwięk mają ten sam rytm
-function showMode(){{const d=fleetMode&&document.body.classList.contains('long');if($('gun').classList.contains('down')!==d){$('barrel').style.transitionDuration='';$('gun').classList.toggle('down',d);if(d)Desk.change();else setTimeout(()=>Desk.change(),880)}}$('sw').setAttribute('aria-checked',fleetMode);$('sw').lastChild.textContent=fleetMode?'Okręty':'Armata'}
+function showMode(){{const d=fleetMode&&document.body.classList.contains('long');if($('gun').classList.contains('down')!==d){$('barrel').style.transitionDuration='';$('gun').classList.toggle('down',d);if(d)Desk.change();else{Desk.change();Desk.spin(950)}}}$('sw').setAttribute('aria-checked',fleetMode);$('sw').lastChild.textContent=fleetMode?'Okręty':'Armata'}
 $('sw').onclick=()=>{if(laying)return;fleetMode=!fleetMode;store.set('okrety',fleetMode);sfx().play('aim');showMode();if(aim>=0&&!fleetMode)turnGun(aim);render()};
 function gunner(b,i){let g=null;const me=myIdx(),x=i%BW,y=Math.floor(i/BW);
   fleetOf(seat).forEach((s,k)=>{if(!isSunk(b,me,k))for(const j of idx(s)){const a=Math.abs(j%BW-x),c=Math.abs(Math.floor(j/BW)-y),d=Math.max(a,c),h=a+c;if(!g||d<g.d||d===g.d&&h<g.h)g={s,from:j,to:i,d,h}}});   // odległość w polach, po skosie tak samo jak prosto
@@ -893,7 +893,8 @@ function render(){
   const m=docs[seat],ss=inGame(),me=myIdx();$('top').textContent=solo()?'Statki':`Gra ${code}`;
   if(!m)return;
   if(!ss.length)return lobby();
-  if(!solo()&&line(m.round+1)&&!line(m.round+1).start.includes(seat)){leave();return toast('Pozostali grają dalej bez Ciebie.')}
+  // kto wraca po kilku rewanżach pozostałych, nie znajdzie już składu swojej następnej rundy: poznaje to po numerze ich rundy
+  if(!solo()&&(line(m.round+1)?!line(m.round+1).start.includes(seat):SEATS.some(s=>docs[s]?.round>m.round+1))){leave();return toast('Pozostali grają dalej bez Ciebie.')}
   if(me<0){const t='Gra ruszyła bez Ciebie.';leave();return toast(t)}
   if(outdated()&&now().deal){leave();return toast('Ta partia zaczęła się na starszej planszy. Zacznij nową grę.')}
   const rows=ROWS(),mineF=fleetOf(seat);setRows(rows);document.body.classList.toggle('long',rows>10);showMode();
@@ -1054,9 +1055,9 @@ const found=async n=>await ahead('new',n)||create(n),visit=async c=>await ahead(
 const choose=(title,text,list)=>askBox('pick',title,text,[...list.map(([t,f])=>[t,()=>{askBox('',1);f()},true]),['Anuluj',()=>askBox('',1)]]);
 $('new').onclick=()=>db?choose('Na ile osób?','We dwoje wybierzecie planszę przed rozpoczęciem. Na trzy osoby plansza ma 11 na 21, a statki rozstawia gra.',[['2 osoby',()=>act(()=>found(2))],['3 osoby',()=>act(()=>found(3))]]):act(create);
 $('solo').onclick=()=>{
-  const d=saved(),open=d&&(d.c||goodFleet(d.a.fleet,10));
+  const d=saved(),open=d&&(d.c||d.a.deal||goodFleet(d.a.fleet,10));
   let going=false;if(open){const k=code,o=docs;code=BOT;docs=d;seat='a';going=battle()?.winner===-1;code=k;docs=o;seat=''}
-  choose('Z iloma komputerami?',(going?'Masz też niedokończoną partię. ':'')+'Z dwoma plansza ma 11 na 21, a statki rozstawia gra.',[...(going?[['Wróć do zaczętej partii',()=>startSolo()]]:[]),['Z jednym',()=>startSolo(1)],['Z dwoma',()=>startSolo(2)]])
+  choose('Z iloma komputerami?',(going?'Masz też niedokończoną partię. ':'')+'Z jednym wybierzesz planszę. Z dwoma plansza ma 11 na 21, a statki rozstawia gra.',[...(going?[['Wróć do zaczętej partii',()=>startSolo()]]:[]),['Z jednym',()=>choose('Na jakiej planszy?','10 na 10: każdy ma swoją planszę, a statki ustawiasz sam. 11 na 21: obie floty stoją na jednej planszy, a rozstawia je gra.',[['10 na 10, każdy ma swoją',()=>startSolo(1)],['11 na 21, wspólna',()=>startSolo(1,true)]])],['Z dwoma',()=>startSolo(2)]])
 };
 const join=()=>{const c=$('code').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return toast('Kod gry ma cztery litery.');
   if(document.body.classList.contains('guest')){if(!$('name').value.trim()){$('name').focus();return toast('Wpisz swoje imię.')}$('name').blur()}
@@ -1120,14 +1121,14 @@ window.naZalega=()=>{showNew();fit()};
 $('nowa').lastChild.onclick=async()=>{if(fetching)return;fetching=true;showNew();sessionStorage.removeItem('statki.nowa');const ok=await nowsza(()=>later('look'),window.zalega,25000);if(ok)return;fetching=false;showNew();toast('Nadal się nie udało. Sprawdź internet i spróbuj za chwilę. Możesz też grać w tej wersji.')};
 let heard=0;newer=v=>{if(window.zalega||heard===v)return;heard=v;nowsza(()=>idle()&&!busy&&later('look'),v)};
 // pierwsze otwarcie po każdej aktualizacji: jedno zdanie z numerem; kto gra pierwszy raz w życiu, nic nie widzi
-{const had=store.get('wersja')||(store.get('name')?1:0);store.set('wersja',82);if(had&&had<82)setTimeout(()=>{if($('toast').hidden)toast('Masz nową wersję gry: 2701020142.')},400)}
+{const had=store.get('wersja')||(store.get('name')?1:0);store.set('wersja',84);if(had&&had<84)setTimeout(()=>{if($('toast').hidden)toast('Masz nową wersję gry: 2701020904.')},400)}
 version(pro);$('code').value=fromHash();fromLink(fromHash());if(!fromHash()&&store.get('game')===BOT)startSolo();render();
 (async()=>{
   const w=setTimeout(()=>toast('Łączenie z grą trwa dłużej niż zwykle…'),10000);
   await getDb();clearTimeout(w);db?.onStatus(s=>{if(s.online!==net.online||s.away.join()!==net.away.join())netSince=Date.now();net=s;drawLink();drawServers()});
   db?.onTry((n,c,on)=>{if($('toast')){toast(n===1?`Szukam gry ${c}…`:on?'Jeszcze chwilę, szukam dalej…':'Łączę się z serwerem gry, jeszcze chwilę…');clearTimeout(tt)}});
   if(!db)return solo()||toast('Ta przeglądarka nie pozwala połączyć telefonów. Możesz zagrać z komputerem.');
-  const q=unfinished();if(q){if(q.what==='start')toast('Masz nową wersję gry: 2701020142. Naciśnij „Rozpocznij grę” jeszcze raz.');
+  const q=unfinished();if(q){if(q.what==='start')toast('Masz nową wersję gry: 2701020904. Naciśnij „Rozpocznij grę” jeszcze raz.');
     if(!code&&q.what==='new')return act(()=>create(q.arg));if(!code&&q.what==='join'){$('code').value=q.arg;return act(()=>enter(q.arg))}}
   const c=fromHash()||!store.get('left')&&store.get('game');if(c&&c!==BOT&&!code)act(()=>enter(c,true))
 })();

@@ -2,9 +2,9 @@
 // dokłada odbicia od lecących pocisków i wybuchów. Bez WebGL pulpit po prostu świeci mniej.
 const Desk = (() => {
   const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', FS = `precision highp float;
-uniform vec2 res,size;uniform float dpr,sy;uniform sampler2D N;uniform sampler2D T;uniform vec4 G;uniform vec4 L[8];uniform vec3 K[8];
+uniform vec2 res,size;uniform float dpr,sy;uniform sampler2D N;uniform sampler2D T;uniform vec4 G;uniform vec2 V;uniform vec4 L[8];uniform vec3 K[8];
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-vec4 gun(vec2 w){vec2 d=w-G.xy,u=(vec2(d.x*G.z+d.y*G.w,d.y*G.z-d.x*G.w)+vec2(39.,53.))/106.;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec4(0.);return texture2D(T,u);}
+vec4 gun(vec2 w){vec2 d=w-G.xy,u=(vec2(d.x*G.z+d.y*G.w,d.y*G.z-d.x*G.w)/V.x+vec2(39.,53.))/106.;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec4(0.);return texture2D(T,u);}
 float shade(vec2 q,float z,vec3 l){vec2 d=l.xy-q;float r=length(d),k=(l.z-z)/r,o=0.,j=.8+.4*h(q*3.7);d/=r;for(int i=1;i<14;i++){float s=float(i)*(1.2+float(i)*.16)*j;if(s>r)break;vec4 t=gun(q+d*s);o=max(o,smoothstep(0.,2.5,t.z*t.a*25.5-z-k*s-.8));}return 1.-.88*o;}
 void main(){vec2 p=vec2(gl_FragCoord.x/dpr,res.y-gl_FragCoord.y/dpr),q=vec2(p.x,p.y+sy);vec4 t=texture2D(N,q/size);vec2 n=(t.xy-.50196)*3.2;
 bool near=G.z*G.z+G.w*G.w>.5&&distance(q,G.xy)<125.;vec4 u=near?gun(q):vec4(0.);float body=u.a,z=0.;if(body>.5){n=(u.xy-.50196)*3.23;n=vec2(n.x*G.z-n.y*G.w,n.x*G.w+n.y*G.z);z=u.z*25.5;t.z=.5;}
@@ -16,7 +16,7 @@ for(int i=0;i<8;i++){if(L[i].w<=0.)continue;vec3 d=vec3(L[i].xy-q,L[i].z-z);floa
 vec3 b=normalize(vec3(n,1.));float f=max(dot(b,l),0.);vec3 m=normalize(l+vec3(0.,0.,1.));vec2 e=m.xy/m.z-n;e.x+=(s-.5)*.12*metal;
 float g=exp(-(e.x*e.x/.02+e.y*e.y/.16)),w=exp(-dot(e,e)/.012);
 c+=K[i]*a*mix(mix(body>.5?.34*f+.5*exp(-dot(e,e)/.05)+.12*exp(-dot(e,e)/.3):.13*f+.6*w+.20*exp(-dot(e,e)/.12)+length(n)*.75*f,(.16*f+1.0*g*(.45+.9*s))+length(n)*.9*f,metal),.05*f+.5*w,glass);}
-c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
+if(near&&(body>.5||distance(q,G.xy)<39.))c*=V.y;c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
   let cv, gl, U = {}, tex, on = false, dirty = true, raf = 0, until = 0, barrel, mount, spot = null, size = [1, 1], lights = [], sig = '', dark = false, lamp = 1;
   function start() {
     cv = document.createElement('canvas'); cv.id = 'light'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv);
@@ -24,7 +24,7 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
     const P = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(P, o); }
     gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { gl = null; return; }
     gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(P, 'a'), 2, gl.FLOAT, false, 0, 0);
-    for (const k of ['res', 'size', 'dpr', 'sy', 'L', 'K', 'T', 'G']) U[k] = gl.getUniformLocation(P, k); tex = gl.createTexture();
+    for (const k of ['res', 'size', 'dpr', 'sy', 'L', 'K', 'T', 'G', 'V']) U[k] = gl.getUniformLocation(P, k); tex = gl.createTexture();
     if (barrel) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); const n = barrel.querySelector('canvas'); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n.width, n.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, n.relief); clampTex(); gl.uniform1i(U.T, 1); gl.activeTexture(gl.TEXTURE0); }
     cv.addEventListener('webglcontextlost', () => { gl = null; });
   }
@@ -66,7 +66,8 @@ c=c/(1.+.35*c);gl_FragColor=vec4(c*mix(1.,.8,glass),0.);}`;
     // stałe światło: lampa nad pulpitem z lewej u góry
     const L = [W * .3, -70, 230, 1.5], K = (dark ? [.022, .014, .012] : [.4, .44, .47]).map(v => v * lamp), y0 = scrollY;
     for (const q of lights) { const s = q.at(now); if (s && L.length < 32) { L.push(s[0], s[1] + y0, s[2], s[3]); K.push(...q.c.map(v => v * (dark ? 2.3 : 1))); } } while (L.length < 32) { L.push(0, 0, 1, 0); K.push(0, 0, 0); }
-    const m = spot && new DOMMatrix(getComputedStyle(barrel).transform); if (m) gl.uniform4f(U.G, spot[0] + m.e, spot[1] + m.f, m.a, m.b); else gl.uniform4f(U.G, 0, 0, 0, 0);
+    const cs = spot && getComputedStyle(barrel), m = cs && new DOMMatrix(cs.transform); gl.uniform2f(U.V, cs && parseFloat(cs.scale) || 1, cs ? +cs.opacity : 1);   // wieża wyjeżdża spod pokładu: światło rośnie i jaśnieje razem z nią
+    if (m) gl.uniform4f(U.G, spot[0] + m.e, spot[1] + m.f, m.a, m.b); else gl.uniform4f(U.G, 0, 0, 0, 0);
     gl.uniform2f(U.res, W, H); gl.uniform2f(U.size, size[0], size[1]); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.sy, y0); gl.uniform4fv(U.L, L); gl.uniform3fv(U.K, K); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function tick(now) { raf = 0; if (!on || !gl) return; if (dirty) relief(); lights = lights.filter(q => now < q.end); const busy = lights.length || now < until, quick = long() && (busy || moved); if (!quick || now - drawn > 30) { draw(now, quick); drawn = now; } if (quick) { clearTimeout(rest); rest = setTimeout(() => { moved = false; wake(); }, 160); } dirty = false; if (busy) raf = requestAnimationFrame(tick); }
