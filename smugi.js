@@ -13,13 +13,13 @@ const Smugi = (() => {
       fire: soft([[0, '#fffbe0'], [.35, '#ffe14a'], [.62, 'rgba(255,120,20,.95)'], [.82, 'rgba(214,30,16,.6)'], [1, 'rgba(214,30,16,0)']]),
       wash: soft([[0, 'rgba(255,150,60,.5)'], [.3, 'rgba(255,120,40,.26)'], [.65, 'rgba(255,90,24,.08)'], [1, 'rgba(255,80,20,0)']]),
       smoke: soft([[0, 'rgba(70,66,64,.55)'], [.6, 'rgba(60,58,58,.22)'], [1, 'rgba(50,50,50,0)']]) };
-    const { from, to, u, ms } = o, P = GUNS[o.size], W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas'), g = cv.getContext('2d'), t0 = performance.now(), gap = (ms - TRIP) / (P.n - 1), w = P.w * Math.max(1, u / 26);
+    const { from, to, u, ms } = o, P = GUNS[o.size], W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas'), g = cv.getContext('2d'), t0 = performance.now(), gap = (ms - TRIP) / (P.n - 1), w = P.w * Math.max(1, u / 26) * (o.fine ? .36 / P.w ** .5 : 1), F = o.fine ? .55 : 1, LONG = o.fine ? .26 : .85, side = o.fine ? o.gap : u * .13;   // fine: cienkie, krótkie smugi w skali okrętu, z rozstawem jego luf
     cv.width = W * d; cv.height = H * d; cv.style.cssText = `width:${W}px;height:${H}px`; o.host.append(cv);
     const HOT = o.piece ? 85 : 130;   // na widocznym okręcie rozbłyski są mniejsze i krótsze, żeby go nie zasłaniały
     const a0 = Math.atan2(to.y - from.y, to.x - from.x), shots = [], bits = [], puffs = [];
     for (let k = 0; k < P.n; k++) {
       const b = k * gap, end = k === P.n - 1, j = end ? 0 : u * .34, x = to.x + rnd(-j, j), y = to.y + rnd(-j, j), heat = .55 + .45 * k / (P.n - 1), h = b + TRIP;
-      shots.push({ b, x, y, h, heat, a: Math.atan2(y - from.y, x - from.x), ox: -Math.sin(a0) * u * .13 * (k % 2 ? 1 : -1), oy: Math.cos(a0) * u * .13 * (k % 2 ? 1 : -1) });
+      shots.push({ b, x, y, h, heat, a: Math.atan2(y - from.y, x - from.x), ox: -Math.sin(a0) * side * (k % 2 ? 1 : -1), oy: Math.cos(a0) * side * (k % 2 ? 1 : -1) });
       if (!o.hit) bits.push({ b: h, x, y, vx: Math.cos(a0) * u * 20 + rnd(-1, 1) * u, vy: Math.sin(a0) * u * 20 + rnd(-1, 1) * u, l: rnd(110, 190), len: .05, w: w * 1.6, c: 1 });   // pudło: smuga mija cel i gaśnie, bez śladu na wodzie
       if (o.hit) for (let i = 0; i < 2; i++) if (!end && Math.random() < .7) { const a = a0 + rnd(-.95, .95), v = rnd(8, 17) * u; bits.push({ b: h, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: rnd(260, 560), len: rnd(.06, .1), w: w * 1.5, c: 1 }); }   // rykoszet: smuga odbija się i gaśnie w locie
       if (o.hit) for (let i = 0; i < 9; i++) { const a = rnd(0, 6.28), v = rnd(2, 7) * u; bits.push({ b: h, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: rnd(110, 300), len: .02, w: w * .7, c: o.hit, g: 9 * u }); }
@@ -50,9 +50,9 @@ const Smugi = (() => {
       }
       for (const s of shots) {
         let t = n - s.b; if (t < 0) continue;
-        if (t < 62) { const q = 1 - t / 62; dot(art.halo, from.x, from.y, 50 * w * (.7 + .3 * q), q); dot(art.core, from.x + Math.cos(s.a) * 6 * w, from.y + Math.sin(s.a) * 6 * w, 15 * w, o.paper ? 0 : q); if (o.paper) dot(art.fire, from.x + Math.cos(s.a) * 6 * w, from.y + Math.sin(s.a) * 6 * w, 22 * w, 1.4 * q); line(from.x, from.y, from.x + Math.cos(s.a) * 20 * w * q, from.y + Math.sin(s.a) * 20 * w * q, 5 * w, o.paper ? '#ff8a1e' : '#ffe9a8', q); }
-        if (t < TRIP + 110) { const q = t / TRIP, e = Math.min(1, q), tail = Math.max(0, Math.min(1, q) - .85), at = v => [from.x + s.ox + (s.x - from.x - s.ox) * v, from.y + s.oy + (s.y - from.y - s.oy) * v]; if (tail < 1) streak(...at(tail), ...at(e), w, q > 1 ? .8 * (1 - (t - TRIP) / 110) : 1); }
-        t = n - s.h; if (o.hit && t > 0 && t < HOT) { const q = 1 - t / HOT, k = (1 + s.heat) * (o.piece ? .5 : 1); dot(art.halo, s.x, s.y, u * 1.7 * k * P.w ** .5 * (1.15 - .3 * q), q); dot(o.paper ? art.fire : art.core, s.x, s.y, u * (o.paper ? .95 : .8) * k * P.w ** .5, o.paper ? 1.6 * q : q);
+        if (t < 62) { const q = 1 - t / 62; const fx = from.x + (o.fine ? s.ox : 0), fy = from.y + (o.fine ? s.oy : 0); dot(art.halo, fx, fy, 50 * w * (.7 + .3 * q), q); dot(art.core, fx + Math.cos(s.a) * 6 * w, fy + Math.sin(s.a) * 6 * w, 15 * w, o.paper ? 0 : q); if (o.paper) dot(art.fire, from.x + Math.cos(s.a) * 6 * w, from.y + Math.sin(s.a) * 6 * w, 22 * w, 1.4 * q); line(fx, fy, fx + Math.cos(s.a) * 20 * w * q, fy + Math.sin(s.a) * 20 * w * q, 5 * w, o.paper ? '#ff8a1e' : '#ffe9a8', q); }
+        if (t < TRIP + 110) { const q = t / TRIP, e = Math.min(1, q), tail = Math.max(0, Math.min(1, q) - LONG), at = v => [from.x + s.ox + (s.x - from.x - s.ox) * v, from.y + s.oy + (s.y - from.y - s.oy) * v]; if (tail < 1) streak(...at(tail), ...at(e), w, q > 1 ? .8 * (1 - (t - TRIP) / 110) : 1); }
+        t = n - s.h; if (o.hit && t > 0 && t < HOT) { const q = 1 - t / HOT, k = (1 + s.heat) * (o.piece ? .5 : 1) * F; dot(art.halo, s.x, s.y, u * 1.7 * k * P.w ** .5 * (1.15 - .3 * q), q); dot(o.paper ? art.fire : art.core, s.x, s.y, u * (o.paper ? .95 : .8) * k * P.w ** .5, o.paper ? 1.6 * q : q);
           for (let i = 0; i < 4; i++) { const a = s.a + i * 1.57 + s.heat * 3, l = u * .75 * k * q; line(s.x - Math.cos(a) * l * .2, s.y - Math.sin(a) * l * .2, s.x + Math.cos(a) * l, s.y + Math.sin(a) * l, (o.paper ? 2.2 : 1.6) * w, o.paper ? '#d6241a' : '#ffe3a0', o.paper ? 1.5 * q : q); } }
       }
       for (const b of bits) { const t = (n - b.b) / 1000; if (t < 0 || t * 1000 > b.l) continue; const q = 1 - t * 1000 / b.l, X = b.x + b.vx * t, Y = b.y + b.vy * t + (b.g || 0) * t * t, s = Math.max(0, t - b.len), x = b.x + b.vx * s, y = b.y + b.vy * s + (b.g || 0) * s * s;
@@ -60,7 +60,7 @@ const Smugi = (() => {
       g.globalAlpha = 1; requestAnimationFrame(frame);
     }
     frame();
-    if (o.flash) shots.forEach(s => { o.flash(from.x, from.y, 2.2 * P.w, s.b); if (o.hit) o.flash(s.x, s.y, 2.6 * s.heat * P.w, s.h); });
+    if (o.flash) shots.forEach(s => { o.flash(from.x, from.y, 2.2 * P.w * F, s.b); if (o.hit) o.flash(s.x, s.y, 2.6 * s.heat * P.w * F, s.h); });
   }
   return { burst, GUNS, TRIP };
 })();

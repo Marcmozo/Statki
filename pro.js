@@ -25,40 +25,49 @@ const Pro = (() => {
       bar(x1, y1, x2, y2, w, z, al = .5) { each(Math.min(x1, x2) - w, Math.min(y1, y2) - w, Math.max(x1, x2) + w, Math.max(y1, y2) + w, (i, X, Y) => { const dx = x2 - x1, dy = y2 - y1, t = clamp(((X - x1) * dx + (Y - y1) * dy) / (dx * dx + dy * dy)), d = Math.hypot(X - x1 - t * dx, Y - y1 - t * dy); if (d < w) up(i, z + (w - d) * .8, al); }); },
       line(x1, y1, x2, y2, w, al, dash) { each(Math.min(x1, x2) - w, Math.min(y1, y2) - w, Math.max(x1, x2) + w, Math.max(y1, y2) + w, (i, X, Y) => { const dx = x2 - x1, dy = y2 - y1, t = clamp(((X - x1) * dx + (Y - y1) * dy) / (dx * dx + dy * dy)); if (Math.hypot(X - x1 - t * dx, Y - y1 - t * dy) < w && (!dash || (t * dash) % 1 < .55)) a[i] = al; }); },
       ring(x, y, r, w, al) { each(x - r - w, y - r - w, x + r + w, y + r + w, (i, X, Y) => { if (Math.abs(Math.hypot(X - x, Y - y) - r) < w) a[i] = al; }); },
+      // wyrzutnia rakiet z góry: skrzynia z czterema rurami na obrotowej podstawie
+      launcher(x, y, s, z, dir = 1) { const w = s * .78, k = s * .56, e = x + w * dir; M.cyl(x, y, s * .6, z * .75, .42); M.box(x - w, y - k, 2 * w, 2 * k, z, .74); for (const o of [-.5, 0, .5]) M.line(x - w * .85, y + o * k, x + w * .85, y + o * k, .006, .22); M.line(e - .012 * dir, y - k, e - .012 * dir, y + k, .014, .12); M.line(x - w * .45 * dir, y - k, x - w * .45 * dir, y + k, .005, .3); },
+      arms(skip) { MOUNTS[n].forEach((q, i) => { if (i !== skip) M[q.kind](q.x, q.y, q.s, q.z, q.dir, q.guns); }); },
       turret(x, y, s, z, dir = 1, guns = 2) { M.cyl(x, y, s * .62, z * .8, .5); M.poly([[x - s * .55 * dir, y - s * .42], [x + s * .3 * dir, y - s * .5], [x + s * .62 * dir, y - s * .26], [x + s * .62 * dir, y + s * .26], [x + s * .3 * dir, y + s * .5], [x - s * .55 * dir, y + s * .42]], z, .7); for (let g = 0; g < guns; g++) { const o = (g - (guns - 1) / 2) * s * .38; M.bar(x + s * .5 * dir, y + o, x + s * 1.75 * dir, y + o, s * .085, z * .86, .46); } }
     };
     return M;
   }
   // obrys kadłuba: rufa z lewej, ostry dziób z prawej
   const outline = (n, b, stern, bow) => { const P = [], k = 14, y = .5, xs = .07, xe = n - .05; for (let i = 0; i <= k; i++) { const t = i / k; P.push([xe - bow * (1 - t), y - b * (1 - t ** 2.3)]); } const top = [[xs, y - b * stern], [xs + .22, y - b * .96], ...P]; return [...top, ...top.slice(0, -1).reverse().map(([X, Y]) => [X, 1 - Y])]; };
+  // Uzbrojenie każdego okrętu: działka i wyrzutnie z przodu i z tyłu. Przy strzale obraca się to, które stoi najbliżej celu.
+  const MOUNTS = {
+    4: [{ kind: 'turret', x: 3.56, y: .56, s: .11, z: .2, dir: 1, guns: 2 }, { kind: 'turret', x: .31, y: .69, s: .11, z: .2, dir: -1, guns: 2 }, { kind: 'launcher', x: 3.14, y: .385, s: .1, z: .22, dir: 1 }, { kind: 'launcher', x: .64, y: .76, s: .1, z: .22, dir: -1 }],
+    3: [{ kind: 'turret', x: 2.18, y: .5, s: .17, z: .19, dir: 1, guns: 3 }, { kind: 'turret', x: .5, y: .5, s: .17, z: .19, dir: -1, guns: 3 }, { kind: 'launcher', x: 1.85, y: .5, s: .13, z: .24, dir: 1 }, { kind: 'launcher', x: .92, y: .5, s: .12, z: .28, dir: -1 }],
+    2: [{ kind: 'turret', x: 1.48, y: .5, s: .15, z: .18, dir: 1, guns: 1 }, { kind: 'turret', x: .545, y: .5, s: .1, z: .16, dir: -1, guns: 2 }, { kind: 'launcher', x: 1.3, y: .5, s: .105, z: .18, dir: 1 }],
+    1: [{ kind: 'turret', x: .68, y: .5, s: .08, z: .12, dir: 1, guns: 1 }, { kind: 'launcher', x: .18, y: .5, s: .08, z: .13, dir: -1 }]
+  };
   const SHIPS = {
-    4() {   // lotniskowiec
+    4(skip) {   // lotniskowiec
       const M = model(4); M.hull([[.06, .27], [.06, .78], [.5, .86], [2.7, .86], [3.05, .74], [3.62, .7], [3.94, .58], [3.94, .4], [3.1, .3], [2.5, .12], [1, .1], [.7, .2]], .13, .4);
       M.line(.14, .56, 2.72, .2, .009, .95); M.line(.14, .36, 2.2, .13, .009, .9); M.line(.16, .46, 2.55, .165, .008, .85, 13);
       M.line(2.5, .5, 3.84, .44, .008, .85); M.line(2.5, .64, 3.7, .6, .008, .85); for (const x of [.55, .72, .89]) M.line(x, .28, x + .05, .52, .005, .16);
       for (const [x, y, w] of [[1.12, .74, .3], [2.3, .74, .3], [2.72, .72, .24]]) { M.line(x, y, x + w, y, .005, .2); M.line(x, y, x, y + .1, .005, .2); M.line(x + w, y, x + w, y + .1, .005, .2); }
       M.box(1.6, .71, .56, .12, .24, .66); M.box(1.7, .725, .34, .09, .33, .72); M.box(1.78, .735, .14, .07, .4, .6); M.cyl(1.99, .77, .035, .44, .8); M.bar(1.72, .77, 1.6, .77, .012, .3, .5); M.cyl(1.85, .77, .014, .52, .85);
       const jet = (x, y, r) => { const c = Math.cos(r), s = Math.sin(r), q = P => P.map(([X, Y]) => [x + X * c - Y * s, y + X * s + Y * c]); M.poly(q([[.085, 0], [.02, .014], [-.01, .06], [-.035, .06], [-.03, .016], [-.055, .03], [-.07, .03], [-.06, 0], [-.07, -.03], [-.055, -.03], [-.03, -.016], [-.035, -.06], [-.01, -.06], [.02, -.014]]), .165, .82); };
-      jet(1.2, .67, -.9); jet(1.36, .68, -.9); jet(1.5, .64, -.9); jet(2.36, .67, -.7); jet(2.55, .57, -.05); jet(2.9, .63, -.04); jet(.3, .7, -.4); jet(.46, .73, -.4); jet(1.6, .27, -.15); jet(3.2, .47, -.04);
-      return M;
+      jet(1.2, .67, -.9); jet(1.36, .68, -.9); jet(1.5, .64, -.9); jet(2.36, .67, -.7); jet(2.55, .57, -.05); jet(2.9, .63, -.04); jet(1.6, .27, -.15);
+      M.arms(skip); return M;
     },
-    3() {   // krążownik
+    3(skip) {   // krążownik
       const M = model(3); M.hull(outline(3, .27, .72, 1.25), .1, .46);
-      M.turret(2.18, .5, .17, .19, 1, 3); M.turret(1.86, .5, .17, .25, 1, 3); M.turret(.5, .5, .17, .19, -1, 3);
       M.box(.78, .34, .92, .32, .17, .62); M.box(1.32, .37, .34, .26, .28, .7); M.box(1.42, .4, .2, .2, .37, .74); M.cyl(1.5, .5, .055, .46, .8); M.bar(1.5, .36, 1.5, .64, .012, .42, .7);
-      for (const x of [1.18, .95]) { M.cyl(x, .5, .085, .33, .6); M.cyl(x, .5, .055, .331, .12); } M.box(1.04, .41, .06, .18, .26, .56);
+      for (const x of [1.18]) { M.cyl(x, .5, .085, .33, .6); M.cyl(x, .5, .055, .331, .12); } M.box(1.04, .41, .06, .18, .26, .56);
       for (const [x, s] of [[1.25, -1], [1.02, -1], [.84, -1], [1.25, 1], [1.02, 1], [.84, 1]]) { M.cyl(x, .5 + s * .2, .036, .17, .72); M.bar(x, .5 + s * .2, x + .05, .5 + s * .265, .008, .16, .45); }
-      M.line(2.5, .44, 2.75, .49, .006, .25); M.line(2.5, .56, 2.75, .51, .006, .25); M.cyl(2.5, .5, .022, .14, .6); M.ring(.2, .5, .085, .008, .85); return M;
+      M.line(2.5, .44, 2.75, .49, .006, .25); M.line(2.5, .56, 2.75, .51, .006, .25); M.cyl(2.5, .5, .022, .14, .6); M.ring(.2, .5, .085, .008, .85); M.arms(skip); return M;
     },
-    2() {   // niszczyciel
+    2(skip) {   // niszczyciel
       const M = model(2); M.hull(outline(2, .235, .78, .95), .09, .46);
-      M.turret(1.47, .5, .15, .18, 1, 1); M.box(.62, .35, .62, .3, .16, .62); M.box(.98, .37, .24, .26, .27, .7); M.box(1.03, .4, .13, .2, .34, .74); M.cyl(1.0, .5, .04, .42, .82); M.bar(1.0, .4, 1.0, .6, .01, .38, .7);
-      M.box(.72, .42, .14, .16, .28, .58); M.box(.745, .445, .09, .11, .281, .12); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) M.box(1.25 + i * .035, .45 + j * .055, .027, .043, .125, .3);
-      M.cyl(.9, .33, .03, .2, .7); M.cyl(.9, .67, .03, .2, .7); M.ring(.34, .5, .12, .009, .9); M.line(.31, .45, .31, .55, .008, .9); M.line(.37, .45, .37, .55, .008, .9); M.line(.31, .5, .37, .5, .008, .9); return M;
+      M.box(.62, .35, .62, .3, .16, .62); M.box(.98, .37, .24, .26, .27, .7); M.box(1.03, .4, .13, .2, .34, .74); M.cyl(1.0, .5, .04, .42, .82); M.bar(1.0, .4, 1.0, .6, .01, .38, .7);
+      M.box(.72, .42, .14, .16, .28, .58); M.box(.745, .445, .09, .11, .281, .12);
+      M.cyl(.9, .33, .03, .2, .7); M.cyl(.9, .67, .03, .2, .7); M.ring(.25, .5, .1, .009, .9); M.line(.225, .46, .225, .54, .007, .9); M.line(.275, .46, .275, .54, .007, .9); M.line(.225, .5, .275, .5, .007, .9); M.arms(skip); return M;
     },
-    1() {   // kuter patrolowy
+    1(skip) {   // kuter patrolowy
       const M = model(1); M.hull(outline(1, .19, .85, .55), .075, .48); M.box(.26, .38, .3, .24, .15, .68); M.box(.36, .4, .15, .2, .21, .74); M.box(.47, .41, .03, .18, .2, .18); M.cyl(.33, .5, .03, .28, .8); M.bar(.33, .43, .33, .57, .009, .26, .7);
-      M.turret(.68, .5, .08, .12, 1, 1); M.box(.12, .42, .08, .16, .1, .36); return M;
+      M.arms(skip); return M;
     }
   };
   // światło z lewej u góry, cienie rzucane na pokład
@@ -83,10 +92,20 @@ const Pro = (() => {
     map: v => tone(v * 158 + 4, v * 240 + 8, v * 186 + 6)
   };
   const models = {}, sprites = {};
-  const sprite = (n, v, mode) => sprites[n + (v ? 'v' : 'h') + mode] ??= mode === 'own' && red ? contour(models[n] ??= SHIPS[n](), v) : bake(models[n] ??= SHIPS[n](), v, RAMP[mode]);
+  // skip: numer działka, którego brakuje na rysunku, bo akurat się obraca i rysuje je arm()
+  const sprite = (n, v, mode, skip = -1) => sprites[n + (v ? 'v' : 'h') + skip + mode] ??= mode === 'own' && red ? contour(models[n + '/' + skip] ??= SHIPS[n](skip), v) : bake(models[n + '/' + skip] ??= SHIPS[n](skip), v, RAMP[mode]);
+  // samo działko albo wyrzutnia, obrócone o a (co 5 stopni); światło pada zawsze z tej samej strony, tak jak na okręt
+  function arm(q, a) {
+    const k = Math.round(a / 6.2832 * 72 + 72) % 72, t = k / 72 * 6.2832; return sprites['arm' + q.kind + q.s + q.guns + k] ??= (() => {
+      const A = models['arm' + q.kind + q.s + q.guns] ??= (() => { const M = model(1); M[q.kind](.5, .5, q.s, q.z, 1, q.guns); return M; })(), B = model(1), c = Math.cos(t), s = Math.sin(t);
+      for (let y = 0; y < U; y++) for (let x = 0; x < U; x++) { const X = x + .5 - U / 2, Y = y + .5 - U / 2, u = Math.floor(X * c + Y * s + U / 2), v = Math.floor(Y * c - X * s + U / 2); if (u < 0 || v < 0 || u >= U || v >= U) continue; const i = y * U + x, j = v * U + u; B.h[i] = A.h[j]; B.a[i] = A.a[j]; B.m[i] = A.h[j] > 0 ? 1 : 0; }
+      return bake(B, 0, red ? RUBY : RAMP.own);
+    })();
+  }
+  const RUBY = v => { const l = Math.pow(v, .95); return [l * 205, 3 + l * 70, 2 + l * 46]; };   // własny okręt na czerwonym radarze
   // Na czerwonym radarze własny statek jest czerwony jak pozostałe, a delikatnie wyróżnia go ciągła, czerwona obwódka wzdłuż burty.
   function contour(M, vert) {
-    const c = bake(M, vert, v => { const l = Math.pow(v, .95); return [l * 205, 3 + l * 70, 2 + l * 46]; }), P = Math.round(c.pad * U), w = c.width - 2 * P, h = c.height - 2 * P, t = mk(w, h), im = t.getContext('2d').createImageData(w, h);
+    const c = bake(M, vert, RUBY), P = Math.round(c.pad * U), w = c.width - 2 * P, h = c.height - 2 * P, t = mk(w, h), im = t.getContext('2d').createImageData(w, h);
     for (let y = 0; y < M.H; y++) for (let x = 0; x < M.W; x++) if (M.m[y * M.W + x]) im.data.set([255, 92, 66, 255 * M.m[y * M.W + x]], ((vert ? x * w + (w - 1 - y) : y * w + x)) * 4);
     t.getContext('2d').putImageData(im, 0, 0); const o = mk(c.width, c.height), g = o.getContext('2d'), ring = r => { for (let k = 0; k < 32; k++) g.drawImage(t, P + Math.cos(k / 5.093) * r, P + Math.sin(k / 5.093) * r); };
     ring(10); g.globalCompositeOperation = 'destination-out'; ring(5.5); g.drawImage(t, P, P); c.getContext('2d').drawImage(o, 0, 0); return c;
@@ -229,13 +248,27 @@ const Pro = (() => {
   }
   // części obrotu od czoła wiązki: miękkie narastanie, pełna jasność statków, zgaśnięcie
   const RISE = .09, HOLD = .41, FADE = 330 / 360, rise = d => ease(Math.min(1, d / RISE));
+  const spotOn = (s, q) => s.v ? { x: s.x + 1 - q.y, y: s.y + q.x } : { x: s.x + q.x, y: s.y + q.y };
   class Scope {
     // edge: margines z lewej i z góry na litery i cyfry; span: oba marginesy razem
     constructor(cv, kind, cols = 10, rows = 10, edge = .9, span = .95) { this.m = edge; this.z = span; this.cv = cv; this.g = cv.getContext('2d'); this.kind = kind; this.cols = cols; this.rows = rows; this.d = { ships: [], marks: {}, dead: new Set() }; this.fx = []; this.dirty = true; this.last = 0; scopes.push(this); }
     set(d) { this.d = d; this.dirty = true; }
+    // Działko okrętu s obraca się ku polu (x, y) przez ms. Zwraca, skąd wyleci pocisk: wylot, kąt i rozstaw luf, wszystko w kratkach.
+    take(s, k, x, y, ms) {
+      const q = MOUNTS[s.n][k], p = spotOn(s, q), a = Math.atan2(y - p.y, x - p.x), l = q.s * (q.kind === 'turret' ? 1.75 : .8), rest = (s.v ? 1.5708 : 0) + (q.dir < 0 ? 3.1416 : 0), now = performance.now();
+      if (!(this.gun && this.gun.s.x === s.x && this.gun.s.y === s.y && this.gun.k === k && this.gun.a === a && !this.gun.back)) this.gun = { s, k, q, p, a, rest, d: Math.atan2(Math.sin(a - rest), Math.cos(a - rest)), t: now, ms: Math.max(1, ms), end: now + 6000, kicks: [] };
+      this.dirty = true; return { x: p.x + Math.cos(a) * l, y: p.y + Math.sin(a) * l, a, gap: q.kind === 'turret' && q.guns > 1 ? q.s * .38 * (q.guns - 1) / 2 : 0, s: q.s };
+    }
+    kick(n, gap) { const t = performance.now(); if (this.gun) this.gun.kicks = Array.from({ length: n }, (_, i) => t + i * gap); }
+    rest() { const q = this.gun; if (q && !q.back) { q.back = q.end = performance.now() + 250; q.end += 450; } }
+    turn(now) {   // działko wysuwa się z cienia, gdy się obraca, a po strzale wraca na swoje miejsce
+      const q = this.gun; if (!q) return; if (now > q.end) { this.gun = null; this.dirty = true; return; }
+      let e = ease(clamp((now - q.t) / q.ms)); if (q.back) e *= 1 - ease(clamp((now - q.back) / 450)); let j = 0; for (const t of q.kicks) if (now >= t && now < t + 90) j = 1 - (now - t) / 90;
+      const a = q.rest + q.d * e, im = arm(q.q, a), x = q.p.x - .5 - Math.cos(a) * .035 * j, y = q.p.y - .5 - Math.sin(a) * .035 * j, g = this.g; g.globalCompositeOperation = 'source-over'; this.img(im, x, y, 1, 1, .45 + .55 * e); g.globalCompositeOperation = 'lighter'; this.img(im, x, y, 1, 1, .35 * e); g.globalCompositeOperation = 'source-over';
+    }
     get radar() { return this.kind === 'radar'; }
     get look() { return red && this.kind === 'day' ? 'map' : this.kind; }
-    live() { if (this.fx.length) return true; if (calm.matches) return false; if (this.radar || (this.kind === 'map' && this.d.ships.some(q => q.c !== 'sunk'))) return true; const m = this.d.marks; for (const i in m) if (m[i] === 'x' && !this.d.dead.has(+i)) return true; return this.d.ships.some(q => performance.now() - q.at < 7000); }
+    live() { if (this.fx.length || this.gun) return true; if (calm.matches) return false; if (this.radar || (this.kind === 'map' && this.d.ships.some(q => q.c !== 'sunk'))) return true; const m = this.d.marks; for (const i in m) if (m[i] === 'x' && !this.d.dead.has(+i)) return true; return this.d.ships.some(q => performance.now() - q.at < 7000); }
     size() { if (still && this.w) return true; const w = Math.round(Math.min(this.rows > 10 ? 1000 : 1500, this.cv.clientWidth * Math.min(Math.max(this.rows, this.cols) > 10 ? DENSE[grade] : 2, devicePixelRatio || 1))); if (!w) return false; if (w !== this.w) { this.w = w; this.cv.width = w; this.cv.height = Math.round(w * (this.rows + this.z) / (this.cols + this.z)); this.bg = backdrop(w, this.look, this.cols, this.rows, this.m, this.z); this.u = w / (this.cols + this.z); this.dirty = true; } return true; }
     // blask po przejściu promienia radaru
     boost(x, y, T) { if (!this.radar || calm.matches) return 0; const a = (Math.atan2(y - this.rows / 2, x - this.cols / 2) / 6.2832 + 1.25) % 1, d = ((T / SWEEP - a) % 1 + 1) % 1; return Scope.wake(d); }
@@ -333,13 +366,14 @@ const Pro = (() => {
         const m = main, mf = new Set(), beat = still ? .7 : .5 - .5 * Math.cos(T * 2.4), power = .8 + Math.min(.6, gain * .2); m.save(); m.globalAlpha = 1; m.globalCompositeOperation = 'source-over'; m.setTransform(this.u, 0, 0, this.u, this.m * this.u, this.m * this.u); m.beginPath(); m.rect(0, 0, C, R); m.clip();
         // tak jak inne okręty: rozbłysk pod wiązką, chwila pełnej jasności i powolne gaśnięcie do bladej sylwetki
         const beam = this.radar && !still && m.createConicGradient, mine = ships.filter(q => q.own);
-        const paint = (o, al, bt) => { for (const { s } of mine) { const w = s.v ? 1 : s.n, h = s.v ? s.n : 1, sp = sprite(s.n, s.v, 'own');
+        const paint = (o, al, bt) => { for (const { s } of mine) { const w = s.v ? 1 : s.n, h = s.v ? s.n : 1, sp = sprite(s.n, s.v, 'own', this.gun && this.gun.s.x === s.x && this.gun.s.y === s.y ? this.gun.k : -1);
           o.save(); o.shadowColor = red ? `rgba(255,70,45,${al * .35})` : `rgba(70,150,255,${al})`; o.shadowBlur = this.u * bt; this.img(sp, s.x, s.y, w, h); this.img(sp, s.x, s.y, w, h, .6); o.restore();
           o.save(); o.globalCompositeOperation = 'lighter'; this.img(sp, s.x, s.y, w, h, .45 * power); o.restore(); } };
         if (beam) {
-          const key = id(mine) + gain, base = this.layer('ownBase', key, o => paint(o, 1, .5)).c;
+          const key = id(mine) + gain + (this.gun ? [this.gun.s.x, this.gun.s.y, this.gun.k] : ''), base = this.layer('ownBase', key, o => paint(o, 1, .5)).c;
           dim(m, base, mine, .3); this.beam(m, 'ownLit', mine, key, base, T, null, [['source-over', 1]]);
         } else paint(m, (.65 + .35 * beat).toFixed(2), .3 + .3 * beat);
+        this.turn(now);
         for (const q of mine) for (const i of cellsOf(q.s)) if (marks[i] === 'x') { this.put(blob0(), i % C + .5, Math.floor(i / C) + .5, .95, .95, .8); mf.add(i); }
         for (const i of mf) this.fire(i % C + .5, Math.floor(i / C) + .5, T, i, still);
         for (const e of this.fx) if (above(e)) this.burst(e, now); m.restore(); m.globalAlpha = 1; m.globalCompositeOperation = 'source-over';
@@ -508,5 +542,7 @@ const Pro = (() => {
   const icon = (n, mode) => sprite(n, 0, mode).toDataURL();
   // ten sam wyrwany kawałek, który radar pokaże po trafieniu; wyłania się już podczas ostrzału z karabinu
   const piece = (i, l, r, up, dn) => { const o = l || r ? 'h' : up || dn ? 'v' : 'o'; return chunk(o, o === 'v' ? +up : +l, o === 'v' ? +dn : +r, Math.floor(hash(i, 8) * 4)); };
-  return { Scope, enable, hue, hold, light, metal, gun, shot, icon, piece, get on() { return on; }, get calm() { return calm.matches; } };
+  // działko (rocket: wyrzutnia) najbliższe polu x, y; omija te, pod którymi kadłub już płonie, jeśli jest inne
+  const nearest = (s, rocket, x, y, burnt) => { const L = MOUNTS[s.n].map((q, k) => { const p = spotOn(s, q); return { k, d: Math.hypot(p.x - x, p.y - y) + (burnt(Math.floor(p.x), Math.floor(p.y)) ? 99 : 0), ok: (q.kind === 'launcher') === !!rocket }; }).filter(q => q.ok).sort((a, b) => a.d - b.d); return L[0].k; };
+  return { Scope, nearest, enable, hue, hold, light, metal, gun, shot, icon, piece, get on() { return on; }, get calm() { return calm.matches; } };
 })();

@@ -43,12 +43,19 @@ const SfxPro = (() => {
   function unlock() {
     if (!on) return;
     try {
-      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createDynamicsCompressor(); master.threshold.value = -6; master.ratio.value = 6; master.attack.value = .002; master.connect(ctx.destination); }
+      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createDynamicsCompressor(); master.threshold.value = -6; master.ratio.value = 6; master.attack.value = .002; limit(); }
       if (ctx.state !== 'running') ctx.resume().then(late).catch(() => {});
     } catch { }
     refill();
   }
   for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, unlock, { capture: true, passive: true });
+  // Zatopienie nakłada się na następny strzał, serię i tyfon, a suma wychodziła ponad skalę i trzeszczała. Ogranicznik ścisza na chwilę same szczyty, zwykłe dźwięki grają tak głośno jak dotąd.
+  function limit() {
+    const a = ctx.createGain(), l = ctx.createDynamicsCompressor(), b = ctx.createGain(), w = ctx.createWaveShaper(), N = 4097, c = new Float32Array(N), T = .9;
+    a.gain.value = .9; l.threshold.value = -5; l.knee.value = 0; l.ratio.value = 20; l.attack.value = .001; l.release.value = .12; b.gain.value = .97 / 2;
+    for (let i = 0; i < N; i++) { const x = (i / (N - 1) * 2 - 1) * 2, y = Math.abs(x); c[i] = Math.sign(x) * (y < T ? y : T + .08 * Math.tanh((y - T) / .08)); } w.curve = c;   // ostatni bezpiecznik: nigdy ponad .98
+    master.connect(a).connect(l).connect(b).connect(w).connect(ctx.destination); limit.out = w;
+  }
   function late() { if (due > performance.now() && (stock[call] || []).length && ctx.state === 'running') play(call); }
   function play(name, far) {
     if (name === 'horn' || name === 'siren') { call = name; due = performance.now() + 6000; }
